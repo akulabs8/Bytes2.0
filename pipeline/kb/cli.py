@@ -1,0 +1,149 @@
+"""kb - KnowledgeBytes command line.
+
+  kb make <url|pdf|text> [--focus "..."] [--out out/]   full pipeline (needs Claude API access)
+  kb render <storyboard.json> [--out out/]              narrate + render an existing storyboard
+  kb verify <storyboard.json> [--source <url|file>]     fidelity + cue checks only
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+from .schema import Source, Storyboard, Theme
+
+
+def _slug(s: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:60] or "reel"
+
+
+def _job_dir(out: Path, title: str) -> Path:
+    d = out / f"{time.strftime('%Y%m%d-%H%M%S')}-{_slug(title)}"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _finish(sb: Storyboard, job: Path, args, source_text: str | None) -> int:
+    from .narrate import narrate
+    from .render import render
+    from .verify import verify
+
+    report = verify(sb, source_text)
+    if source_text is not None:
+        print(f"[verify] {report.quotes_found}/{report.quotes_checked} source quotes found verbatim")
+    for issue in report.issues:
+        print(f"[verify] WARN {issue}")
+    if source_text is not None and report.quotes_checked and report.quotes_found < report.quotes_checked and args.strict:
+        print("[verify] --strict: refusing to render a storyboard with unverified quotes")
+        return 2
+
+    if args.watermark:
+        sb.theme = (sb.theme or Theme()).model_copy(update={"watermark": True})
+
+    t = time.time()
+    narrate(sb, job, voice=args.voice)
+    total = sum(s.audio.durationSec for s in sb.scenes if s.audio)
+    print(f"[narrate] {len(sb.scenes)} scenes, {total:.1f}s of audio ({time.time() - t:.1f}s)")
+    (job / "storyboard.json").write_text(sb.model_dump_json(indent=2, by_alias=True, exclude_none=True))
+
+    if args.no_render:
+        print(f"[done] storyboard + audio in {job}")
+        return 0
+    t = time.time()
+    out = render(sb, job, job / "reel.mp4", scale=args.scale)
+    print(f"[render] {out} ({time.time() - t:.0f}s)")
+    return 0
+
+
+def cmd_make(args) -> int:
+    from .director import direct
+    from .ingest import ingest
+    from .schema import to_storyboard
+
+    doc = ingest(args.source)
+    print(f"[ingest] {doc.label}: {len(doc.text):,} chars")
+    t = time.time()
+    draft = direct(doc, focus=args.focus)
+    print(f"[direct] '{draft.title}' - {len(draft.scenes)} scenes, concept: {draft.concept} ({time.time() - t:.0f}s)")
+    theme = Theme(accent=args.accent) if args.accent else None
+    sb = to_storyboard(draft, Source(label=doc.label, url=doc.url), theme)
+    job = _job_dir(Path(args.out), draft.title)
+    (job / "source.md").write_text(doc.text)
+    return _finish(sb, job, args, doc.text)
+
+
+def cmd_render(args) -> int:
+    sb = Storyboard.model_validate(json.loads(Path(args.storyboard).read_text()))
+    source_text = None
+    if args.source:
+        from .ingest import ingest
+
+        source_text = ingest(args.source).text
+    job = _job_dir(Path(args.out), sb.title)
+    return _finish(sb, job, args, source_text)
+
+
+def cmd_verify(args) -> int:
+    from .ingest import ingest
+    from .verify import verify
+
+    sb = Storyboard.model_validate(json.loads(Path(args.storyboard).read_text()))
+    text = ingest(args.source).text if args.source else None
+    r = verify(sb, text)
+    for i in r.issues:
+        print(f"WARN {i}")
+    print(f"{r.quotes_found}/{r.quotes_checked} quotes verified; {len(r.issues)} issue(s)")
+    return 0 if r.ok else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="kb", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    def common(sp):
+        sp.add_argument("--out", default="out", help="output folder (default: out/)")
+        sp.add_argument("--voice", default="en_US-ryan-high", help="Piper voice id")
+        sp.add_argument("--watermark", action="store_true", help="add the free-tier watermark")
+        sp.add_argument("--no-render", action="store_true", help="stop after narration")
+        sp.add_argument("--scale", type=float, default=1.0, help="render scale (0.5 = 540x960 preview)")
+        sp.add_argument("--strict", action="store_true", help="refuse to render if any source quote is unverified")
+
+    m = sub.add_parser("make", help="source -> reel (calls Claude)")
+    m.add_argument("source", help="URL, PDF path, text file path, or raw text")
+    m.add_argument("--focus", help="concept to focus on, e.g. 'consistent hashing'")
+    m.add_argument("--accent", help="brand accent colour, e.g. '#22C55E'")
+    common(m)
+    m.set_defaults(fn=cmd_make)
+
+    r = sub.add_parser("render", help="storyboard.json -> reel (no Claude call)")
+    r.add_argument("storyboard")
+    r.add_argument("--source", help="URL or file to verify quotes against")
+    common(r)
+    r.set_defaults(fn=cmd_render)
+
+    v = sub.add_parser("verify", help="check a storyboard")
+    v.add_argument("storyboard")
+    v.add_argument("--source")
+    v.set_defaults(fn=cmd_verify)
+
+    args = p.parse_args(argv)
+    try:
+        return args.fn(args)
+    except Exception as e:  # surface pipeline errors cleanly
+        from anthropic import APIConnectionError, APIStatusError, AuthenticationError
+
+        if isinstance(e, AuthenticationError):
+            print("error: no Claude API credentials. Run `ant auth login` or set ANTHROPIC_API_KEY.", file=sys.stderr)
+        elif isinstance(e, (APIStatusError, APIConnectionError)):
+            print(f"error: Claude API call failed: {e}", file=sys.stderr)
+        else:
+            print(f"error: {e}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

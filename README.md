@@ -1,0 +1,66 @@
+# KnowledgeBytes
+
+Paste a technical blog URL, a PDF, or raw text. Get a source-grounded, animated 9:16 explainer reel ready for LinkedIn, X and YouTube Shorts.
+
+Instead of generating video pixels, the AI **understands** the content and **directs** scenes. Claude writes a constrained JSON storyboard, and five fixed motion-graphics templates render it. That keeps output cheap, deterministic, and readable for code and diagrams.
+
+**Sample:** [`examples/consistent-hashing/reel.mp4`](examples/consistent-hashing/reel.mp4) (41 s, 1080×1920, local TTS voiceover, word-synced captions).
+
+## Pipeline
+
+| Stage | Where | What it does |
+|---|---|---|
+| 1. Ingest | `pipeline/kb/ingest.py` | URL (trafilatura), PDF (PyMuPDF) or text to clean text |
+| 2–3, 5. Understand, script, direct | `pipeline/kb/director.py` | One structured-output call to Claude. It picks one concept, writes the narration, maps it to templates and quotes the source for every claim. Layout-limit violations go back to Claude for a repair turn. |
+| 4. Narrate | `pipeline/kb/narrate.py`, `pronounce.py` | Audio first: Piper TTS per scene, with technical terms rewritten for speech (`kubectl` → "cube control"). Scene length comes from the real audio. |
+| 6. Render | `renderer/` (Remotion), `pipeline/kb/render.py` | 5 templates, animated captions and progress bar, to H.264 MP4 |
+| 7. Verify | `pipeline/kb/verify.py` | Every quoted snippet must appear in the source; animation cues must be words in the narration |
+
+### The 5 templates
+`title_hook` · `code_spotlight` (line-range highlights synced to narration) · `flow_diagram` (`vertical` or `ring` layout, with animated packets) · `split_comparison` · `takeaway_card`. Hard limits (8-word headlines, 12 code lines, 5 nodes, …) live in `pipeline/kb/schema.py` so nothing overflows on a phone.
+
+## Setup
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e pipeline pytest
+(cd renderer && npm install)
+```
+
+The first narration run downloads the Piper voice (~120 MB) into `.cache/piper/`. Rendering needs Node 18+ and a headless Chrome. Remotion downloads one automatically, or set `REMOTION_BROWSER_EXECUTABLE`.
+
+Claude API access (only for `kb make`):
+```bash
+ant auth login   # or: export ANTHROPIC_API_KEY=...
+```
+
+## Usage
+
+```bash
+# Full pipeline: source → Claude storyboard → narration → MP4
+kb make https://en.wikipedia.org/wiki/Consistent_hashing --focus "consistent hashing"
+
+# Re-render a storyboard (hand-edited or from an earlier run). No Claude call.
+kb render examples/consistent-hashing/storyboard.json
+
+# Options: --watermark (free tier), --accent '#22C55E', --scale 0.5 (fast preview), --strict, --no-render
+kb verify out/<job>/storyboard.json --source https://...
+
+# Live-preview templates in the browser
+(cd renderer && npm run studio)
+```
+
+Each run writes `out/<timestamp>-<slug>/` with `source.md`, `storyboard.json`, `audio/`, `props.json` and `reel.mp4`.
+
+## Tests
+```bash
+python -m pytest -q pipeline/tests      # schema limits, verification, timing, director repair loop
+(cd renderer && npx tsc --noEmit)
+```
+
+## Licensing notes (check before charging customers)
+- **Remotion** is free for individuals and small companies; larger teams need a paid company license. Check remotion.dev/license.
+- **piper-tts** is GPL-3.0, and each Piper voice has its own license. Confirm the voice permits commercial use, or swap in a cloud TTS.
+
+## Roadmap
+See [`docs/plan.md`](docs/plan.md).

@@ -1,0 +1,74 @@
+"""Stage 4a - Pronunciation: rewrite technical tokens so TTS says them right.
+
+Only the audio uses this; captions keep the original spelling.
+Extend PRONUNCIATIONS (or pass a custom dict) for product names.
+"""
+
+from __future__ import annotations
+
+import re
+
+PRONUNCIATIONS: dict[str, str] = {
+    "kubectl": "cube control",
+    "k8s": "kubernetes",
+    "nginx": "engine x",
+    "postgresql": "postgres Q L",
+    "mysql": "my sequel",
+    "sql": "sequel",
+    "nosql": "no sequel",
+    "json": "jason",
+    "yaml": "yamel",
+    "gRPC": "G R P C",
+    "grpc": "G R P C",
+    "api": "A P I",
+    "apis": "A P Is",
+    "cli": "C L I",
+    "ui": "U I",
+    "url": "U R L",
+    "http": "H T T P",
+    "https": "H T T P S",
+    "tcp": "T C P",
+    "udp": "U D P",
+    "dns": "D N S",
+    "cpu": "C P U",
+    "gpu": "G P U",
+    "llm": "L L M",
+    "llms": "L L Ms",
+    "rpc": "R P C",
+    "jwt": "J W T",
+    "oauth": "oh auth",
+    "cdn": "C D N",
+    "s3": "S 3",
+    "ec2": "E C 2",
+    "redis": "reddis",
+    "regex": "rej ex",
+    "async": "a sink",
+    "stdin": "standard in",
+    "stdout": "standard out",
+    "sudo": "sue doo",
+    "lru": "L R U",
+    "p99": "P 99",
+    "ms": "milliseconds",
+}
+
+_BIG_O = re.compile(r"\bO\(([^)]+)\)")
+
+
+def _speak_big_o(m: re.Match) -> str:
+    inner = m.group(1).replace("log n", "log en").replace("n^2", "n squared").replace("n²", "n squared")
+    inner = inner.replace("*", " times ").replace("1", "one")
+    return f"O of {inner}"
+
+
+def speakable(text: str, extra: dict[str, str] | None = None) -> str:
+    table = {k.lower(): v for k, v in PRONUNCIATIONS.items()}
+    if extra:
+        table.update({k.lower(): v for k, v in extra.items()})
+    text = _BIG_O.sub(_speak_big_o, text)
+    text = text.replace("->", " to ").replace("→", " to ").replace("~", "about ")
+
+    def repl(m: re.Match) -> str:
+        word = m.group(0)
+        return table.get(word.lower(), word)
+
+    return re.sub(r"[A-Za-z][A-Za-z0-9]*", repl, text)
