@@ -76,16 +76,17 @@ const edgePath = (layout: "vertical" | "ring", from: string, to: string, geo: an
   return pts.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
 };
 
-const NodeView: React.FC<{ node: FlowNode; at: Pt; delay: number; accent: string; lit: number }> = ({
+const NodeView: React.FC<{ node: FlowNode; at: Pt; delay: number; accent: string; lit: number; wide: boolean }> = ({
   node,
   at,
   delay,
   accent,
   lit,
+  wide,
 }) => {
   const pop = usePop(delay, 13);
   const isKey = node.kind === "key";
-  const w = isKey ? 200 : 300;
+  const w = isKey ? 200 : wide ? 460 : 300;
   const h = isKey ? 76 : 110;
   return (
     <div
@@ -104,6 +105,7 @@ const NodeView: React.FC<{ node: FlowNode; at: Pt; delay: number; accent: string
         alignItems: "center",
         justifyContent: "center",
         gap: 14,
+        whiteSpace: "nowrap",
         fontSize: isKey ? 30 : 38,
         fontWeight: 800,
         color: isKey ? colors.warn : colors.text,
@@ -193,7 +195,7 @@ export const FlowDiagram: React.FC<TemplateProps<Extract<Scene, { template: "flo
           })}
         </svg>
         {nodes.map((n, i) => (
-          <NodeView key={n.id} node={n} at={geo.pos.get(n.id)!} delay={4 + i * 5} accent={accent} lit={glow.get(n.id) ?? 0} />
+          <NodeView key={n.id} node={n} at={geo.pos.get(n.id)!} delay={4 + i * 5} accent={accent} lit={glow.get(n.id) ?? 0} wide={layout === "vertical"} />
         ))}
         {packets.map((pk, i) => {
           if (!pk.label) return null;

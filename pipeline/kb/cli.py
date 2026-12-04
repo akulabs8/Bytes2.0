@@ -65,10 +65,19 @@ def cmd_make(args) -> int:
     from .schema import to_storyboard
 
     doc = ingest(args.source)
+    if args.label:
+        doc.label = args.label
+    if args.source_url:
+        doc.url = args.source_url
     print(f"[ingest] {doc.label}: {len(doc.text):,} chars")
     t = time.time()
-    draft = direct(doc, focus=args.focus)
+    stats: dict = {}
+    draft = direct(doc, focus=args.focus, stats=stats)
     print(f"[direct] '{draft.title}' - {len(draft.scenes)} scenes, concept: {draft.concept} ({time.time() - t:.0f}s)")
+    print(
+        f"[direct] {stats['calls']} call(s), {stats['input_tokens']:,} in / {stats['output_tokens']:,} out tokens, "
+        f"~${stats['usd']:.3f}"
+    )
     theme = Theme(accent=args.accent) if args.accent else None
     sb = to_storyboard(draft, Source(label=doc.label, url=doc.url), theme)
     job = _job_dir(Path(args.out), draft.title)
@@ -116,6 +125,8 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("source", help="URL, PDF path, text file path, or raw text")
     m.add_argument("--focus", help="concept to focus on, e.g. 'consistent hashing'")
     m.add_argument("--accent", help="brand accent colour, e.g. '#22C55E'")
+    m.add_argument("--label", help="source label shown in the reel (default: domain or file name)")
+    m.add_argument("--source-url", help="original URL, when the source is a saved copy")
     common(m)
     m.set_defaults(fn=cmd_make)
 

@@ -29,6 +29,10 @@ LIMITS = {
     "metrics_per_side": 3,
     "points_per_side": 3,
     "takeaway_words": 22,
+    "side_title_words": 3,
+    "side_title_chars": 18,
+    "point_words": 6,
+    "metric_value_chars": 9,
     "narration_words": 45,
     "scenes_min": 4,
     "scenes_max": 7,
@@ -133,6 +137,54 @@ class DraftStoryboard(BaseModel):
     scenes: list[DraftScene]
 
 
+# ---------- Wire format for the structured-output call ----------
+# Nesting five optional payload models inside one schema makes the constrained
+# grammar too large for the API, so the payload travels as a JSON string and is
+# validated locally (errors go back to Claude in the repair loop).
+
+PAYLOAD_MODELS: dict[str, type[BaseModel]] = {
+    "title_hook": TitleHookData,
+    "code_spotlight": CodeSpotlightData,
+    "flow_diagram": FlowDiagramData,
+    "split_comparison": SplitComparisonData,
+    "takeaway_card": TakeawayCardData,
+}
+
+
+class WireScene(BaseModel):
+    template: TemplateName
+    narration: str = Field(description="Spoken voiceover for this scene")
+    source_quotes: list[str] = Field(description="Verbatim snippets copied from the source")
+    data_json: str = Field(description="The template payload as a JSON object string")
+
+
+class WireStoryboard(BaseModel):
+    title: str
+    concept: str
+    scenes: list[WireScene]
+
+
+def from_wire(wire: WireStoryboard) -> tuple[DraftStoryboard, list[str]]:
+    """Parse each scene's data_json into its typed payload; return problems for repair."""
+    import json
+
+    from pydantic import ValidationError
+
+    scenes, problems = [], []
+    for i, ws in enumerate(wire.scenes, 1):
+        scene = DraftScene(template=ws.template, narration=ws.narration, source_quotes=ws.source_quotes)
+        try:
+            payload_obj = PAYLOAD_MODELS[ws.template].model_validate(json.loads(ws.data_json))
+            setattr(scene, ws.template, payload_obj)
+        except json.JSONDecodeError as e:
+            problems.append(f"Scene {i} ({ws.template}): data_json is not valid JSON ({e.msg} at char {e.pos}).")
+        except ValidationError as e:
+            errs = "; ".join(f"{'.'.join(str(x) for x in err['loc'])}: {err['msg']}" for err in e.errors()[:5])
+            problems.append(f"Scene {i} ({ws.template}): data_json does not match the template shape ({errs}).")
+        scenes.append(scene)
+    return DraftStoryboard(title=wire.title, concept=wire.concept, scenes=scenes), problems
+
+
 # ---------- What the renderer consumes ----------
 
 
@@ -183,6 +235,14 @@ def check_limits(draft: DraftStoryboard) -> list[str]:
         errs.append("The first scene must be a title_hook.")
     if n and draft.scenes[-1].template != "takeaway_card":
         errs.append("The last scene must be a takeaway_card.")
+    for i in range(1, n):
+        if draft.scenes[i].template == draft.scenes[i - 1].template:
+            errs.append(f"Scenes {i} and {i + 1} both use {draft.scenes[i].template}; vary the visuals.")
+    from collections import Counter
+
+    for tpl, count in Counter(s.template for s in draft.scenes).items():
+        if tpl not in ("title_hook", "takeaway_card") and count > 2:
+            errs.append(f"{tpl} is used {count} times; use it at most twice.")
     for i, s in enumerate(draft.scenes, 1):
         p = payload(s)
         where = f"Scene {i} ({s.template})"
@@ -222,6 +282,14 @@ def check_limits(draft: DraftStoryboard) -> list[str]:
             for side in (p.top, p.bottom):
                 if len(side.metrics) > L["metrics_per_side"] or len(side.points) > L["points_per_side"]:
                     errs.append(f"{where}: '{side.title}' has too many points/metrics (max 3 each).")
+                if _words(side.title) > L["side_title_words"] or len(side.title) > L["side_title_chars"]:
+                    errs.append(f"{where}: side title '{side.title}' is too long (max {L['side_title_words']} words / {L['side_title_chars']} chars).")
+                for pt in side.points:
+                    if _words(pt) > L["point_words"]:
+                        errs.append(f"{where}: point '{pt}' has more than {L['point_words']} words.")
+                for m in side.metrics:
+                    if len(m.value) > L["metric_value_chars"]:
+                        errs.append(f"{where}: metric value '{m.value}' is longer than {L['metric_value_chars']} characters.")
         if isinstance(p, TakeawayCardData) and _words(p.takeaway) > L["takeaway_words"]:
             errs.append(f"{where}: takeaway has {_words(p.takeaway)} words, max {L['takeaway_words']}.")
     return errs

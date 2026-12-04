@@ -20,7 +20,10 @@ from kb.schema import (
     Storyboard,
     TakeawayCardData,
     TitleHookData,
+    WireScene,
+    WireStoryboard,
     check_limits,
+    from_wire,
     to_storyboard,
 )
 from kb.verify import quote_in_source, verify
@@ -106,6 +109,28 @@ def test_caption_timing_covers_audio():
     assert all(a.endSec <= b.startSec + 1e-6 for a, b in zip(caps, caps[1:]))
 
 
+def to_wire(d: DraftStoryboard) -> WireStoryboard:
+    return WireStoryboard(
+        title=d.title,
+        concept=d.concept,
+        scenes=[
+            WireScene(template=s.template, narration=s.narration, source_quotes=s.source_quotes,
+                      data_json=getattr(s, s.template).model_dump_json(by_alias=True) if getattr(s, s.template) else "{}")
+            for s in d.scenes
+        ],
+    )
+
+
+def test_wire_roundtrip_and_bad_json_reported():
+    draft, problems = from_wire(to_wire(good_draft()))
+    assert problems == [] and check_limits(draft) == []
+    w = to_wire(good_draft())
+    w.scenes[1].data_json = '{"language": "python"'
+    w.scenes[2].data_json = '{"layout": "ring"}'
+    _, problems = from_wire(w)
+    assert "not valid JSON" in problems[0] and "does not match" in problems[1]
+
+
 class FakeMessages:
     """Stands in for client.beta.messages: first draft is too long, second is fine."""
 
@@ -116,7 +141,7 @@ class FakeMessages:
     def parse(self, **kw):
         self.calls.append(kw)
         d = self.drafts.pop(0)
-        return SimpleNamespace(stop_reason="end_turn", parsed_output=d, content=[{"type": "text", "text": "{}"}])
+        return SimpleNamespace(stop_reason="end_turn", parsed_output=to_wire(d), content=[{"type": "text", "text": "{}"}])
 
 
 def test_director_repairs_limit_violations():
