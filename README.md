@@ -50,6 +50,18 @@ kb verify out/<job>/storyboard.json --source https://...
 (cd renderer && npm run studio)
 ```
 
+### Studio (web app)
+
+A browser UI for the whole flow: paste a URL or text, watch the pipeline stages and cost, preview the reel live, edit any scene (changed narration is re-voiced), then export and download the MP4.
+
+```bash
+pip install -e "pipeline[server]"
+(cd renderer && npm run build:web)   # builds renderer/web-dist, served by kb serve
+kb serve                             # http://127.0.0.1:8000
+```
+
+"Load the sample storyboard" works without an API key. For frontend work, run `kb serve` plus `(cd renderer && npm run dev:web)`, which proxies `/api` to port 8000.
+
 Each run writes `out/<timestamp>-<slug>/` with `source.md`, `storyboard.json`, `audio/`, `props.json` and `reel.mp4`.
 
 ## Tests

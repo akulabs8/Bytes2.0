@@ -3,6 +3,7 @@
   kb make <url|pdf|text> [--focus "..."] [--out out/]   full pipeline (needs Claude API access)
   kb render <storyboard.json> [--out out/]              narrate + render an existing storyboard
   kb verify <storyboard.json> [--source <url|file>]     fidelity + cue checks only
+  kb serve [--port 8000]                                Studio web app (paste URL, preview, edit, export)
 """
 
 from __future__ import annotations
@@ -140,6 +141,11 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("storyboard")
     v.add_argument("--source")
     v.set_defaults(fn=cmd_verify)
+
+    sv = sub.add_parser("serve", help="run the Studio web app")
+    sv.add_argument("--host", default="127.0.0.1")
+    sv.add_argument("--port", type=int, default=8000)
+    sv.set_defaults(fn=lambda a: (__import__("kb.server", fromlist=["serve"]).serve(a.host, a.port), 0)[1])
 
     args = p.parse_args(argv)
     try:

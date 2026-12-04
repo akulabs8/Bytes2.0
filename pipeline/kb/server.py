@@ -1,0 +1,276 @@
+"""KnowledgeBytes Studio backend: the kb pipeline behind a small HTTP API.
+
+  POST /api/jobs                    start a job from a source (or a ready storyboard)
+  GET  /api/jobs/{id}               status, stage log, stats, verify report, storyboard
+  PUT  /api/jobs/{id}/storyboard    save edits; scenes whose narration changed are re-voiced
+  POST /api/jobs/{id}/render        export the MP4 (progress reported via GET)
+  GET  /api/jobs/{id}/files/...     audio and the finished reel
+  GET  /api/samples/{name}          bundled example storyboards
+
+Jobs run in background threads and live in memory (their files stay in out/).
+This is a single-user local server for demos and done-for-you work, not a multi-tenant service.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+import time
+import traceback
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Optional
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from .schema import Source, Storyboard, Theme
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+OUT_DIR = REPO_ROOT / "out"
+WEB_DIST = REPO_ROOT / "renderer" / "web-dist"
+SAMPLES = {"consistent-hashing": REPO_ROOT / "examples" / "consistent-hashing" / "storyboard.json"}
+
+STAGES = ["ingest", "direct", "verify", "narrate", "ready"]
+
+
+@dataclass
+class Job:
+    id: str
+    dir: Path
+    status: str = "running"  # running | ready | rendering | done | error
+    stage: str = "ingest"
+    log: list[dict] = field(default_factory=list)
+    stats: dict = field(default_factory=dict)
+    verify: dict = field(default_factory=dict)
+    storyboard: Optional[Storyboard] = None
+    source_text: Optional[str] = None
+    error: Optional[str] = None
+    render: dict = field(default_factory=dict)
+    lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def say(self, stage: str, msg: str) -> None:
+        self.stage = stage
+        self.log.append({"t": round(time.time(), 2), "stage": stage, "msg": msg})
+
+    def public(self) -> dict:
+        return {
+            "id": self.id,
+            "status": self.status,
+            "stage": self.stage,
+            "stages": STAGES,
+            "log": self.log,
+            "stats": self.stats,
+            "verify": self.verify,
+            "error": self.error,
+            "render": self.render,
+            "storyboard": self.storyboard.model_dump(by_alias=True, exclude_none=True) if self.storyboard else None,
+        }
+
+
+JOBS: dict[str, Job] = {}
+app = FastAPI(title="KnowledgeBytes Studio")
+
+
+class CreateJob(BaseModel):
+    source: Optional[str] = None  # URL, file path or raw text
+    storyboard: Optional[dict] = None  # skip the Claude step with a ready storyboard
+    focus: Optional[str] = None
+    accent: Optional[str] = None
+    watermark: bool = False
+    label: Optional[str] = None
+    source_url: Optional[str] = None
+
+
+def _new_job() -> Job:
+    jid = uuid.uuid4().hex[:10]
+    d = OUT_DIR / f"{time.strftime('%Y%m%d-%H%M%S')}-studio-{jid}"
+    d.mkdir(parents=True, exist_ok=True)
+    job = Job(id=jid, dir=d)
+    JOBS[jid] = job
+    return job
+
+
+def _save(job: Job) -> None:
+    if job.storyboard:
+        (job.dir / "storyboard.json").write_text(job.storyboard.model_dump_json(indent=2, by_alias=True, exclude_none=True))
+
+
+def _run_verify(job: Job) -> None:
+    from .verify import verify
+
+    r = verify(job.storyboard, job.source_text)
+    job.verify = {"checked": r.quotes_checked, "found": r.quotes_found, "issues": r.issues}
+
+
+def _pipeline(job: Job, req: CreateJob) -> None:
+    from .narrate import narrate_scene
+
+    try:
+        theme = Theme(accent=req.accent or None, watermark=req.watermark or None)
+        if req.storyboard is not None:
+            job.say("ingest", "Using a ready-made storyboard (no Claude call)")
+            sb = Storyboard.model_validate(req.storyboard)
+            if req.accent or req.watermark:
+                sb.theme = theme
+            job.say("direct", f"Storyboard: '{sb.title}', {len(sb.scenes)} scenes")
+        else:
+            from .director import direct
+            from .ingest import ingest
+            from .schema import to_storyboard
+
+            job.say("ingest", "Fetching and cleaning the source…")
+            doc = ingest(req.source or "")
+            if req.label:
+                doc.label = req.label
+            if req.source_url:
+                doc.url = req.source_url
+            job.source_text = doc.text
+            (job.dir / "source.md").write_text(doc.text)
+            job.say("ingest", f"Read {len(doc.text):,} characters from {doc.label}")
+
+            job.say("direct", "Claude is choosing a concept and writing the storyboard…")
+            t = time.time()
+            draft = direct(doc, focus=req.focus, stats=job.stats)
+            job.stats["direct_sec"] = round(time.time() - t, 1)
+            job.say(
+                "direct",
+                f"'{draft.title}': {len(draft.scenes)} scenes · {job.stats['input_tokens']:,} in / "
+                f"{job.stats['output_tokens']:,} out tokens · ~${job.stats['usd']:.3f}",
+            )
+            sb = to_storyboard(draft, Source(label=doc.label, url=doc.url), theme if (req.accent or req.watermark) else None)
+
+        job.storyboard = sb
+        job.say("verify", "Checking every quote against the source…")
+        _run_verify(job)
+        if job.source_text is not None:
+            job.say("verify", f"{job.verify['found']}/{job.verify['checked']} source quotes found verbatim")
+        else:
+            job.say("verify", "No source attached; checked animation cues only")
+
+        job.say("narrate", "Recording the voiceover…")
+        for i, scene in enumerate(sb.scenes, 1):
+            narrate_scene(scene, job.dir)
+            job.say("narrate", f"Scene {i}/{len(sb.scenes)} voiced ({scene.audio.durationSec:.1f}s)")
+        total = sum(s.audio.durationSec for s in sb.scenes)
+        job.stats["audio_sec"] = round(total, 1)
+        _save(job)
+        job.say("ready", f"Ready to preview: {total:.0f}s reel")
+        job.status = "ready"
+    except Exception as e:  # report any pipeline failure to the UI
+        job.error = f"{type(e).__name__}: {e}"
+        job.status = "error"
+        job.say(job.stage, f"Failed: {e}")
+        traceback.print_exc()
+
+
+def _get(jid: str) -> Job:
+    job = JOBS.get(jid)
+    if not job:
+        raise HTTPException(404, "Unknown job")
+    return job
+
+
+@app.post("/api/jobs")
+def create_job(req: CreateJob):
+    if not req.source and req.storyboard is None:
+        raise HTTPException(400, "Give a source (URL or text) or a storyboard")
+    job = _new_job()
+    threading.Thread(target=_pipeline, args=(job, req), daemon=True).start()
+    return {"id": job.id}
+
+
+@app.get("/api/jobs/{jid}")
+def get_job(jid: str):
+    return _get(jid).public()
+
+
+@app.put("/api/jobs/{jid}/storyboard")
+def update_storyboard(jid: str, body: dict):
+    from .narrate import narrate_scene
+
+    job = _get(jid)
+    if job.storyboard is None or job.status in ("running", "rendering"):
+        raise HTTPException(409, "Job is busy")
+    new = Storyboard.model_validate(body)
+    old = {s.id: s for s in job.storyboard.scenes}
+    revoiced = []
+    with job.lock:
+        for scene in new.scenes:
+            prev = old.get(scene.id)
+            if prev is None or prev.narration.strip() != scene.narration.strip() or prev.audio is None:
+                narrate_scene(scene, job.dir)
+                revoiced.append(scene.id)
+            else:
+                scene.audio, scene.captions = prev.audio, prev.captions
+        job.storyboard = new
+        _run_verify(job)
+        _save(job)
+        job.render = {}
+        job.status = "ready"
+    if revoiced:
+        job.say("narrate", f"Re-voiced {', '.join(revoiced)} after edits")
+    return job.public()
+
+
+def _render(job: Job) -> None:
+    from .render import render
+
+    def progress(phase: str, done: int, total: int) -> None:
+        job.render.update(phase=phase, done=done, total=total)
+
+    try:
+        t = time.time()
+        render(job.storyboard, job.dir, job.dir / "reel.mp4", progress=progress)
+        job.render.update(phase="done", seconds=round(time.time() - t), url=f"/api/jobs/{job.id}/files/reel.mp4?t={int(time.time())}")
+        job.say("ready", f"MP4 exported in {job.render['seconds']}s")
+        job.status = "done"
+    except Exception as e:
+        job.render.update(phase="error", error=str(e))
+        job.status = "ready"
+        job.say("ready", f"Export failed: {e}")
+
+
+@app.post("/api/jobs/{jid}/render")
+def start_render(jid: str):
+    job = _get(jid)
+    if job.storyboard is None or job.status == "running":
+        raise HTTPException(409, "Storyboard not ready")
+    if job.status == "rendering":
+        return job.public()
+    job.status = "rendering"
+    job.render = {"phase": "starting", "done": 0, "total": 0}
+    threading.Thread(target=_render, args=(job,), daemon=True).start()
+    return job.public()
+
+
+@app.get("/api/jobs/{jid}/files/{path:path}")
+def job_file(jid: str, path: str):
+    job = _get(jid)
+    f = (job.dir / path).resolve()
+    if job.dir.resolve() not in f.parents or not f.is_file():
+        raise HTTPException(404, "Not found")
+    return FileResponse(f)
+
+
+@app.get("/api/samples/{name}")
+def sample(name: str):
+    if name not in SAMPLES:
+        raise HTTPException(404, "Unknown sample")
+    return json.loads(SAMPLES[name].read_text())
+
+
+if WEB_DIST.exists():
+    app.mount("/", StaticFiles(directory=WEB_DIST, html=True), name="web")
+
+
+def serve(host: str = "127.0.0.1", port: int = 8000) -> None:
+    import uvicorn
+
+    if not WEB_DIST.exists():
+        print(f"[studio] no built frontend at {WEB_DIST}; run `npm run build:web` in renderer/ (API still works)")
+    print(f"[studio] open http://{host}:{port}")
+    uvicorn.run(app, host=host, port=port, log_level="warning")

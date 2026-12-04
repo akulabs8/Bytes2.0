@@ -11,6 +11,9 @@ import { FlowDiagram } from "./templates/FlowDiagram";
 import { SplitComparison } from "./templates/SplitComparison";
 import { TakeawayCard } from "./templates/TakeawayCard";
 
+// Absolute URLs come from the Studio web app; relative paths are files in the render's public dir.
+const audioUrl = (src: string) => (/^(https?:)?\//.test(src) ? src : staticFile(src));
+
 export type TemplateProps<S extends Scene = Scene> = { scene: S; accent: string; sourceLabel: string };
 
 const SceneBody: React.FC<TemplateProps> = ({ scene, accent, sourceLabel }) => {
@@ -76,7 +79,7 @@ export const Reel: React.FC<{ storyboard: Storyboard }> = ({ storyboard: sb }) =
         const frames = sceneFrames(scene);
         return (
           <Sequence key={scene.id} from={starts[i]} durationInFrames={frames} name={`${i + 1}. ${scene.template}`}>
-            {scene.audio?.src ? <Audio src={staticFile(scene.audio.src)} /> : null}
+            {scene.audio?.src ? <Audio src={audioUrl(scene.audio.src)} /> : null}
             <SceneFrame frames={frames}>
               <SceneBody scene={scene} accent={accent} sourceLabel={sb.source.label} />
             </SceneFrame>

@@ -23,7 +23,12 @@ class NarrationError(RuntimeError):
     pass
 
 
+_VOICES: dict = {}
+
+
 def _load_voice(voice: str):
+    if voice in _VOICES:
+        return _VOICES[voice]
     try:
         from piper import PiperVoice
     except ImportError as e:  # pragma: no cover
@@ -34,7 +39,8 @@ def _load_voice(voice: str):
         from piper.download_voices import download_voice
 
         download_voice(voice, VOICE_DIR)
-    return PiperVoice.load(model)
+    _VOICES[voice] = PiperVoice.load(model)
+    return _VOICES[voice]
 
 
 def _wav_duration(path: Path) -> float:
@@ -55,16 +61,25 @@ def estimate_captions(narration: str, duration: float, pronunciations: dict[str,
     return caps
 
 
-def narrate(sb: Storyboard, job_dir: Path, voice: str = DEFAULT_VOICE, pronunciations: dict[str, str] | None = None) -> Storyboard:
-    """Writes job_dir/audio/<scene>.wav and fills scene.audio + scene.captions."""
+def narrate_scene(scene, job_dir: Path, voice: str = DEFAULT_VOICE, pronunciations: dict[str, str] | None = None) -> None:
+    """Synthesise one scene into job_dir/audio/<id>-<n>.wav and set its audio + captions.
+
+    The file name changes on every re-voice so browsers never play a stale cached take.
+    """
     tts = _load_voice(voice)
     audio_dir = job_dir / "audio"
     audio_dir.mkdir(parents=True, exist_ok=True)
+    take = len(list(audio_dir.glob(f"{scene.id}-*.wav"))) + 1
+    out = audio_dir / f"{scene.id}-{take}.wav"
+    with wave.open(str(out), "wb") as wav:
+        tts.synthesize_wav(speakable(scene.narration, pronunciations), wav)
+    dur = _wav_duration(out)
+    scene.audio = SceneAudio(src=f"audio/{out.name}", durationSec=round(dur, 3))
+    scene.captions = estimate_captions(scene.narration, dur, pronunciations)
+
+
+def narrate(sb: Storyboard, job_dir: Path, voice: str = DEFAULT_VOICE, pronunciations: dict[str, str] | None = None) -> Storyboard:
+    """Voices every scene and fills scene.audio + scene.captions."""
     for scene in sb.scenes:
-        out = audio_dir / f"{scene.id}.wav"
-        with wave.open(str(out), "wb") as wav:
-            tts.synthesize_wav(speakable(scene.narration, pronunciations), wav)
-        dur = _wav_duration(out)
-        scene.audio = SceneAudio(src=f"audio/{scene.id}.wav", durationSec=round(dur, 3))
-        scene.captions = estimate_captions(scene.narration, dur, pronunciations)
+        narrate_scene(scene, job_dir, voice, pronunciations)
     return sb

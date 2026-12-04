@@ -10,5 +10,10 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["src", "remotion.config.ts"]
+  "include": [
+    "src",
+    "web",
+    "remotion.config.ts",
+    "vite.config.ts"
+  ]
 }

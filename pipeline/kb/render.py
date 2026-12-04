@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
+from typing import Callable
 
 from .schema import Storyboard
 
@@ -16,13 +18,28 @@ RENDERER_DIR = REPO_ROOT / "renderer"
 _HEADLESS_CANDIDATES = [
     "/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell",
 ]
+_PROGRESS = re.compile(r"(Rendered|Encoded) (\d+)/(\d+)")
+
+# progress(phase, done, total) where phase is "render" or "encode"
+ProgressFn = Callable[[str, int, int], None]
 
 
 class RenderError(RuntimeError):
     pass
 
 
-def render(sb: Storyboard, job_dir: Path, out_file: Path, scale: float = 1.0) -> Path:
+def default_concurrency() -> int:
+    return max(1, (os.cpu_count() or 2) // 2)
+
+
+def render(
+    sb: Storyboard,
+    job_dir: Path,
+    out_file: Path,
+    scale: float = 1.0,
+    concurrency: int | None = None,
+    progress: ProgressFn | None = None,
+) -> Path:
     if shutil.which("npx") is None:
         raise RenderError("Node.js/npx is required to render (install Node 18+).")
     if not (RENDERER_DIR / "node_modules").exists():
@@ -43,11 +60,32 @@ def render(sb: Storyboard, job_dir: Path, out_file: Path, scale: float = 1.0) ->
         f"--props={props.resolve()}",
         f"--public-dir={job_dir.resolve()}",
         f"--scale={scale}",
+        f"--concurrency={concurrency or default_concurrency()}",
         "--codec=h264",
         "--crf=20",
-        "--log=error",
     ]
-    proc = subprocess.run(cmd, cwd=RENDERER_DIR, env=env)
-    if proc.returncode != 0 or not out_file.exists():
-        raise RenderError(f"Remotion render failed (exit {proc.returncode}).")
+    proc = subprocess.Popen(
+        cmd, cwd=RENDERER_DIR, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1
+    )
+    tail: list[str] = []
+    assert proc.stdout is not None
+    buf = ""
+    while True:
+        ch = proc.stdout.read(1)
+        if not ch:
+            break
+        if ch not in "\r\n":
+            buf += ch
+            continue
+        line, buf = buf.strip(), ""
+        if not line:
+            continue
+        m = _PROGRESS.search(line)
+        if m and progress:
+            progress("render" if m.group(1) == "Rendered" else "encode", int(m.group(2)), int(m.group(3)))
+        elif not m:
+            tail = (tail + [line])[-20:]
+    code = proc.wait()
+    if code != 0 or not out_file.exists():
+        raise RenderError(f"Remotion render failed (exit {code}):\n" + "\n".join(tail[-8:]))
     return out_file
