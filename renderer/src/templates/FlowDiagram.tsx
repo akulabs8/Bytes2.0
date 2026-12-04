@@ -199,7 +199,10 @@ export const FlowDiagram: React.FC<TemplateProps<Extract<Scene, { template: "flo
         ))}
         {packets.map((pk, i) => {
           if (!pk.label) return null;
-          const o = interpolate(t - packetTimes[i], [0, 0.25, (pk.path.length - 1) * SEG_SEC + 0.6, (pk.path.length - 1) * SEG_SEC + 1], [0, 1, 1, 0], {
+          // Labels share one spot, so each one gives way when the next packet launches.
+          const next = Math.min(...packetTimes.filter((x) => x > packetTimes[i]).map((x) => x - packetTimes[i]), Infinity);
+          const end = Math.max(0.5, Math.min((pk.path.length - 1) * SEG_SEC + 1, next));
+          const o = interpolate(t - packetTimes[i], [0, 0.25, end - 0.3, end], [0, 1, 1, 0], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           });

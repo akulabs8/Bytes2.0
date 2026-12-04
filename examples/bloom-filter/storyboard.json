@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "title": "Bloom filters: no means no, yes means maybe",
+  "source": {"label": "en.wikipedia.org", "url": "https://en.wikipedia.org/wiki/Bloom_filter"},
+  "theme": {"accent": "#22C55E", "watermark": false},
+  "scenes": [
+    {
+      "id": "s1", "template": "title_hook",
+      "narration": "Checking whether something is in a huge set can be slow and memory hungry. A Bloom filter answers with a handful of bits, and one honest catch.",
+      "data": {"kicker": "Data Structures", "headline": "Bloom filters: no means no"},
+      "source_quotes": ["a Bloom filter is a space-efficient probabilistic data structure, conceived by Burton Howard Bloom in 1970, that is used to test whether an element is a member of a set."]
+    },
+    {
+      "id": "s2", "template": "code_spotlight",
+      "narration": "Start with m bits, all zero, and k hash functions. To add an item, each hash sets one bit. To test an item, check those same bits. If any bit is still zero, it was never added.",
+      "data": {
+        "language": "python", "filename": "bloom.py",
+        "code": "bits = [0] * m        # all zero\n\ndef add(item):\n    for h in hashes:  # k hashes\n        bits[h(item) % m] = 1\n\ndef might_contain(item):\n    return all(bits[h(item) % m]\n               for h in hashes)",
+        "highlights": [
+          {"startLine": 3, "endLine": 5, "cue": "add", "note": "Each hash sets one bit"},
+          {"startLine": 7, "endLine": 9, "cue": "test", "note": "Any zero bit = never added"}
+        ]
+      },
+      "source_quotes": [
+        "An empty Bloom filter is a bit array of m bits, all set to 0.",
+        "It is equipped with k different hash functions, which map set elements to one of the m possible array positions.",
+        "To add an element, feed it to each of the k hash functions to get k array positions."
+      ]
+    },
+    {
+      "id": "s3", "template": "split_comparison",
+      "narration": "So you get two kinds of answer. Definitely not in the set is always right. Possibly in the set can be a false positive. And fewer than ten bits per item keep that to one percent.",
+      "data": {
+        "top": {"title": "No", "badge": "optimized", "points": ["Definitely not in set", "Never a false negative"], "metrics": []},
+        "bottom": {"title": "Maybe", "badge": "neutral", "points": ["Possibly in set", "False positives can happen"], "metrics": [{"label": "bits per item for 1% false positives", "value": "<10"}]}
+      },
+      "source_quotes": [
+        "False positive matches are possible, but false negatives are not",
+        "fewer than 10 bits per element are required for a 1% false positive probability"
+      ]
+    },
+    {
+      "id": "s4", "template": "flow_diagram",
+      "narration": "That's why Bigtable, Cassandra and PostgreSQL put a Bloom filter in front of disk. When the filter says no, the database skips a costly disk lookup for that row.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {"id": "q", "label": "Query", "kind": "client"},
+          {"id": "bf", "label": "Bloom filter", "kind": "cache"},
+          {"id": "db", "label": "Disk lookup", "kind": "database"}
+        ],
+        "edges": [{"from": "q", "to": "bf"}, {"from": "bf", "to": "db"}],
+        "packets": [{"path": ["q", "bf"], "cue": "filter", "label": "says no: skip disk"}]
+      },
+      "source_quotes": [
+        "Google Bigtable, Apache HBase, Apache Cassandra, ScyllaDB and PostgreSQL",
+        "use Bloom filters to reduce the disk lookups for non-existent rows or columns."
+      ]
+    },
+    {
+      "id": "s5", "template": "takeaway_card",
+      "narration": "Remember: a Bloom filter never misses an item it holds. It can only say maybe, and a basic one can't remove items.",
+      "data": {"takeaway": "No means definitely not. Yes means maybe. Tiny memory, zero false negatives."},
+      "source_quotes": ["Elements can be added to the set, but not removed"]
+    }
+  ]
+}

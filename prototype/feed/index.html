@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KnowledgeBytes Feed</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a learning feed you'd scroll on the bus, calm but alive
+   IDEA a phone in your hand, plus the receipts that back every reel
+   PICTURE the phone feed itself, playing; beside it the source quotes light up scene by scene
+   COLOUR one night palette (the reels are dark), ink #eef2f8, each reel's own accent leads
+   TYPE Inter Tight 800 for titles + Inter
+   LAYOUT laptop: queue | phone | receipts; phone: full-screen feed, receipts in a bottom sheet */
+:root{color-scheme:dark;--bg:#070a10;--panel:#0f141d;--line:#1d2533;--ink:#eef2f8;--mute:#8d97a8;--acc:#38bdf8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:8px}
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:clamp(20px,3vw,48px);padding:24px max(3vw,16px);align-items:stretch}
+.side{display:flex;flex-direction:column;gap:18px;overflow:hidden;padding-top:8px}
+.brand{display:flex;align-items:center;gap:10px;font:800 22px/1 "Inter Tight",Inter,sans-serif}
+.brand i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--acc),#a78bfa);display:block;transition:background .4s}
+.pitch{font:600 clamp(26px,2.4vw,36px)/1.08 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.pitch span{color:var(--mute)}
+.queue{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-right:4px}
+.qi{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px;border-radius:12px;border:1px solid transparent;min-height:44px}
+.qi:hover{background:var(--panel)}
+.qi.on{background:var(--panel);border-color:var(--line)}
+.qi b{display:block;font-weight:600;font-size:14px;line-height:1.3}
+.qi small{color:var(--mute);font-size:13px}
+.sw{width:44px;height:56px;border-radius:8px;display:grid;place-items:center;font:800 13px "Inter Tight",sans-serif;color:#05070b}
+.note{color:var(--mute);font-size:13px;margin-top:auto}
+.stage{display:flex;align-items:center;gap:14px;height:100%}
+.phone{position:relative;height:min(calc(100vh - 70px),860px);aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:#000;box-shadow:0 0 0 10px #151b26,0 0 0 11px #252e3e}
+.feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#05070b}
+.reel video{width:100%;height:100%;object-fit:cover;display:block}
+.shade{position:absolute;inset:auto 0 0 0;height:42%;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none}
+.meta{position:absolute;left:16px;right:76px;bottom:22px;display:flex;flex-direction:column;gap:6px}
+.topic{align-self:flex-start;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
+.meta h2{margin:0;font:800 19px/1.15 "Inter Tight",sans-serif;text-wrap:balance}
+.meta a{font-size:13px;color:#c9d1de;text-decoration:none}
+.meta a:hover{text-decoration:underline}
+.bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.15)}
+.bar i{display:block;height:100%;width:0;background:var(--c)}
+.rail{position:absolute;right:8px;bottom:80px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.rb{width:56px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;text-shadow:0 1px 3px #000}
+.rb span.ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.35);backdrop-filter:blur(6px)}
+.rb svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rb.on svg{fill:var(--c);stroke:var(--c)}
+.paused{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .2s}
+.paused.show{opacity:1}
+.paused span{width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.5);display:grid;place-items:center}
+.sound{position:absolute;top:44px;left:50%;transform:translateX(-50%);z-index:3;padding:9px 16px;border-radius:999px;background:rgba(0,0,0,.6);font-size:14px;font-weight:600;backdrop-filter:blur(6px);white-space:nowrap}
+.end{height:100%;scroll-snap-align:start;display:grid;place-items:center;text-align:center;padding:32px;background:radial-gradient(circle at 50% 30%,#162033,#05070b)}
+.end h2{font:800 26px/1.1 "Inter Tight",sans-serif;margin:0 0 10px}
+.end p{color:var(--mute);margin:0 0 18px}
+.nav{display:flex;flex-direction:column;gap:10px}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:var(--panel)}
+.nav svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2}
+.receipts{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;overflow:hidden;max-height:860px}
+.rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rh h3{margin:0;font:800 20px/1.15 "Inter Tight",sans-serif}
+.ok{display:flex;gap:8px;align-items:center;font-size:14px;color:#cfe9d9;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:8px 10px}
+.ok svg{flex:none;width:18px;height:18px;stroke:#34d399;fill:none;stroke-width:2.5}
+.scenes{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
+.sc{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;text-align:left;padding:10px;border-radius:12px;border:1px solid transparent;transition:background .3s,border-color .3s}
+.sc.on{background:#141b27;border-color:var(--acc)}
+.sc time{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;padding-top:2px}
+.sc .said{font-size:14px;color:#c9d1de}
+.sc blockquote{margin:8px 0 0;padding:6px 10px;border-left:3px solid var(--acc);background:rgba(255,255,255,.03);border-radius:0 8px 8px 0;font-size:14px;line-height:1.45}
+.sc .nq{font-size:13px;color:var(--mute);margin-top:6px}
+.orig{font-size:14px;font-weight:600;color:var(--acc);text-decoration:none;align-self:flex-start}
+.closeb{display:none}
+.scrim{display:none}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#e8edf5;color:#0a0d12;font-weight:600;font-size:14px;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.loading{display:grid;place-items:center;height:100%;color:var(--mute);font-size:14px;padding:20px;text-align:center}
+@media(max-width:1100px){.app{grid-template-columns:auto minmax(0,1fr)}.side.left{display:none}}
+@media(max-width:900px){
+  .app{display:flex;justify-content:center}
+  .closeb{display:grid;place-items:center;width:44px;height:44px;margin:-10px -8px 0 0;font-size:22px}
+  .receipts{position:fixed;left:0;right:0;bottom:0;max-height:78%;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .3s;z-index:12;max-width:640px;margin:0 auto}
+  .receipts.open{transform:none}
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:11}
+  .scrim.open{display:block}
+}
+@media(max-width:600px){
+  .app{display:block;padding:0}
+  .stage{height:100%}
+  .nav{display:none}
+  .phone{height:100%;width:100%;aspect-ratio:auto;border-radius:0;box-shadow:none}
+  .reel video{object-fit:contain}
+  .receipts{position:fixed;left:0;right:0;bottom:0;max-height:78%;border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .3s;z-index:12}
+  .receipts.open{transform:none}
+  .closeb{display:grid;place-items:center;width:44px;height:44px;margin:-10px -8px 0 0;font-size:22px}
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:11}
+  .scrim.open{display:block}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side left">
+    <div class="brand"><i></i>KnowledgeBytes</div>
+    <p class="pitch">Hard tech ideas in 45 seconds. <span>Every claim backed by a quote from the source.</span></p>
+    <nav class="queue" id="queue" aria-label="Reels"></nav>
+    <p class="note">Prototype. Reels made with KnowledgeBytes Studio from public articles.</p>
+  </aside>
+  <main class="stage">
+    <div class="phone">
+      <button class="sound" id="sound" hidden>🔈 Tap for sound</button>
+      <div class="feed" id="feed"><div class="loading">Loading reels…</div></div>
+    </div>
+    <div class="nav">
+      <button id="prev" aria-label="Previous reel"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
+      <button id="next" aria-label="Next reel"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    </div>
+  </main>
+  <div class="scrim" id="scrim"></div>
+  <aside class="side receipts" id="receipts" aria-label="Sources for this reel">
+    <div class="rh"><h3>Where this comes from</h3><button class="closeb" id="close" aria-label="Close">×</button></div>
+    <div id="rbody" style="display:contents"></div>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+const icons = {
+  heart: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  save: '<path d="M6 4h12v16l-6-4-6 4z"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h7"/>',
+  share: '<path d="M14 5l6 6-6 6M20 11H9a5 5 0 0 0-5 5v3"/>',
+  play: '<path d="M8 5l11 7-11 7z" fill="#fff"/>',
+};
+const svg = (k) => `<svg viewBox="0 0 24 24">${icons[k]}</svg>`;
+let store = {};
+try { store = JSON.parse(localStorage.getItem("kb-feed") || "{}"); } catch (e) {}
+const save = () => { try { localStorage.setItem("kb-feed", JSON.stringify(store)); } catch (e) {} };
+let reels = [], active = -1, muted = true;
+const feed = $("feed");
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function render() {
+  feed.innerHTML = reels.map((r, i) => {
+    const st = store[r.id] || {};
+    const n = r.scenes.reduce((a, s) => a + s.quotes.length, 0);
+    return `<section class="reel" data-i="${i}" id="${esc(r.id)}" style="--c:${esc(r.accent)}">
+      <video src="${esc(r.video)}" muted playsinline loop preload="${i < 2 ? "auto" : "metadata"}"></video>
+      <div class="shade"></div>
+      <div class="paused"><span>${svg("play")}</span></div>
+      <div class="meta">
+        <span class="topic">${esc(r.topic)}</span>
+        <h2>${esc(r.title)}</h2>
+        <a href="${esc(r.source.url)}" target="_blank" rel="noopener">Source: ${esc(r.source.label)} ↗</a>
+      </div>
+      <div class="rail">
+        <button class="rb ${st.like ? "on" : ""}" data-act="like" aria-pressed="${!!st.like}"><span class="ic">${svg("heart")}</span>${st.like ? "Liked" : "Like"}</button>
+        <button class="rb ${st.save ? "on" : ""}" data-act="save" aria-pressed="${!!st.save}"><span class="ic">${svg("save")}</span>${st.save ? "Saved" : "Save"}</button>
+        <button class="rb" data-act="sources"><span class="ic">${svg("book")}</span>${n} quotes</button>
+        <button class="rb" data-act="share"><span class="ic">${svg("share")}</span>Share</button>
+      </div>
+      <div class="bar"><i></i></div>
+    </section>`;
+  }).join("") + `<section class="end"><div><h2>You're all caught up</h2>
+      <p>${reels.length} reels, every claim traced to its source.<br>Paste any article link into the Studio to make the next one.</p>
+      <button class="rb" data-act="top" style="margin:auto;width:auto"><span class="ic">${svg("share")}</span>Back to the first reel</button></div></section>`;
+  $("queue").innerHTML = reels.map((r, i) => `<button class="qi" data-i="${i}">
+      <span class="sw" style="background:${esc(r.accent)}">${fmt(r.duration)}</span>
+      <span><b>${esc(r.title)}</b><small>${esc(r.topic)} · ${esc(r.source.label)}</small></span></button>`).join("");
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setActive(+e.target.dataset.i); }), { root: feed, threshold: 0.6 });
+  feed.querySelectorAll(".reel").forEach((el) => io.observe(el));
+  const endObs = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { pauseAll(); } }), { root: feed, threshold: 0.6 });
+  endObs.observe(feed.querySelector(".end"));
+  feed.querySelectorAll("video").forEach((v, i) => v.addEventListener("timeupdate", () => tick(i)));
+}
+
+function pauseAll() { feed.querySelectorAll("video").forEach((v) => v.pause()); }
+
+function setActive(i) {
+  if (i === active) return;
+  active = i;
+  const r = reels[i];
+  document.documentElement.style.setProperty("--acc", r.accent);
+  feed.querySelectorAll("video").forEach((v, j) => {
+    if (j === i) { v.muted = muted; v.currentTime = 0; v.play().catch(() => {}); } else v.pause();
+  });
+  feed.querySelectorAll(".paused").forEach((p) => p.classList.remove("show"));
+  document.querySelectorAll(".qi").forEach((q, j) => q.classList.toggle("on", j === i));
+  if (history.replaceState) history.replaceState(null, "", "#" + r.id);
+  receipts(r);
+}
+
+function receipts(r) {
+  const n = r.scenes.reduce((a, s) => a + s.quotes.length, 0);
+  const ok = r.checked != null
+    ? `<div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>${r.found} of ${r.checked} quotes found word for word in the source</div>`
+    : `<div class="ok">${n} quotes from the source</div>`;
+  $("rbody").innerHTML = ok + `<div class="scenes" id="scenes">${r.scenes.map((s, k) => `<button class="sc" data-k="${k}">
+      <time>${fmt(s.start)}</time>
+      <div><div class="said">“${esc(s.narration)}”</div>
+      ${s.quotes.length ? s.quotes.map((q) => `<blockquote>${esc(q)}</blockquote>`).join("") : `<div class="nq">No factual claim in this scene.</div>`}</div>
+    </button>`).join("")}</div>
+    <a class="orig" href="${esc(r.source.url)}" target="_blank" rel="noopener">Read the original on ${esc(r.source.label)} ↗</a>`;
+  lastScene = -1;
+}
+
+let lastScene = -1;
+function tick(i) {
+  if (i !== active) return;
+  const v = feed.querySelectorAll("video")[i], r = reels[i];
+  feed.querySelectorAll(".bar i")[i].style.width = `${(v.currentTime / (v.duration || r.duration)) * 100}%`;
+  const k = r.scenes.findIndex((s) => v.currentTime >= s.start && v.currentTime < s.end);
+  if (k !== lastScene && k >= 0) {
+    lastScene = k;
+    const list = document.querySelectorAll(".sc");
+    list.forEach((el, j) => el.classList.toggle("on", j === k));
+    const box = $("scenes"), el = list[k];
+    if (box && el) box.scrollTo({ top: el.offsetTop - box.offsetTop - 8, behavior: "smooth" });
+  }
+}
+
+function go(i) {
+  const el = feed.children[Math.max(0, Math.min(i, feed.children.length - 1))];
+  if (el) el.scrollIntoView({ behavior: "smooth" });
+}
+
+function openSheet(open) { $("receipts").classList.toggle("open", open); $("scrim").classList.toggle("open", open); }
+
+feed.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-act]");
+  if (b) {
+    const act = b.dataset.act;
+    if (act === "top") return go(0);
+    const i = +b.closest(".reel").dataset.i, r = reels[i];
+    store[r.id] = store[r.id] || {};
+    if (act === "like" || act === "save") {
+      const on = (store[r.id][act] = !store[r.id][act]); save();
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+      b.lastChild.textContent = act === "like" ? (on ? "Liked" : "Like") : (on ? "Saved" : "Save");
+    } else if (act === "sources") {
+      if (matchMedia("(max-width:900px)").matches) openSheet(true); else toast("Sources are in the panel on the right");
+    } else if (act === "share") {
+      const text = `${r.title}\n${r.source.url}`;
+      navigator.clipboard.writeText(text).then(() => toast("Copied title and source link"), () => toast("Copy isn't allowed here"));
+    }
+    return;
+  }
+  if (e.target.closest("a")) return;
+  const reel = e.target.closest(".reel");
+  if (!reel) return;
+  const v = reel.querySelector("video");
+  if (muted) { setMuted(false); return; }
+  if (v.paused) { v.play().catch(() => {}); reel.querySelector(".paused").classList.remove("show"); }
+  else { v.pause(); reel.querySelector(".paused").classList.add("show"); }
+});
+
+function setMuted(m) {
+  muted = m;
+  feed.querySelectorAll("video").forEach((v) => (v.muted = m));
+  const v = feed.querySelectorAll("video")[active];
+  if (v && !m) v.play().catch(() => {});
+  $("sound").hidden = !m;
+}
+
+$("sound").addEventListener("click", () => setMuted(false));
+$("queue").addEventListener("click", (e) => { const q = e.target.closest(".qi"); if (q) go(+q.dataset.i); });
+$("rbody").addEventListener("click", (e) => {
+  const s = e.target.closest(".sc"); if (!s || active < 0) return;
+  const v = feed.querySelectorAll("video")[active];
+  v.currentTime = reels[active].scenes[+s.dataset.k].start + 0.05; v.play().catch(() => {});
+});
+$("prev").addEventListener("click", () => go(active - 1));
+$("next").addEventListener("click", () => go(active + 1));
+$("scrim").addEventListener("click", () => openSheet(false));
+$("close").addEventListener("click", () => openSheet(false));
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input,textarea")) return;
+  if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); go(active + 1); }
+  if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); go(active - 1); }
+  if (e.key === "m") setMuted(!muted);
+  if (e.key === "Escape") openSheet(false);
+});
+
+fetch("feed.json").then((r) => r.json()).then((d) => {
+  reels = d.reels;
+  render();
+  $("sound").hidden = false;
+  const start = reels.findIndex((r) => "#" + r.id === location.hash);
+  if (start > 0) feed.children[start].scrollIntoView(); else setActive(0);
+}).catch(() => { feed.innerHTML = '<div class="loading">Could not load the reels. Refresh to try again.</div>'; });
+}
+</script>
+</body>
+</html>

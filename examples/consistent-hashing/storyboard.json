@@ -1,14 +1,26 @@
 {
   "version": 1,
   "title": "Why consistent hashing saves your cache",
-  "source": { "label": "en.wikipedia.org", "url": "https://en.wikipedia.org/wiki/Consistent_hashing" },
-  "theme": { "accent": "#38BDF8", "watermark": false },
+  "source": {
+    "label": "en.wikipedia.org",
+    "url": "https://en.wikipedia.org/wiki/Consistent_hashing"
+  },
+  "theme": {
+    "accent": "#38BDF8",
+    "watermark": false
+  },
   "scenes": [
     {
       "id": "s1",
       "template": "title_hook",
       "narration": "Add one server to your cache cluster, and almost every cached key can vanish. Here's the trick that prevents it.",
-      "data": { "kicker": "System Design", "headline": "Why consistent hashing saves your cache" }
+      "data": {
+        "kicker": "System Design",
+        "headline": "Why consistent hashing saves your cache"
+      },
+      "source_quotes": [
+        "in most traditional hash tables, a change in the number of array slots causes nearly all keys to be remapped"
+      ]
     },
     {
       "id": "s2",
@@ -19,10 +31,23 @@
         "filename": "router.py",
         "code": "def pick_server(key, servers):\n    h = hash(key)\n    return servers[h % len(servers)]\n\n# 4 servers -> 5 servers:\n# len(servers) changed, so\n# most keys move. Cache misses!",
         "highlights": [
-          { "startLine": 2, "endLine": 3, "cue": "modulo", "note": "Server = hash mod N" },
-          { "startLine": 5, "endLine": 7, "cue": "five", "note": "Change N, and most keys remap" }
+          {
+            "startLine": 2,
+            "endLine": 3,
+            "cue": "modulo",
+            "note": "Server = hash mod N"
+          },
+          {
+            "startLine": 5,
+            "endLine": 7,
+            "cue": "five",
+            "note": "Change N, and most keys remap"
+          }
         ]
-      }
+      },
+      "source_quotes": [
+        "the mapping between the keys and the slots is defined by a modular operation."
+      ]
     },
     {
       "id": "s3",
@@ -31,18 +56,55 @@
       "data": {
         "layout": "ring",
         "nodes": [
-          { "id": "a", "label": "Server A", "kind": "server" },
-          { "id": "k1", "label": "user:42", "kind": "key" },
-          { "id": "b", "label": "Server B", "kind": "server" },
-          { "id": "k2", "label": "cart:7", "kind": "key" },
-          { "id": "c", "label": "Server C", "kind": "server" }
+          {
+            "id": "a",
+            "label": "Server A",
+            "kind": "server"
+          },
+          {
+            "id": "k1",
+            "label": "user:42",
+            "kind": "key"
+          },
+          {
+            "id": "b",
+            "label": "Server B",
+            "kind": "server"
+          },
+          {
+            "id": "k2",
+            "label": "cart:7",
+            "kind": "key"
+          },
+          {
+            "id": "c",
+            "label": "Server C",
+            "kind": "server"
+          }
         ],
         "edges": [],
         "packets": [
-          { "path": ["k1", "b"], "cue": "user", "label": "user:42 → Server B" },
-          { "path": ["k2", "c"], "cue": "cart", "label": "cart:7 → Server C" }
+          {
+            "path": [
+              "k1",
+              "b"
+            ],
+            "cue": "user",
+            "label": "user:42 → Server B"
+          },
+          {
+            "path": [
+              "k2",
+              "c"
+            ],
+            "cue": "cart",
+            "label": "cart:7 → Server C"
+          }
         ]
-      }
+      },
+      "source_quotes": [
+        "Each BLOB is then assigned to the next server that appears on the circle in clockwise order."
+      ]
     },
     {
       "id": "s4",
@@ -52,22 +114,47 @@
         "top": {
           "title": "Modulo",
           "badge": "bottleneck",
-          "points": ["Every key depends on N", "Scaling reshuffles the cache"],
-          "metrics": [{ "label": "keys moved (4→5)", "value": "~80%" }]
+          "points": [
+            "Every key depends on N",
+            "Scaling reshuffles the cache"
+          ],
+          "metrics": [
+            {
+              "label": "keys moved (4→5)",
+              "value": "~80%"
+            }
+          ]
         },
         "bottom": {
           "title": "Consistent",
           "badge": "optimized",
-          "points": ["Only the new node's arc moves", "Virtual nodes balance load"],
-          "metrics": [{ "label": "keys moved (4→5)", "value": "~20%" }]
+          "points": [
+            "Only the new node's arc moves",
+            "Virtual nodes balance load"
+          ],
+          "metrics": [
+            {
+              "label": "keys moved (4→5)",
+              "value": "~20%"
+            }
+          ]
         }
-      }
+      },
+      "source_quotes": [
+        "These are BLOBs previously assigned to an existing server, but for which the new server is now the next server clockwise.",
+        "Those duplicate labels are called \"virtual nodes\""
+      ]
     },
     {
       "id": "s5",
       "template": "takeaway_card",
       "narration": "Remember: put servers and keys on one ring, and scaling only moves the keys that have to move.",
-      "data": { "takeaway": "Put servers and keys on one ring. Scaling then moves only the keys that must move." }
+      "data": {
+        "takeaway": "Put servers and keys on one ring. Scaling then moves only the keys that must move."
+      },
+      "source_quotes": [
+        "if a server fails and is removed from the circle, only the BLOBs that were mapped to the failed server need to be reassigned to the next server in clockwise order."
+      ]
     }
   ]
 }

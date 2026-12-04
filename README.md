@@ -95,3 +95,14 @@ python -m pytest -q pipeline/tests      # schema limits, verification, timing, d
 
 ## Roadmap
 See [`docs/plan.md`](docs/plan.md).
+
+## Feed prototype
+
+`prototype/feed/` is a phone-style feed of finished reels: swipe through them, and a "Where this comes from" panel shows each scene's narration beside the verbatim source quotes, highlighted as the reel plays. Build it from rendered jobs:
+
+```bash
+python prototype/feed/build.py spec1.json spec2.json ...   # writes prototype/feed/dist/
+(cd prototype/feed/dist && python -m http.server 8765)
+```
+
+Each spec is `{"id", "job": "out/<job dir>", "topic", "source_text": "<saved source, to re-check quotes>"}`.

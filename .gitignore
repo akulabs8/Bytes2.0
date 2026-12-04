@@ -8,3 +8,4 @@ out/
 renderer/out/
 .env
 web-dist/
+prototype/feed/dist/
