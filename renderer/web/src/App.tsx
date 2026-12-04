@@ -23,7 +23,7 @@ const Steps: React.FC<{ job: Job }> = ({ job }) => {
     <ol className="steps">
       {job.stages.map((s, i) => {
         const state =
-          job.status === "error" && i === cur ? "error" : i < cur || (s === "ready" && job.status !== "running") ? "done" : i === cur ? "active" : "todo";
+          job.status === "error" && i === cur ? "error" : i < cur || (s === "ready" && !!job.storyboard && job.status !== "running" && job.status !== "error") ? "done" : i === cur ? "active" : "todo";
         const lines = job.log.filter((l) => l.stage === s);
         return (
           <li key={s} className={`step ${state}`}>

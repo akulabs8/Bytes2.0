@@ -162,6 +162,11 @@ def _pipeline(job: Job, req: CreateJob) -> None:
         job.status = "ready"
     except Exception as e:  # report any pipeline failure to the UI
         job.error = f"{type(e).__name__}: {e}"
+        if type(e).__name__ == "AuthenticationError":
+            job.error += (
+                " | Claude rejected the credentials. Stop kb serve, unset ANTHROPIC_AUTH_TOKEN, "
+                "set a valid ANTHROPIC_API_KEY (or run `ant auth login` again), then restart kb serve."
+            )
         job.status = "error"
         job.say(job.stage, f"Failed: {e}")
         traceback.print_exc()
