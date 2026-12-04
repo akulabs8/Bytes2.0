@@ -110,6 +110,43 @@ def cmd_verify(args) -> int:
     return 0 if r.ok else 1
 
 
+def cmd_publish_app(args) -> int:
+    from .appstore import publish
+    from .verify import verify
+
+    _load_env()
+    job = Path(args.job)
+    sb = Storyboard.model_validate_json((job / "storyboard.json").read_text())
+    checked = found = None
+    text = None
+    if args.source:  # URL or file: re-read it so the app can show "N of N quotes verified"
+        from .ingest import ingest
+
+        text = ingest(args.source).text
+    elif (job / "source.md").exists():
+        text = (job / "source.md").read_text()
+    if text is not None:
+        rep = verify(sb, text)
+        checked, found = rep.quotes_checked, rep.quotes_found
+        print(f"[verify] {found}/{checked} quotes found in the source")
+    res = publish(job, sb, rid=args.id, topic=args.topic, checked=checked, found=found,
+                  make_poster=not args.no_poster, log=lambda m: print(f"[publish] {m}"))
+    print(f"[publish] live in the app as '{res['id']}' ({res['url']})")
+    return 0
+
+
+def _load_env() -> None:
+    """Load the repo's gitignored .env (Supabase / Claude keys) if python-dotenv is available."""
+    env = Path(__file__).resolve().parents[2] / ".env"
+    if env.exists():
+        try:
+            from dotenv import load_dotenv
+
+            load_dotenv(env, override=False)
+        except ImportError:
+            pass
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="kb", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -141,6 +178,14 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("storyboard")
     v.add_argument("--source")
     v.set_defaults(fn=cmd_verify)
+
+    pa = sub.add_parser("publish-app", help="publish a rendered job to the KnowledgeBytes app (Supabase)")
+    pa.add_argument("job", help="job folder containing storyboard.json and reel.mp4")
+    pa.add_argument("--id", help="reel id (default: slug of the title)")
+    pa.add_argument("--topic", help="feed topic label (default: the hook's kicker)")
+    pa.add_argument("--source", help="URL or file to re-check quotes against (default: job/source.md if present)")
+    pa.add_argument("--no-poster", action="store_true")
+    pa.set_defaults(fn=cmd_publish_app)
 
     sv = sub.add_parser("serve", help="run the Studio web app")
     sv.add_argument("--host", default="127.0.0.1")

@@ -111,3 +111,53 @@ def test_default_copy_from_sample():
     )
     copy = publish.default_copy(sb)
     assert copy["title"] and "Source:" in copy["caption"]
+
+
+def _sample():
+    from pathlib import Path
+
+    from kb.schema import Storyboard
+
+    return Storyboard.model_validate_json(
+        (Path(__file__).resolve().parents[2] / "examples/consistent-hashing/storyboard.json").read_text()
+    )
+
+
+def test_app_record_timeline_and_topic():
+    from kb import appstore
+
+    sb = _sample()
+    row = appstore.record(sb, "ch", checked=6, found=6, poster=True)
+    assert row["topic"] == "System Design" and row["video_path"] == "ch/reel.mp4" and row["poster_path"] == "ch/poster.jpg"
+    assert row["scenes"][0]["start"] == 0 and all(a["end"] == b["start"] for a, b in zip(row["scenes"], row["scenes"][1:]))
+    assert row["scenes"][2]["quotes"] and row["quotes_found"] == 6
+
+
+def test_app_publish_uploads_then_upserts(tmp_path, monkeypatch):
+    from kb import appstore
+
+    monkeypatch.setenv("SUPABASE_URL", "https://p.supabase.co/")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "svc")
+    (tmp_path / "reel.mp4").write_bytes(b"mp4")
+    (tmp_path / "poster.jpg").write_bytes(b"jpg")
+    http = FakeHttp([(lambda m, u, p, d: True, ok())])
+    res = appstore.publish(tmp_path, _sample(), rid="ch", http=http)
+    urls = [c[1] for c in http.calls]
+    assert urls == [
+        "https://p.supabase.co/storage/v1/object/reels/ch/reel.mp4",
+        "https://p.supabase.co/storage/v1/object/reels/ch/poster.jpg",
+        "https://p.supabase.co/rest/v1/reels",
+    ]
+    assert http.calls[0][4]["x-upsert"] == "true" and http.calls[0][4]["authorization"] == "Bearer svc"
+    assert http.calls[2][2] == {"on_conflict": "id"} and "merge-duplicates" in http.calls[2][4]["prefer"]
+    assert json.loads(http.calls[2][3])["id"] == "ch"
+    assert res["url"].endswith("/storage/v1/object/public/reels/ch/reel.mp4")
+
+
+def test_app_publish_needs_config(tmp_path, monkeypatch):
+    from kb import appstore
+
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
+    with pytest.raises(PublishError, match="SUPABASE_URL"):
+        appstore.publish(tmp_path, _sample(), http=FakeHttp([]))

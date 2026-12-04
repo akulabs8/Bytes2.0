@@ -62,6 +62,15 @@ kb serve                             # http://127.0.0.1:8000
 
 "Load the sample storyboard" works without an API key. For frontend work, run `kb serve` plus `(cd renderer && npm run dev:web)`, which proxies `/api` to port 8000.
 
+### Publishing to the KnowledgeBytes app
+
+The mobile app (Expo, repo `akulabs8/KnowedgeBytes`, Reels tab) plays reels from Supabase. One-time: run `supabase/reels.sql` from the app repo in the Supabase SQL editor, then put `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in `.env`. Then either tick **KnowledgeBytes app** in the Studio's Post panel, or:
+
+```bash
+kb publish-app out/<job> --topic "Distributed systems" --source <url>   # upload MP4 + poster, upsert the row
+scripts/seed_app.sh                                                     # render + publish the example reels
+```
+
 ### Posting to YouTube Shorts and Instagram Reels
 
 After an export, the Studio's **Post** panel uploads the MP4 straight to your accounts, with an editable caption drafted from the storyboard (hook, takeaway, source credit). Put credentials in `.env` (copy `.env.example`); `kb serve` loads it.

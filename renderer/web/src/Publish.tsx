@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { api, Job, Platform, PublishStatus } from "./api";
 
-const NAMES: Record<Platform, string> = { youtube: "YouTube Shorts", instagram: "Instagram Reels" };
+const NAMES: Record<Platform, string> = { app: "KnowledgeBytes app", youtube: "YouTube Shorts", instagram: "Instagram Reels" };
 
 /** Post the exported MP4. Shown once an export has finished. */
 export const Publish: React.FC<{ job: Job; setJob: (j: Job) => void }> = ({ job, setJob }) => {
@@ -31,6 +31,7 @@ export const Publish: React.FC<{ job: Job; setJob: (j: Job) => void }> = ({ job,
   }, [posting, job.id]);
 
   const ready: Record<Platform, boolean> = {
+    app: !!status?.app.configured,
     youtube: !!status?.youtube.connected,
     instagram: !!status?.instagram.configured && !status?.instagram.error,
   };
@@ -46,6 +47,8 @@ export const Publish: React.FC<{ job: Job; setJob: (j: Job) => void }> = ({ job,
 
   const account = (p: Platform) => {
     if (!status) return null;
+    if (p === "app")
+      return status.app.configured ? <span className="muted small">Supabase</span> : <span className="muted small">Set SUPABASE_URL / _SERVICE_ROLE_KEY</span>;
     if (p === "youtube") {
       const yt = status.youtube;
       if (!yt.configured) return <span className="muted small">Set YOUTUBE_CLIENT_ID / _SECRET</span>;
@@ -73,7 +76,7 @@ export const Publish: React.FC<{ job: Job; setJob: (j: Job) => void }> = ({ job,
   return (
     <div className="publish">
       <h3>Post</h3>
-      {(["youtube", "instagram"] as Platform[]).map((p) => {
+      {(["app", "youtube", "instagram"] as Platform[]).map((p) => {
         const res = job.publish?.[p];
         return (
           <div key={p} className="platform">
@@ -85,9 +88,11 @@ export const Publish: React.FC<{ job: Job; setJob: (j: Job) => void }> = ({ job,
             {res ? (
               <div className={`post-state ${res.state}`}>
                 {res.state === "queued" ? "Queued…" : null}
-                {res.state === "posting" ? (p === "instagram" ? "Uploading, then Instagram processes it…" : "Uploading…") : null}
+                {res.state === "posting" ? (p === "instagram" ? "Uploading, then Instagram processes it…" : p === "app" ? "Uploading to the app…" : "Uploading…") : null}
                 {res.state === "done" ? (
-                  res.url ? (
+                  p === "app" ? (
+                    "Live in the app: pull to refresh the Reels tab"
+                  ) : res.url ? (
                     <a href={res.url} target="_blank" rel="noreferrer">
                       Posted ↗{res.privacy && res.privacy !== "public" ? ` (${res.privacy})` : ""}
                     </a>

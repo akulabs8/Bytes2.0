@@ -31,7 +31,7 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import publish
+from . import appstore, publish
 from .schema import Source, Storyboard, Theme
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -292,6 +292,7 @@ def publish_status():
         except Exception as e:
             ig["error"] = str(e)
     return {
+        "app": {"configured": appstore.configured()},
         "youtube": {"configured": publish.yt_configured(), "connected": bool(yt), "channel": (yt or {}).get("channel")},
         "instagram": ig,
     }
@@ -339,7 +340,11 @@ def _publish(job: Job, req: PublishReq) -> None:
     for target in req.targets:
         job.publish[target] = {"state": "posting"}
         try:
-            if target == "youtube":
+            if target == "app":
+                v = job.verify or {}
+                res = appstore.publish(job.dir, job.storyboard, rid=f"{appstore.slug(job.storyboard.title, 40)}-{job.id[:6]}",
+                                       checked=v.get("checked"), found=v.get("found"))
+            elif target == "youtube":
                 res = publish.post_youtube(mp4, req.title, req.caption, req.privacy)
             else:
                 res = publish.post_instagram(mp4, req.caption)
@@ -355,9 +360,9 @@ def start_publish(jid: str, req: PublishReq):
     job = _get(jid)
     if job.status != "done" or not (job.dir / "reel.mp4").exists():
         raise HTTPException(409, "Export the MP4 first")
-    targets = [t for t in dict.fromkeys(req.targets) if t in ("youtube", "instagram")]
+    targets = [t for t in dict.fromkeys(req.targets) if t in ("app", "youtube", "instagram")]
     if not targets:
-        raise HTTPException(400, "Pick YouTube and/or Instagram")
+        raise HTTPException(400, "Pick at least one place to post")
     if any(v.get("state") == "posting" for v in job.publish.values()):
         raise HTTPException(409, "Already posting")
     req.targets = targets

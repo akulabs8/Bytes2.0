@@ -14,11 +14,11 @@ import json
 import shutil
 from pathlib import Path
 
+from kb.appstore import timeline
 from kb.schema import Storyboard
 from kb.verify import verify
 
 HERE = Path(__file__).resolve().parent
-SCENE_PAD_SEC = 0.35  # keep in step with renderer/src/theme.ts
 
 
 def build_reel(spec: dict, root: Path, out: Path) -> dict:
@@ -35,18 +35,13 @@ def build_reel(spec: dict, root: Path, out: Path) -> dict:
         checked, found = rep.quotes_checked, rep.quotes_found
     rid = spec.get("id") or job.name.split("-", 2)[-1][:48]
     shutil.copy(job / "reel.mp4", out / "reels" / f"{rid}.mp4")
-    t, scenes = 0.0, []
-    for s in sb.scenes:
-        dur = (s.audio.durationSec if s.audio else 3.0) + SCENE_PAD_SEC
-        scenes.append({"start": round(t, 2), "end": round(t + dur, 2), "template": s.template,
-                       "narration": s.narration, "quotes": s.source_quotes})
-        t += dur
+    scenes, t = timeline(sb)
     kicker = next((s.data.get("kicker") for s in sb.scenes if s.template == "title_hook"), None)
     return {
         "id": rid, "video": f"reels/{rid}.mp4", "title": sb.title, "topic": spec.get("topic") or kicker,
         "accent": (sb.theme.accent if sb.theme and sb.theme.accent else "#38BDF8"),
         "source": {"label": sb.source.label, "url": sb.source.url},
-        "duration": round(t, 1), "checked": checked, "found": found, "scenes": scenes,
+        "duration": t, "checked": checked, "found": found, "scenes": scenes,
     }
 
 

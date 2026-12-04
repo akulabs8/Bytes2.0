@@ -17,9 +17,10 @@ export type Job = {
   copy: { title: string; caption: string } | null;
 };
 
-export type Platform = "youtube" | "instagram";
+export type Platform = "app" | "youtube" | "instagram";
 export type PostState = { state: "queued" | "posting" | "done" | "error"; url?: string | null; privacy?: string; error?: string };
 export type PublishStatus = {
+  app: { configured: boolean };
   youtube: { configured: boolean; connected: boolean; channel?: string | null };
   instagram: { configured: boolean; username?: string | null; error?: string };
 };

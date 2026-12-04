@@ -32,6 +32,32 @@ def default_concurrency() -> int:
     return max(1, (os.cpu_count() or 2) // 2)
 
 
+def _env() -> dict:
+    env = dict(os.environ)
+    if "REMOTION_BROWSER_EXECUTABLE" not in env:
+        for cand in _HEADLESS_CANDIDATES:
+            if Path(cand).exists():
+                env["REMOTION_BROWSER_EXECUTABLE"] = cand
+                break
+    return env
+
+
+def poster(job_dir: Path, out_file: Path, frame: int = 45, scale: float = 0.5) -> Path:
+    """A JPEG still of the reel (default: the hook, ~1.5s in) for feed thumbnails. Needs a prior render's props.json."""
+    props = job_dir / "props.json"
+    if not props.exists():
+        raise RenderError("Render the reel before making a poster")
+    cmd = [
+        "npx", "remotion", "still", "src/index.ts", "Reel", str(out_file.resolve()),
+        f"--props={props.resolve()}", f"--public-dir={job_dir.resolve()}",
+        f"--frame={frame}", f"--scale={scale}", "--image-format=jpeg", "--log=error",
+    ]
+    res = subprocess.run(cmd, cwd=RENDERER_DIR, env=_env(), capture_output=True, text=True)
+    if res.returncode != 0 or not out_file.exists():
+        raise RenderError(f"Poster failed: {(res.stderr or res.stdout)[-500:]}")
+    return out_file
+
+
 def render(
     sb: Storyboard,
     job_dir: Path,
@@ -48,12 +74,7 @@ def render(
     props = job_dir / "props.json"
     props.write_text(json.dumps({"storyboard": sb.model_dump(by_alias=True, exclude_none=True)}, indent=2))
 
-    env = dict(os.environ)
-    if "REMOTION_BROWSER_EXECUTABLE" not in env:
-        for cand in _HEADLESS_CANDIDATES:
-            if Path(cand).exists():
-                env["REMOTION_BROWSER_EXECUTABLE"] = cand
-                break
+    env = _env()
 
     cmd = [
         "npx", "remotion", "render", "src/index.ts", "Reel", str(out_file.resolve()),
