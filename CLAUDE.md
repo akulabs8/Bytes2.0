@@ -5,7 +5,7 @@ Turns technical writing (URL, PDF or text) into a source-grounded, animated 9:16
 ## Layout
 - `pipeline/kb/`: Python package and `kb` CLI. Stages: `ingest.py` → `director.py` (the only Claude API call) → `verify.py` → `narrate.py` + `pronounce.py` (Piper TTS) → `render.py` (shells out to Remotion).
 - `renderer/`: Remotion (React/TS). `src/Reel.tsx` composes scenes; `src/templates/` holds the 5 templates (`title_hook`, `code_spotlight`, `flow_diagram`, `split_comparison`, `takeaway_card`).
-- `pipeline/kb/server.py` + `renderer/web/`: Studio web app (FastAPI + Vite/React with `@remotion/player`, reusing the same templates). In-memory jobs; edits re-voice only scenes whose narration changed.
+- `pipeline/kb/server.py` + `renderer/web/`: Studio web app (FastAPI + Vite/React with `@remotion/player`, reusing the same templates). In-memory jobs; edits re-voice only scenes whose narration changed. `pipeline/kb/publish.py` posts the exported MP4 to YouTube Shorts / Instagram Reels (stdlib HTTP; credentials from `.env`, never committed).
 - `examples/consistent-hashing/`: hand-written storyboard and its rendered reel. Use it as the regression sample.
 - `out/`: per-run job folders (gitignored).
 

@@ -13,6 +13,15 @@ export type Job = {
   error: string | null;
   render: RenderState;
   storyboard: Storyboard | null;
+  publish: Partial<Record<Platform, PostState>>;
+  copy: { title: string; caption: string } | null;
+};
+
+export type Platform = "youtube" | "instagram";
+export type PostState = { state: "queued" | "posting" | "done" | "error"; url?: string | null; privacy?: string; error?: string };
+export type PublishStatus = {
+  youtube: { configured: boolean; connected: boolean; channel?: string | null };
+  instagram: { configured: boolean; username?: string | null; error?: string };
 };
 
 const json = async <T,>(r: Response): Promise<T> => {
@@ -33,6 +42,14 @@ export const api = {
       body: JSON.stringify(sb),
     }).then((r) => json<Job>(r)),
   render: (id: string) => fetch(`/api/jobs/${id}/render`, { method: "POST" }).then((r) => json<Job>(r)),
+  publishStatus: () => fetch("/api/publish/status").then((r) => json<PublishStatus>(r)),
+  disconnectYouTube: () => fetch("/api/publish/youtube/disconnect", { method: "POST" }).then((r) => json<PublishStatus>(r)),
+  publish: (id: string, body: { targets: Platform[]; title: string; caption: string; privacy: string }) =>
+    fetch(`/api/jobs/${id}/publish`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }).then((r) => json<Job>(r)),
   sample: (name: string) => fetch(`/api/samples/${name}`).then((r) => json<Storyboard>(r)),
 };
 

@@ -6,6 +6,9 @@
   POST /api/jobs/{id}/render        export the MP4 (progress reported via GET)
   GET  /api/jobs/{id}/files/...     audio and the finished reel
   GET  /api/samples/{name}          bundled example storyboards
+  GET  /api/publish/status          which platforms are set up / connected
+  GET  /api/publish/youtube/connect one-time Google consent (callback stores a refresh token)
+  POST /api/jobs/{id}/publish       post the exported MP4 to YouTube Shorts and/or Instagram Reels
 
 Jobs run in background threads and live in memory (their files stay in out/).
 This is a single-user local server for demos and done-for-you work, not a multi-tenant service.
@@ -14,6 +17,7 @@ This is a single-user local server for demos and done-for-you work, not a multi-
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 import traceback
@@ -22,11 +26,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from . import publish
 from .schema import Source, Storyboard, Theme
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -50,6 +55,7 @@ class Job:
     source_text: Optional[str] = None
     error: Optional[str] = None
     render: dict = field(default_factory=dict)
+    publish: dict = field(default_factory=dict)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     def say(self, stage: str, msg: str) -> None:
@@ -67,6 +73,8 @@ class Job:
             "verify": self.verify,
             "error": self.error,
             "render": self.render,
+            "publish": self.publish,
+            "copy": publish.default_copy(self.storyboard) if self.storyboard else None,
             "storyboard": self.storyboard.model_dump(by_alias=True, exclude_none=True) if self.storyboard else None,
         }
 
@@ -215,6 +223,7 @@ def update_storyboard(jid: str, body: dict):
         _run_verify(job)
         _save(job)
         job.render = {}
+        job.publish = {}
         job.status = "ready"
     if revoiced:
         job.say("narrate", f"Re-voiced {', '.join(revoiced)} after edits")
@@ -248,6 +257,7 @@ def start_render(jid: str):
         return job.public()
     job.status = "rendering"
     job.render = {"phase": "starting", "done": 0, "total": 0}
+    job.publish = {}
     threading.Thread(target=_render, args=(job,), daemon=True).start()
     return job.public()
 
@@ -259,6 +269,102 @@ def job_file(jid: str, path: str):
     if job.dir.resolve() not in f.parents or not f.is_file():
         raise HTTPException(404, "Not found")
     return FileResponse(f)
+
+
+# ---------------------------------------------------------------- publishing
+
+_OAUTH_STATES: set[str] = set()
+
+
+def _yt_redirect(request: Request) -> str:
+    # Must match the redirect URI registered on the Google OAuth client exactly.
+    port = request.url.port or 8000
+    return os.environ.get("YOUTUBE_REDIRECT_URI", f"http://127.0.0.1:{port}/api/publish/youtube/callback")
+
+
+@app.get("/api/publish/status")
+def publish_status():
+    yt = publish.yt_connected()
+    ig: dict = {"configured": publish.ig_configured()}
+    if ig["configured"]:
+        try:
+            ig["username"] = publish.ig_account()["username"]
+        except Exception as e:
+            ig["error"] = str(e)
+    return {
+        "youtube": {"configured": publish.yt_configured(), "connected": bool(yt), "channel": (yt or {}).get("channel")},
+        "instagram": ig,
+    }
+
+
+@app.get("/api/publish/youtube/connect")
+def youtube_connect(request: Request):
+    if not publish.yt_configured():
+        raise HTTPException(400, "Set YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET, then restart kb serve")
+    url, state = publish.yt_auth_url(_yt_redirect(request))
+    _OAUTH_STATES.add(state)
+    return RedirectResponse(url)
+
+
+@app.get("/api/publish/youtube/callback", name="youtube_callback")
+def youtube_callback(request: Request, code: str = "", state: str = "", error: str = ""):
+    if error or state not in _OAUTH_STATES:
+        msg = error or "Login expired or came from elsewhere; try Connect again"
+        return HTMLResponse(f"<p>YouTube not connected: {msg}</p>", status_code=400)
+    _OAUTH_STATES.discard(state)
+    try:
+        saved = publish.yt_finish_auth(code, _yt_redirect(request))
+    except Exception as e:
+        return HTMLResponse(f"<p>YouTube not connected: {e}</p>", status_code=400)
+    who = saved.get("channel") or "your channel"
+    return HTMLResponse(f"<p>Connected to {who}. You can close this tab and go back to the Studio.</p>"
+                        "<script>setTimeout(() => window.close(), 1500)</script>")
+
+
+@app.post("/api/publish/youtube/disconnect")
+def youtube_disconnect():
+    publish.yt_disconnect()
+    return publish_status()
+
+
+class PublishReq(BaseModel):
+    targets: list[str]
+    title: str
+    caption: str
+    privacy: str = "public"
+
+
+def _publish(job: Job, req: PublishReq) -> None:
+    mp4 = job.dir / "reel.mp4"
+    for target in req.targets:
+        job.publish[target] = {"state": "posting"}
+        try:
+            if target == "youtube":
+                res = publish.post_youtube(mp4, req.title, req.caption, req.privacy)
+            else:
+                res = publish.post_instagram(mp4, req.caption)
+            job.publish[target] = {"state": "done", **res}
+            job.say("ready", f"Posted to {target}" + (f": {res['url']}" if res.get("url") else ""))
+        except Exception as e:
+            job.publish[target] = {"state": "error", "error": str(e)}
+            job.say("ready", f"Posting to {target} failed: {e}")
+
+
+@app.post("/api/jobs/{jid}/publish")
+def start_publish(jid: str, req: PublishReq):
+    job = _get(jid)
+    if job.status != "done" or not (job.dir / "reel.mp4").exists():
+        raise HTTPException(409, "Export the MP4 first")
+    targets = [t for t in dict.fromkeys(req.targets) if t in ("youtube", "instagram")]
+    if not targets:
+        raise HTTPException(400, "Pick YouTube and/or Instagram")
+    if any(v.get("state") == "posting" for v in job.publish.values()):
+        raise HTTPException(409, "Already posting")
+    req.targets = targets
+    for t in targets:
+        job.publish[t] = {"state": "queued"}
+    threading.Thread(target=_publish, args=(job, req), daemon=True).start()
+    return job.public()
 
 
 @app.get("/api/samples/{name}")
@@ -274,6 +380,16 @@ if WEB_DIST.exists():
 
 def serve(host: str = "127.0.0.1", port: int = 8000) -> None:
     import uvicorn
+
+    env = REPO_ROOT / ".env"  # optional, gitignored: ANTHROPIC_API_KEY, YOUTUBE_*, IG_*
+    if env.exists():
+        try:
+            from dotenv import load_dotenv
+
+            load_dotenv(env, override=False)
+            print(f"[studio] loaded settings from {env}")
+        except ImportError:
+            print("[studio] .env found but python-dotenv is not installed; export the variables instead")
 
     if not WEB_DIST.exists():
         print(f"[studio] no built frontend at {WEB_DIST}; run `npm run build:web` in renderer/ (API still works)")

@@ -82,3 +82,14 @@ button:disabled { opacity: 0.45; cursor: default; }
 .bar { height: 6px; border-radius: 3px; background: var(--panel2); overflow: hidden; }
 .bar > div { height: 100%; background: var(--accent); transition: width 0.4s; }
 .download { margin-top: 4px; }
+.publish { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); padding-top: 10px; }
+.publish h3 { margin: 0; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+.platform { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; }
+.platform .secondary { margin-left: auto; text-decoration: none; }
+.platform > span { margin-left: auto; }
+.toggle-left { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.toggle-left input { width: auto; }
+.post-state { flex-basis: 100%; font-size: 12px; color: var(--muted); }
+.post-state.done a { color: var(--good); }
+.post-state.error { color: var(--bad); white-space: pre-wrap; }
+select { font: inherit; background: var(--panel2); color: var(--text, #e5e7eb); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }

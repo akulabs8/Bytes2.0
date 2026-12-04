@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-server = ["fastapi>=0.110", "uvicorn[standard]>=0.29"]
+server = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "python-dotenv>=1.0"]
 
 [project.scripts]
 kb = "kb.cli:main"

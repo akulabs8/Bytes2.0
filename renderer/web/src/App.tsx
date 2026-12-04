@@ -6,6 +6,7 @@ import { FPS, HEIGHT, WIDTH } from "../../src/theme";
 import type { Scene, Storyboard } from "../../src/types";
 import { api, Job, withAudioUrls } from "./api";
 import { SceneEditor } from "./SceneEditor";
+import { Publish } from "./Publish";
 
 const ACCENTS = ["#38BDF8", "#22C55E", "#A78BFA", "#F97316", "#F43F5E"];
 
@@ -279,6 +280,7 @@ export const App: React.FC = () => {
                 ) : null}
               </div>
             ) : null}
+            {job && job.status === "done" && r.phase === "done" ? <Publish job={job} setJob={setJob} /> : null}
           </div>
         </section>
       </main>

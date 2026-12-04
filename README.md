@@ -62,6 +62,25 @@ kb serve                             # http://127.0.0.1:8000
 
 "Load the sample storyboard" works without an API key. For frontend work, run `kb serve` plus `(cd renderer && npm run dev:web)`, which proxies `/api` to port 8000.
 
+### Posting to YouTube Shorts and Instagram Reels
+
+After an export, the Studio's **Post** panel uploads the MP4 straight to your accounts, with an editable caption drafted from the storyboard (hook, takeaway, source credit). Put credentials in `.env` (copy `.env.example`); `kb serve` loads it.
+
+**YouTube Shorts** (one-time setup, about 10 minutes):
+1. In Google Cloud Console, create a project and enable **YouTube Data API v3**.
+2. Set up the OAuth consent screen (External, Testing) and add your Google account as a test user.
+3. Create an OAuth client ID of type **Web application** with redirect URI `http://127.0.0.1:8000/api/publish/youtube/callback`.
+4. Put the client ID and secret in `.env`, restart `kb serve`, and click **Connect** in the Post panel.
+
+The refresh token is stored in `.cache/publish/youtube.json`. Vertical videos under 3 minutes are Shorts automatically, and `#Shorts` is added to the title. Google may keep uploads from an unaudited API project **private** until the project passes a YouTube API compliance audit; the Studio shows the visibility YouTube actually applied.
+
+**Instagram Reels** (needs a Business or Creator account):
+1. Create an app at developers.facebook.com and add the **Instagram API with Instagram Login** product.
+2. Add your account as an Instagram tester and accept the invite in the Instagram app.
+3. Generate an access token with `instagram_business_basic` and `instagram_business_content_publish`, and set `IG_ACCESS_TOKEN`.
+
+The file is uploaded directly (no public URL needed). Instagram then processes it for up to a minute or two before it's published. Tokens expire after about 60 days. Publishing is limited to 50 posts per 24 hours per account.
+
 Each run writes `out/<timestamp>-<slug>/` with `source.md`, `storyboard.json`, `audio/`, `props.json` and `reel.mp4`.
 
 ## Tests
