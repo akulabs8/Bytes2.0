@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "title": "Skip lists: a linked list with express lanes",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Skip_list"
+  },
+  "theme": {
+    "accent": "#84CC16"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Sorted arrays search fast but hate inserts. Linked lists insert easily but search slowly. Want both? Add express lanes.",
+      "data": {
+        "headline": "A linked list with express lanes",
+        "kicker": "Skip list"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "Picture stacked lanes. The top is sparsest, skipping the most. Each higher lane is an express lane over the ones beneath, down to an ordinary sorted linked list at the bottom. Promotion? Pure chance.",
+      "data": {
+        "layers": [
+          {
+            "label": "Top lane",
+            "note": "sparsest, skips the most",
+            "cue": "top"
+          },
+          {
+            "label": "Middle lanes",
+            "note": "express lanes for below",
+            "cue": "express"
+          },
+          {
+            "label": "Bottom lane",
+            "note": "ordinary sorted linked list",
+            "cue": "bottom"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The bottom layer is an ordinary ordered linked list.",
+        "Each higher layer acts as an \"express lane\" for the lists below",
+        "with some fixed probability"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "To search, start at the head of the top lane. Move right while the next element is smaller than your target. About to overshoot? Drop down a lane, until you've found it.",
+      "data": {
+        "stages": [
+          {
+            "label": "Start at head",
+            "detail": "top lane, far left",
+            "icon": "search",
+            "cue": "head"
+          },
+          {
+            "label": "Move right",
+            "detail": "while still below target",
+            "icon": "network",
+            "cue": "right"
+          },
+          {
+            "label": "Drop down a lane",
+            "detail": "when you'd overshoot",
+            "icon": "graph",
+            "cue": "drop"
+          },
+          {
+            "label": "Found it",
+            "detail": "or reach the bottom",
+            "icon": "check",
+            "cue": "found"
+          }
+        ]
+      },
+      "source_quotes": [
+        "begins at the head element in the top list, and proceeds horizontally",
+        "returning to the previous element and dropping down vertically to the next lower list"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Versus a balanced tree? No hard worst-case guarantee: unlucky coin flips could build a lopsided list, though rarely. But it's easier to write, and inserts can run in parallel, no global rebalancing.",
+      "data": {
+        "top": {
+          "title": "Balanced tree",
+          "badge": "neutral",
+          "points": [
+            "Hard worst-case guarantees",
+            "Trickier balancing code"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Skip list",
+          "badge": "optimized",
+          "points": [
+            "Coin flips do the balancing",
+            "Easier to implement",
+            "Parallel inserts, no rebalance"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "the coin-flips used to build the skip list will produce a badly balanced structure",
+        "the randomized balancing scheme has been argued to be easier to implement",
+        "insertions can be done in different parts of the skip list in parallel without any global rebalancing"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "flow_diagram",
+      "narration": "Bonus trick: give each link a width, the bottom links it spans. To reach position five, hop one at the top, drop, hop three, drop to the bottom, hop one.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "h",
+            "label": "Head",
+            "kind": "key"
+          },
+          {
+            "id": "a",
+            "label": "Node 1",
+            "kind": "server"
+          },
+          {
+            "id": "b",
+            "label": "Node 4",
+            "kind": "server"
+          },
+          {
+            "id": "c",
+            "label": "Node 5",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "h",
+            "to": "a",
+            "label": "width 1"
+          },
+          {
+            "from": "a",
+            "to": "b",
+            "label": "width 3"
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": "width 1"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "h",
+              "a"
+            ],
+            "cue": "top",
+            "label": "+1"
+          },
+          {
+            "path": [
+              "a",
+              "b"
+            ],
+            "cue": "three",
+            "label": "+3"
+          },
+          {
+            "path": [
+              "b",
+              "c"
+            ],
+            "cue": "bottom",
+            "label": "+1 = 5"
+          }
+        ]
+      },
+      "source_quotes": [
+        "For every link, also store the width of the link.",
+        "traverse a link of width 1 at the top level",
+        "the target running total of 5 (1+3+1)"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Random express lanes over a sorted linked list: quick search, easy inserts, no rebalancing.",
+      "data": {
+        "takeaway": "A skip list stacks random express lanes on a sorted linked list: fast search, easy inserts, no rebalancing.",
+        "next": null
+      },
+      "source_quotes": [
+        "the best features of a sorted array (for searching) while maintaining a linked list-like structure that allows insertion"
+      ]
+    }
+  ]
+}

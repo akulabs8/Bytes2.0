@@ -106,6 +106,12 @@ PRONUNCIATIONS: dict[str, str] = {
     "lsm": "L S M",
     "idempotent": "eye dem potent",
     "idempotence": "eye dem potence",
+    "geohash": "jee oh hash",
+    "hyperloglog": "hyper log log",
+    "simd": "sim dee",
+    "oltp": "O L T P",
+    "olap": "oh lap",
+    "bigquery": "big query",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

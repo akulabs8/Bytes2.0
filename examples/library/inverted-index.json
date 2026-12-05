@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "title": "Inverted index: how search finds pages",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Inverted_index"
+  },
+  "theme": {
+    "accent": "#84CC16"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Type a word, and a search engine finds every document with it, almost instantly. It isn't reading them all. It's using an inverted index.",
+      "data": {
+        "headline": "How search finds pages without reading them",
+        "kicker": "Inverted index"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "A forward index lists each document's words. Answering a query means walking every document, word by word. Too slow. Flip it, and each word points to its documents.",
+      "data": {
+        "top": {
+          "title": "Forward index",
+          "badge": "bottleneck",
+          "points": [
+            "Document → its words",
+            "Query scans every document"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Inverted index",
+          "badge": "optimized",
+          "points": [
+            "Word → its documents",
+            "Jump straight to the word"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Querying the forward index would require sequential iteration through each document",
+        "lists the documents per word"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "flow_diagram",
+      "narration": "Now a query's easy. Take the word, jump straight to its entry, and read off the documents. That's why it's the workhorse of search engines.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "q",
+            "label": "Query word",
+            "kind": "client"
+          },
+          {
+            "id": "w",
+            "label": "Word entry",
+            "kind": "key"
+          },
+          {
+            "id": "d",
+            "label": "Doc list",
+            "kind": "database"
+          },
+          {
+            "id": "r",
+            "label": "Results",
+            "kind": "service"
+          }
+        ],
+        "edges": [
+          {
+            "from": "q",
+            "to": "w",
+            "label": "lookup"
+          },
+          {
+            "from": "w",
+            "to": "d",
+            "label": null
+          },
+          {
+            "from": "d",
+            "to": "r",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "q",
+              "w"
+            ],
+            "cue": "jump",
+            "label": "random access"
+          },
+          {
+            "path": [
+              "w",
+              "d",
+              "r"
+            ],
+            "cue": "documents",
+            "label": "matches"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the query can be resolved by jumping to the word ID"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Two flavors. Record-level lists which documents hold each word. Word-level also stores where each word sits. That enables phrase searches, but costs more space and processing.",
+      "data": {
+        "top": {
+          "title": "Record-level",
+          "badge": "neutral",
+          "points": [
+            "Documents per word",
+            "Lighter to build"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Word-level",
+          "badge": "neutral",
+          "points": [
+            "Adds word positions",
+            "Enables phrase search",
+            "More space to build"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "additionally contains the positions of each word within a document",
+        "offers more functionality (like phrase searches)"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "It's not just the web. Bioinformatics indexes substrings of reference DNA to place fragments. With over 3 billion base pairs in human DNA, that index can hit tens of gigabytes.",
+      "data": {
+        "value": "3B+",
+        "label": "base pairs in human DNA to index",
+        "bars": []
+      },
+      "source_quotes": [
+        "more than 3 billion base pairs",
+        "the storage requirement for such an inverted index would probably be in the tens of gigabytes"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Map words to documents ahead of time. Adding a document costs a bit more, but every search after is fast.",
+      "data": {
+        "takeaway": "An inverted index maps each word to the documents containing it: slower to update, but searches become lookups.",
+        "next": null
+      },
+      "source_quotes": [
+        "at a cost of increased processing when a document is added"
+      ]
+    }
+  ]
+}

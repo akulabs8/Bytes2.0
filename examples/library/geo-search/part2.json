@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "title": "Quadtrees: split space where it's busy",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Quadtree"
+  },
+  "theme": {
+    "accent": "#84CC16"
+  },
+  "series": {
+    "id": "geo-search",
+    "title": "Finding What's Nearby",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Geohash gave every place a string. But what if your points bunch up in a few spots? Meet the quadtree.",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Finding What's Nearby",
+        "heading": "Quadtrees split space where it's busy",
+        "recap": [
+          "Geohash: a location as a short string",
+          "Longer shared prefix means closer points"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "It's a tree where each inner node has exactly four children. The root is the whole area; split it into quadrants, then split those, recursively.",
+      "data": {
+        "components": [
+          {
+            "id": "r",
+            "label": "Whole area",
+            "icon": "globe",
+            "group": null
+          },
+          {
+            "id": "nw",
+            "label": "NW",
+            "icon": "storage",
+            "group": "Four quadrants"
+          },
+          {
+            "id": "ne",
+            "label": "NE",
+            "icon": "storage",
+            "group": "Four quadrants"
+          },
+          {
+            "id": "sw",
+            "label": "SW",
+            "icon": "storage",
+            "group": "Four quadrants"
+          },
+          {
+            "id": "se",
+            "label": "SE",
+            "icon": "storage",
+            "group": "Four quadrants"
+          }
+        ],
+        "links": [
+          {
+            "from": "r",
+            "to": "nw",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "r",
+            "to": "ne",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "r",
+            "to": "sw",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "r",
+            "to": "se",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "r"
+            ],
+            "cue": "root",
+            "caption": "Root = the whole area"
+          },
+          {
+            "focus": [
+              "nw",
+              "ne",
+              "sw",
+              "se"
+            ],
+            "cue": "quadrants",
+            "caption": "Exactly four children"
+          },
+          {
+            "focus": [
+              "nw"
+            ],
+            "cue": "recursively",
+            "caption": "Quadrants split again"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a tree data structure in which each internal node has exactly four children",
+        "partition a two-dimensional space by recursively subdividing it into four quadrants or regions"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Here's how it adapts. Each cell holds only so many points. Add one, find its cell, and once that cell's full, it splits in four. So the tree grows deep only where data piles up.",
+      "data": {
+        "stages": [
+          {
+            "label": "Add a point",
+            "detail": null,
+            "icon": "graph",
+            "cue": "Add"
+          },
+          {
+            "label": "Find its cell",
+            "detail": "the bucket it lands in",
+            "icon": "search",
+            "cue": "find"
+          },
+          {
+            "label": "Cell is full",
+            "detail": "maximum capacity reached",
+            "icon": "alert",
+            "cue": "full"
+          },
+          {
+            "label": "Split into four",
+            "detail": "new child quadrants",
+            "icon": "network",
+            "cue": "splits"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Each cell (or bucket) has a maximum capacity. When maximum capacity is reached, the bucket splits.",
+        "is sensitive to and dependent on the spatial distribution of interesting areas in the space being decomposed"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "There's a whole family. Region quadtrees store one value per cell, for images. Point quadtrees split through each point. PR quadtrees keep a list of points per leaf. Edge quadtrees store lines.",
+      "data": {
+        "layers": [
+          {
+            "label": "Region",
+            "note": "one uniform value per cell",
+            "cue": "Region"
+          },
+          {
+            "label": "Point",
+            "note": "splits through each point",
+            "cue": "Point"
+          },
+          {
+            "label": "Point-region (PR)",
+            "note": "list of points per leaf",
+            "cue": "PR"
+          },
+          {
+            "label": "Edge",
+            "note": "stores lines, not points",
+            "cue": "edge"
+          }
+        ]
+      },
+      "source_quotes": [
+        "In a region quadtree, a uniform value is stored that applies to the entire area of the cell of a leaf.",
+        "The cells of a PR quadtree, however, store a list of points that exist within the cell of a leaf.",
+        "used to store lines rather than points"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "The catch? Shape depends on your data. Lookups usually take log n time. But a bad insert order can make the tree as tall as the point count, basically a linked list.",
+      "data": {
+        "top": {
+          "title": "Typical input",
+          "badge": "optimized",
+          "points": [
+            "Lookups in O(log n)",
+            "Static set: pre-balance"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Bad insert order",
+          "badge": "bottleneck",
+          "points": [
+            "Height grows linearly",
+            "Becomes a linked list"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "usually operating in O(log n) time",
+        "Inserting in a \"bad\" order can lead to a tree of height linear in the number of input points",
+        "If the point-set is static, pre-processing can be done to create a tree of balanced height."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Four quadrants, split again when a cell fills. That's why quadtrees power spatial indexes and 2D collision detection.",
+      "data": {
+        "takeaway": "A quadtree splits space into four quadrants, again and again, wherever a cell fills up.",
+        "next": null
+      },
+      "source_quotes": [
+        "Spatial indexing, point location queries, and range queries",
+        "Efficient collision detection in two dimensions"
+      ]
+    }
+  ]
+}

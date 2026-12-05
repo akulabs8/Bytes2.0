@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "title": "Geohash: a place as a string",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Geohash"
+  },
+  "theme": {
+    "accent": "#84CC16"
+  },
+  "series": {
+    "id": "geo-search",
+    "title": "Finding What's Nearby",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Millions of points on a map. How do you find the ones near you with one index? Turn every location into a short string.",
+      "data": {
+        "headline": "Turn any place into a short string",
+        "kicker": "Geohash"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "Here's how. Halve the latitude range, writing a one for the upper half. Repeat, and each bit halves the error. Do longitude too, interleave the bits, then pack every five into a base 32 character.",
+      "data": {
+        "stages": [
+          {
+            "label": "Halve the range",
+            "detail": "upper half writes a 1",
+            "icon": "chart",
+            "cue": "half"
+          },
+          {
+            "label": "Repeat per bit",
+            "detail": "each bit halves error",
+            "icon": "clock",
+            "cue": "Repeat"
+          },
+          {
+            "label": "Interleave bits",
+            "detail": "longitude even, latitude odd",
+            "icon": "code",
+            "cue": "interleave"
+          },
+          {
+            "label": "Base 32 text",
+            "detail": "five bits per character",
+            "icon": "file",
+            "cue": "base"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Since the first bit is 1, the higher interval is chosen, and becomes the current interval.",
+        "each subsequent bit halves this error",
+        "the digits in the even positions form the longitude code"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "How precise? One character: within about 2,500 kilometers. Eight characters: roughly 19 meters. And chopping characters off the end just trades precision for length.",
+      "data": {
+        "value": "±19 m",
+        "label": "error with an 8-character geohash",
+        "bars": [
+          {
+            "label": "1 character",
+            "value": 2500,
+            "display": "±2,500 km"
+          },
+          {
+            "label": "3 characters",
+            "value": 78,
+            "display": "±78 km"
+          },
+          {
+            "label": "5 characters",
+            "value": 2.4,
+            "display": "±2.4 km"
+          },
+          {
+            "label": "8 characters",
+            "value": 0.019,
+            "display": "±19 m"
+          }
+        ]
+      },
+      "source_quotes": [
+        "±2,500 km (1,600 mi)",
+        "±0.019 km (0.012 mi; 19 m)",
+        "gradually removing characters from the end of the code to reduce its size (and gradually lose precision)"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "Why do databases love it? A longer shared prefix means closer points. So a rectangle maps to a few contiguous slices of one index, and the nearest points usually sit at nearby hashes.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "p",
+            "label": "Your point",
+            "kind": "client"
+          },
+          {
+            "id": "k",
+            "label": "Its prefix",
+            "kind": "key"
+          },
+          {
+            "id": "i",
+            "label": "Index",
+            "kind": "database"
+          },
+          {
+            "id": "n",
+            "label": "Neighbors",
+            "kind": "service"
+          }
+        ],
+        "edges": [
+          {
+            "from": "p",
+            "to": "k",
+            "label": "encode"
+          },
+          {
+            "from": "k",
+            "to": "i",
+            "label": "range scan"
+          },
+          {
+            "from": "i",
+            "to": "n",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "p",
+              "k"
+            ],
+            "cue": "prefix",
+            "label": "u4pr…"
+          },
+          {
+            "path": [
+              "k",
+              "i"
+            ],
+            "cue": "slices",
+            "label": "few slices"
+          },
+          {
+            "path": [
+              "i",
+              "n"
+            ],
+            "cue": "nearest",
+            "label": "close by"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the longer a shared prefix between two geohashes is, the spatially closer they are together",
+        "all points for a given rectangular area in contiguous slices",
+        "the closest points are often among the closest geohashes"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "But it doesn't work backwards. Neighbors across the Equator or the 180 degree meridian can share no prefix at all. And near the poles, hashes scatter.",
+      "data": {
+        "top": {
+          "title": "Long shared prefix",
+          "badge": "optimized",
+          "points": [
+            "Always close together"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Close together",
+          "badge": "bottleneck",
+          "points": [
+            "May share no prefix",
+            "Equator, 180° meridian",
+            "Poles break it too"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "two points can be very close but have a short or no shared prefix",
+        "opposite sides of the 180 degree meridian will result in Geohash codes with no common prefix",
+        "Points close to the North and South poles will have very different geohashes"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So geohash makes a place a string, where a shared prefix means nearby. Next: a tree that splits space only where points are.",
+      "data": {
+        "takeaway": "Geohash turns a location into a short string: the longer two hashes' shared prefix, the closer the points.",
+        "next": "Quadtrees: split space only where needed"
+      },
+      "source_quotes": [
+        "encodes a geographic location into a short string of letters and digits"
+      ]
+    }
+  ]
+}

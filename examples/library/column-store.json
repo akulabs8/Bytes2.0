@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "title": "Row vs column storage",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Column-oriented_DBMS"
+  },
+  "theme": {
+    "accent": "#84CC16"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Tables have rows and columns. Disk and memory are one long line. So which order do the cells go in? That choice shapes everything.",
+      "data": {
+        "headline": "Rows or columns: one choice, big trade-offs",
+        "kicker": "Data orientation"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Two ways to flatten it. Row-oriented writes a whole row, then the next, keeping a row's values together. Column-oriented writes whole columns, keeping each column's values together.",
+      "data": {
+        "top": {
+          "title": "Row-oriented",
+          "badge": "neutral",
+          "points": [
+            "Row after row",
+            "11 12 13 21 22 23"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Column-oriented",
+          "badge": "neutral",
+          "points": [
+            "Column after column",
+            "11 21 12 22 13 23"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "each row of the table is located one after the other",
+        "each column of the table is located one after the other"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "Columns shine for analytics. Selecting just a few columns is quick. Scans can use SIMD instructions. Some types get compact encodings. And since a column's values are alike, it compresses better too.",
+      "data": {
+        "layers": [
+          {
+            "label": "Projections",
+            "note": "read only the columns needed",
+            "cue": "Selecting"
+          },
+          {
+            "label": "SIMD scans",
+            "note": "fast analytics operations",
+            "cue": "SIMD"
+          },
+          {
+            "label": "Compact encodings",
+            "note": "smaller even uncompressed",
+            "cue": "encodings"
+          },
+          {
+            "label": "Better compression",
+            "note": "similar values in a column",
+            "cue": "compresses"
+          }
+        ]
+      },
+      "source_quotes": [
+        "benefits from fast access under a projection",
+        "being able to leverage SIMD instructions",
+        "a higher homogeneity within a column than within multiple rows"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "Here's a concrete one. A Boolean column over 128 rows takes 128 bytes stored row-wise, a byte apiece. As a column, it's a bitmap: 128 bits, just 16 bytes.",
+      "data": {
+        "value": "8×",
+        "label": "smaller: a Boolean column as a bitmap",
+        "bars": [
+          {
+            "label": "Row format",
+            "value": 128,
+            "display": "128 B"
+          },
+          {
+            "label": "Column bitmap",
+            "value": 16,
+            "display": "16 B"
+          }
+        ]
+      },
+      "source_quotes": [
+        "requires 128 bytes in a row-oriented format",
+        "128 bits (16 bytes) in a column-oriented format"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Rows win elsewhere. Adding a whole new row is fast, and so is grabbing complete rows. That's why transaction processing usually stores rows, while analytical processing picks columns.",
+      "data": {
+        "top": {
+          "title": "Rows: OLTP",
+          "badge": "optimized",
+          "points": [
+            "Fast new-row inserts",
+            "Fast whole-row access"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Columns: OLAP",
+          "badge": "optimized",
+          "points": [
+            "Fast column scans",
+            "Smaller on disk"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "row-oriented formats are more commonly used in online transaction processing (OLTP)",
+        "fast insertion of a new row"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Rows for transactions, columns for analytics. And smart query engines, like Spark, switch between the two mid-query.",
+      "data": {
+        "takeaway": "Store rows for fast transactions and columns for fast analytics; smart engines convert between them as they run.",
+        "next": null
+      },
+      "source_quotes": [
+        "convert from one orientation to the other as part of their execution"
+      ]
+    }
+  ]
+}

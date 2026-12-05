@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "title": "HyperLogLog: count uniques in 1.5 kB",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/HyperLogLog"
+  },
+  "theme": {
+    "accent": "#84CC16"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "How many distinct items are in a stream of billions? Counting exactly eats memory. HyperLogLog estimates instead.",
+      "data": {
+        "headline": "Count a billion uniques in 1.5 kB",
+        "kicker": "HyperLogLog"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Exact counting must remember every distinct item, so memory grows with the answer. At scale, that's impractical. HyperLogLog handles over a billion with about 2% error, in 1.5 kilobytes.",
+      "data": {
+        "top": {
+          "title": "Exact count",
+          "badge": "bottleneck",
+          "points": [
+            "Remembers every distinct item",
+            "Memory grows with count"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "HyperLogLog",
+          "badge": "optimized",
+          "points": [
+            "Tiny fixed memory",
+            "Approximate answer"
+          ],
+          "metrics": [
+            {
+              "label": "Memory",
+              "value": "1.5 kB"
+            },
+            {
+              "label": "Std error",
+              "value": "2%"
+            }
+          ]
+        }
+      },
+      "source_quotes": [
+        "requires an amount of memory proportional to the cardinality, which is impractical for very large data sets",
+        "with a typical accuracy (standard error) of 2%, using 1.5 kB of memory"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "The trick? Hash each item so values look random, then track the longest run of leading zeros. If the most you've seen is n, there are probably about two to the n distinct items.",
+      "data": {
+        "stages": [
+          {
+            "label": "Hash each item",
+            "detail": "values look uniformly random",
+            "icon": "code",
+            "cue": "Hash"
+          },
+          {
+            "label": "Leading zeros",
+            "detail": "in the binary form",
+            "icon": "search",
+            "cue": "zeros"
+          },
+          {
+            "label": "Keep the maximum",
+            "detail": "longest run seen, n",
+            "icon": "chart",
+            "cue": "most"
+          },
+          {
+            "label": "Estimate 2ⁿ",
+            "detail": "distinct items, roughly",
+            "icon": "check",
+            "cue": "probably"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a hash function is applied to each element in the original multiset to obtain a multiset of uniformly distributed random numbers",
+        "calculating the maximum number of leading zeros in the binary representation of each number in the set"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "One maximum is noisy, though. So the first bits of each hash pick a register, which keeps its own biggest zero count. A harmonic mean across registers gives the estimate.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "i",
+            "label": "Item",
+            "kind": "client"
+          },
+          {
+            "id": "h",
+            "label": "Hash bits",
+            "kind": "key"
+          },
+          {
+            "id": "r",
+            "label": "Registers",
+            "kind": "database"
+          },
+          {
+            "id": "m",
+            "label": "Mean",
+            "kind": "service"
+          },
+          {
+            "id": "e",
+            "label": "Estimate",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "i",
+            "to": "h",
+            "label": null
+          },
+          {
+            "from": "h",
+            "to": "r",
+            "label": "first bits"
+          },
+          {
+            "from": "r",
+            "to": "m",
+            "label": "harmonic"
+          },
+          {
+            "from": "m",
+            "to": "e",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "i",
+              "h"
+            ],
+            "cue": "hash",
+            "label": "hash"
+          },
+          {
+            "path": [
+              "h",
+              "r"
+            ],
+            "cue": "register",
+            "label": "max zeros"
+          },
+          {
+            "path": [
+              "r",
+              "m",
+              "e"
+            ],
+            "cue": "harmonic",
+            "label": "count"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the variance is minimised by splitting the multiset into numerous subsets",
+        "using a harmonic mean to combine these estimates for each subset into an estimate of the cardinality of the whole set"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Three operations. Add updates one register. Count reads out the estimate. Merge takes the max of each register pair, giving the sketch of the union.",
+      "data": {
+        "layers": [
+          {
+            "label": "Add",
+            "note": "hash, update one register",
+            "cue": "Add"
+          },
+          {
+            "label": "Count",
+            "note": "harmonic mean of registers",
+            "cue": "Count"
+          },
+          {
+            "label": "Merge",
+            "note": "max of each register pair",
+            "cue": "merge"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The HyperLogLog has three main operations",
+        "obtaining the maximum for each pair of registers"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Hash, count leading zeros, spread it over many registers, and billions of uniques fit in a kilobyte and a half.",
+      "data": {
+        "takeaway": "Hash items, track leading-zero runs across many registers, and estimate billions of distinct items in about 1.5 kB.",
+        "next": null
+      },
+      "source_quotes": [
+        "use significantly less memory than this, but can only approximate the cardinality"
+      ]
+    }
+  ]
+}
