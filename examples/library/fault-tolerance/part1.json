@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "title": "The Two Generals' Problem",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Two_Generals%27_Problem"
+  },
+  "theme": {
+    "accent": "#EC4899"
+  },
+  "series": {
+    "id": "fault-tolerance",
+    "title": "When Nodes Can't Agree",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Two servers must act at the same moment, over a link that loses messages. Can they ever be sure they agree? No, and here's why.",
+      "data": {
+        "headline": "Two generals, one lossy link, zero certainty",
+        "kicker": "Distributed Systems"
+      },
+      "source_quotes": [
+        "attempting to coordinate an action by communicating over an unreliable link"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "Two generals sit on opposite hills. Attack together, they win. Alone, they're wiped out. A sends a time. B confirms. But was that captured? So A confirms the confirm...",
+      "data": {
+        "actors": [
+          {
+            "id": "a",
+            "label": "General A",
+            "icon": "user"
+          },
+          {
+            "id": "b",
+            "label": "General B",
+            "icon": "user"
+          }
+        ],
+        "messages": [
+          {
+            "from": "a",
+            "to": "b",
+            "label": "Attack at 0900",
+            "cue": "time",
+            "dashed": false
+          },
+          {
+            "from": "b",
+            "to": "a",
+            "label": "Got it, attacking",
+            "cue": "confirms",
+            "dashed": true
+          },
+          {
+            "from": "a",
+            "to": "b",
+            "label": "Got your confirm",
+            "cue": "confirm",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "lest the lone attacker army die trying",
+        "any given messenger sent through the valley will be captured"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "More rounds won't help. Take any protocol and find the last message that got through. Drop it. The sender can't tell, so it still attacks. The receiver doesn't. Contradiction.",
+      "data": {
+        "stages": [
+          {
+            "label": "Fixed protocol",
+            "detail": "claims shared certainty",
+            "icon": "file",
+            "cue": "protocol"
+          },
+          {
+            "label": "Last delivered",
+            "detail": "find the final message",
+            "icon": "network",
+            "cue": "last"
+          },
+          {
+            "label": "Drop it",
+            "detail": "receiver now holds back",
+            "icon": "alert",
+            "cue": "Drop"
+          },
+          {
+            "label": "Sender unaware",
+            "detail": "sees the same history",
+            "icon": "user",
+            "cue": "sender"
+          },
+          {
+            "label": "Lone attack",
+            "detail": "contradiction, so unsolvable",
+            "icon": "shield",
+            "cue": "Contradiction"
+          }
+        ]
+      },
+      "source_quotes": [
+        "no matter how many rounds of confirmation are made, there is no way to guarantee",
+        "the sequence of messages sent and delivered is exactly the same as it would have been"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "So you settle for confidence instead. Send a hundred messengers. Ack a whole stream. Number them to gauge the channel. Or agree that silence means yes.",
+      "data": {
+        "layers": [
+          {
+            "label": "100 messengers",
+            "note": "odds all are caught: low",
+            "cue": "hundred"
+          },
+          {
+            "label": "Ack every message",
+            "note": "confidence grows per reply",
+            "cue": "stream"
+          },
+          {
+            "label": "Numbered 1 of n",
+            "note": "measures channel reliability",
+            "cue": "Number"
+          },
+          {
+            "label": "Silence means yes",
+            "note": "no news after confirmation",
+            "cue": "silence"
+          }
+        ]
+      },
+      "source_quotes": [
+        "accept the uncertainty of the communications channel and not attempt to eliminate it, but rather mitigate it",
+        "use the absence of messengers as an indication"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "The proof dates to 1975, told with gangsters, not generals. Jim Gray called it a paradox in 1978. It's also why TCP can't promise both ends agree on state.",
+      "data": {
+        "events": [
+          {
+            "time": "1975",
+            "label": "Proof published, with gangsters",
+            "cue": "1975"
+          },
+          {
+            "time": "1978",
+            "label": "Jim Gray names it",
+            "cue": "1978"
+          },
+          {
+            "time": "Today",
+            "label": "Explains TCP's limits",
+            "cue": "TCP"
+          }
+        ]
+      },
+      "source_quotes": [
+        "first published by E. A. Akkoyunlu, K. Ekanadham, and R. V. Huber in 1975",
+        "TCP cannot guarantee state consistency between endpoints"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Over a link that drops messages, no number of acks buys certainty, only confidence. Next: what if some nodes lie?",
+      "data": {
+        "takeaway": "Over a lossy link, no number of acknowledgements guarantees agreement; you can only raise confidence.",
+        "next": "What if some nodes lie?"
+      },
+      "source_quotes": [
+        "Both generals will always be left wondering whether their last messenger got through."
+      ]
+    }
+  ]
+}

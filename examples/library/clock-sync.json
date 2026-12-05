@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "title": "Clock drift and how NTP fixes it",
+  "source": {
+    "label": "Wikipedia: Network Time Protocol, Clock synchronization",
+    "url": "https://en.wikipedia.org/wiki/Network_Time_Protocol"
+  },
+  "theme": {
+    "accent": "#EC4899"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Sync every server's clock today, and by next week they'll disagree. Here's why, and how NTP reins them in.",
+      "data": {
+        "headline": "Your servers' clocks are quietly disagreeing",
+        "kicker": "Distributed Systems"
+      },
+      "source_quotes": [
+        "the effect of clock drift causes individual clocks to count time at slightly different rates"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Every clock drifts, ticking at its own slightly off rate. Why care? Make compares file times. Put your sources on a server with a different clock, and builds go wrong.",
+      "data": {
+        "components": [
+          {
+            "id": "build",
+            "label": "Build machine",
+            "icon": "cpu",
+            "group": null
+          },
+          {
+            "id": "fs",
+            "label": "File server",
+            "icon": "storage",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "build",
+            "to": "fs",
+            "label": "file times",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "build",
+              "fs"
+            ],
+            "cue": "drifts",
+            "caption": "Each clock ticks differently"
+          },
+          {
+            "focus": [
+              "build"
+            ],
+            "cue": "Make",
+            "caption": "make compares file times"
+          },
+          {
+            "focus": [
+              "fs"
+            ],
+            "cue": "server",
+            "caption": "Different clock, wrong build"
+          }
+        ]
+      },
+      "source_quotes": [
+        "All clocks are susceptible to deviation in their timing from a reference clock",
+        "the two machines have unsynchronized clocks"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "NTP measures with one round trip and four timestamps: request sent, request received, reply sent, reply landed. From those, the client works out its offset and the network delay.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Client",
+            "icon": "cpu"
+          },
+          {
+            "id": "s",
+            "label": "NTP server",
+            "icon": "clock"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "s",
+            "label": "Request t0 → t1",
+            "cue": "request",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "Reply t2 → t3",
+            "cue": "reply",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "A typical NTP client regularly polls one or more NTP servers.",
+        "The client must compute its time offset and round-trip delay."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "Then it gets skeptical. Samples get filtered, outliers tossed, and the best three kept. Rather than jumping, it nudges the clock's rate, closing the gap gradually.",
+      "data": {
+        "stages": [
+          {
+            "label": "Filter samples",
+            "detail": "statistical mitigation",
+            "icon": "search",
+            "cue": "filtered"
+          },
+          {
+            "label": "Drop outliers",
+            "detail": "discard the wild ones",
+            "icon": "alert",
+            "cue": "outliers"
+          },
+          {
+            "label": "Best three",
+            "detail": "estimate offset from them",
+            "icon": "check",
+            "cue": "three"
+          },
+          {
+            "label": "Discipline clock",
+            "detail": "adjust frequency gradually",
+            "icon": "clock",
+            "cue": "nudges"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Outliers are discarded and an estimate of time offset is derived from the best three remaining candidates.",
+        "The clock frequency is then adjusted to reduce the offset gradually"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "And true time? It flows down strata. Stratum zero is atomic clocks and GPS. Stratum one servers attach to those. Each hop adds one. Sixteen means unsynced.",
+      "data": {
+        "layers": [
+          {
+            "label": "Stratum 0",
+            "note": "atomic clocks, GPS, radio",
+            "cue": "zero"
+          },
+          {
+            "label": "Stratum 1",
+            "note": "primary servers, attached directly",
+            "cue": "one"
+          },
+          {
+            "label": "Stratum n + 1",
+            "note": "one hop further down",
+            "cue": "hop"
+          },
+          {
+            "label": "Stratum 16",
+            "note": "unsynchronized",
+            "cue": "Sixteen"
+          }
+        ]
+      },
+      "source_quotes": [
+        "assigned a number starting with zero for the reference clock at the top",
+        "These are high-precision timekeeping devices such as atomic clocks, GNSS (including GPS)",
+        "stratum 16 is used to indicate that a device is unsynchronized"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Clocks always drift. NTP holds them within tens of milliseconds online, and under a millisecond on an ideal LAN.",
+      "data": {
+        "takeaway": "Every clock drifts; NTP measures offset with four timestamps and steers the clock back gradually.",
+        "next": null
+      },
+      "source_quotes": [
+        "NTP can usually maintain time to within tens of milliseconds over the public Internet",
+        "better than one millisecond accuracy in local area networks under ideal conditions"
+      ]
+    }
+  ]
+}

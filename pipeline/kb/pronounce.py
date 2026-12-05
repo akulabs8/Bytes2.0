@@ -116,6 +116,13 @@ PRONUNCIATIONS: dict[str, str] = {
     "lfu": "L F U",
     "belady": "bel uh dee",
     "cdns": "C D Ns",
+    "ntp": "N T P",
+    "pbft": "P B F T",
+    "shostak": "shoss tak",
+    "chandy": "chan dee",
+    "etcd": "et see dee",
+    "gfs": "G F S",
+    "bigtable": "big table",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

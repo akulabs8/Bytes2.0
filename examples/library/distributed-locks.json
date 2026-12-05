@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "title": "Leases: locks that let go",
+  "source": {
+    "label": "Wikipedia: Lease, Distributed lock manager",
+    "url": "https://en.wikipedia.org/wiki/Lease_(computer_science)"
+  },
+  "theme": {
+    "accent": "#EC4899"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A lock protects a shared resource. But what happens when the machine holding it dies and never lets go? Enter the lease.",
+      "data": {
+        "headline": "The lock that lets go on its own",
+        "kicker": "Distributed Systems"
+      },
+      "source_quotes": [
+        "a lease is an alternative to a lock"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "A classic lock lasts until the holder releases it. And plenty can stop that: the client crashes, deadlocks, stalls, has a bug, or its release message just gets lost.",
+      "data": {
+        "layers": [
+          {
+            "label": "Client crashed",
+            "note": "died before releasing",
+            "cue": "crashes"
+          },
+          {
+            "label": "Deadlocked",
+            "note": "stuck grabbing another lock",
+            "cue": "deadlocks"
+          },
+          {
+            "label": "Stalled",
+            "note": "delayed far too long",
+            "cue": "stalls"
+          },
+          {
+            "label": "Bug",
+            "note": "forgot to free it",
+            "cue": "bug"
+          },
+          {
+            "label": "Release lost",
+            "note": "the message vanished",
+            "cue": "lost"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The client failed before releasing the resources."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "A lease flips the default. It's granted for a set time, then expires by itself, and the resource is free for the next client. No reset needed.",
+      "data": {
+        "top": {
+          "title": "Plain lock",
+          "badge": "bottleneck",
+          "points": [
+            "Held until released",
+            "Stuck if holder fails",
+            "Freed only by reset"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Lease",
+          "badge": "optimized",
+          "points": [
+            "Held for fixed time",
+            "Expires automatically",
+            "Free for next client"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "after which it automatically expires"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "But expiry alone isn't enough. A slow holder might keep going on an old lease. The fix: every request carries an access token, and once the lease expires, that token stops working.",
+      "data": {
+        "actors": [
+          {
+            "id": "m",
+            "label": "Lock manager",
+            "icon": "lock"
+          },
+          {
+            "id": "h",
+            "label": "Slow holder",
+            "icon": "user"
+          },
+          {
+            "id": "r",
+            "label": "Resource",
+            "icon": "database"
+          }
+        ],
+        "messages": [
+          {
+            "from": "m",
+            "to": "h",
+            "label": "Grant lease+token",
+            "cue": "holder",
+            "dashed": false
+          },
+          {
+            "from": "h",
+            "to": "r",
+            "label": "Write, old token",
+            "cue": "token",
+            "dashed": false
+          },
+          {
+            "from": "r",
+            "to": "h",
+            "label": "Rejected: expired",
+            "cue": "stops",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "accompanied by an access token"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "architecture",
+      "narration": "In practice, you'd use a lock service. Google's Chubby coordinates GFS, Bigtable and MapReduce. Outside Google, ZooKeeper, etcd and Consul all offer distributed locks.",
+      "data": {
+        "components": [
+          {
+            "id": "ch",
+            "label": "Chubby",
+            "icon": "lock",
+            "group": null
+          },
+          {
+            "id": "gfs",
+            "label": "GFS",
+            "icon": "file",
+            "group": null
+          },
+          {
+            "id": "bt",
+            "label": "Bigtable",
+            "icon": "database",
+            "group": null
+          },
+          {
+            "id": "mr",
+            "label": "MapReduce",
+            "icon": "cpu",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "gfs",
+            "to": "ch",
+            "label": "lock",
+            "dashed": false
+          },
+          {
+            "from": "bt",
+            "to": "ch",
+            "label": "lock",
+            "dashed": false
+          },
+          {
+            "from": "mr",
+            "to": "ch",
+            "label": "lock",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "ch"
+            ],
+            "cue": "Chubby",
+            "caption": "Google's lock service"
+          },
+          {
+            "focus": [
+              "gfs",
+              "bt",
+              "mr"
+            ],
+            "cue": "GFS",
+            "caption": "Syncs shared resources"
+          },
+          {
+            "focus": [
+              "ch"
+            ],
+            "cue": "ZooKeeper",
+            "caption": "Or ZooKeeper, etcd, Consul"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Key parts of Google's infrastructure, including Google File System, Bigtable, and MapReduce, use Chubby to synchronize accesses to shared resources.",
+        "Apache ZooKeeper, which was created at Yahoo, is open-source software and can be used to perform distributed locks",
+        "can be used to perform distributed locks as well"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Locks can outlive their holders. Leases can't. Pair them with tokens so a stale holder can't sneak back in.",
+      "data": {
+        "takeaway": "A lease is a lock with an expiry date; pair it with tokens so stale holders get refused.",
+        "next": null
+      },
+      "source_quotes": [
+        "not (by themselves) a complete solution"
+      ]
+    }
+  ]
+}

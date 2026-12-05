@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "title": "Byzantine faults: when nodes lie",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Byzantine_fault"
+  },
+  "theme": {
+    "accent": "#EC4899"
+  },
+  "series": {
+    "id": "fault-tolerance",
+    "title": "When Nodes Can't Agree",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Last time, a lossy link made agreement impossible. Now the messages arrive fine, but some of the nodes are lying.",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "When Nodes Can't Agree",
+        "heading": "When some nodes lie",
+        "recap": [
+          "Lost acks block certainty",
+          "Settle for confidence"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "Nine generals vote. Four say attack, four say retreat. The ninth is a traitor who tells each camp what it wants to hear. Half the army charges alone.",
+      "data": {
+        "actors": [
+          {
+            "id": "a",
+            "label": "4 attackers",
+            "icon": "user"
+          },
+          {
+            "id": "t",
+            "label": "Traitor",
+            "icon": "alert"
+          },
+          {
+            "id": "r",
+            "label": "4 retreaters",
+            "icon": "user"
+          }
+        ],
+        "messages": [
+          {
+            "from": "t",
+            "to": "a",
+            "label": "Votes attack",
+            "cue": "tells",
+            "dashed": false
+          },
+          {
+            "from": "t",
+            "to": "r",
+            "label": "Votes retreat",
+            "cue": "hear",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "the ninth general may send a vote of retreat to those generals in favor of retreat, and a vote of attack to the rest"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "That's a Byzantine fault: each observer sees something different. A crashed node just stops, and peers notice. A Byzantine node can send anything, even look healthy. And bad hardware does it too, no malice needed.",
+      "data": {
+        "top": {
+          "title": "Fail-stop",
+          "badge": "neutral",
+          "points": [
+            "Node just crashes",
+            "Peers detect it",
+            "Simplest failure mode"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Byzantine",
+          "badge": "bottleneck",
+          "points": [
+            "Arbitrary output",
+            "Fools failure detectors",
+            "Hardware or software"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "different symptoms are presented to different observers",
+        "the only way to fail is a node crash, detected by other nodes",
+        "it can arise purely from physical or software faults"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "So how many nodes do you need? Without signed messages, surviving f traitors takes at least three f plus one. One traitor? Four nodes. Add signatures, and a traitor can't impersonate anyone.",
+      "data": {
+        "value": "3f+1",
+        "label": "nodes to survive f traitors, unsigned",
+        "bars": [
+          {
+            "label": "1 traitor",
+            "value": 4,
+            "display": "4 nodes"
+          },
+          {
+            "label": "2 traitors",
+            "value": 7,
+            "display": "7 nodes"
+          },
+          {
+            "label": "3 traitors",
+            "value": 10,
+            "display": "10 nodes"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Byzantine fault tolerance can only be achieved if the total number of generals is greater than three times the number of disloyal (faulty) generals",
+        "the traitor cannot impersonate others"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "Shostak formalized it in 1978 for NASA's SIFT project. The generals story came in 1982. In 1999, PBFT hit thousands of requests a second. Today, Boeing 777 flight controls use it.",
+      "data": {
+        "events": [
+          {
+            "time": "1978",
+            "label": "Shostak formalizes it at SRI",
+            "cue": "1978"
+          },
+          {
+            "time": "1982",
+            "label": "Byzantine Generals paper",
+            "cue": "1982"
+          },
+          {
+            "time": "1999",
+            "label": "PBFT handles thousands per second",
+            "cue": "1999"
+          },
+          {
+            "time": "Today",
+            "label": "Boeing 777 flight controls",
+            "cue": "Today"
+          }
+        ]
+      },
+      "source_quotes": [
+        "This work was done in 1978 in the context of the NASA-sponsored SIFT",
+        "processing thousands of requests per second with sub-millisecond increases in latency",
+        "the Boeing 777 flight control system"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Remember: lying nodes are the hardest failure. Unsigned, you need over three times as many nodes as traitors.",
+      "data": {
+        "takeaway": "Byzantine nodes can say anything; unsigned, agreement needs more than three times as many nodes as traitors.",
+        "next": null
+      },
+      "source_quotes": [
+        "Byzantine failures are considered the most general and most difficult class of failures among the failure modes"
+      ]
+    }
+  ]
+}

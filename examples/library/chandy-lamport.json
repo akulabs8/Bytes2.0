@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "title": "Chandy–Lamport: snapshot a running system",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Chandy%E2%80%93Lamport_algorithm"
+  },
+  "theme": {
+    "accent": "#EC4899"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "How do you snapshot a whole distributed system without pausing it? No shared clock, no global freeze. Chandy and Lamport's trick: markers.",
+      "data": {
+        "headline": "Snapshot a running system without stopping it",
+        "kicker": "Distributed Systems"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "It assumes a tidy world: no failures, every message delivered once, one-way FIFO channels. And any process can start the snapshot.",
+      "data": {
+        "layers": [
+          {
+            "label": "No failures",
+            "note": "messages arrive intact, once",
+            "cue": "failures"
+          },
+          {
+            "label": "FIFO channels",
+            "note": "one-way and in order",
+            "cue": "FIFO"
+          },
+          {
+            "label": "Any initiator",
+            "note": "anyone can start it",
+            "cue": "snapshot"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The communication channels are unidirectional and FIFO ordered"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "flow_diagram",
+      "narration": "The initiator saves its own state, then sends a marker down every outgoing channel. Each process, on its first marker, saves its state, logs that channel as empty, and passes markers on.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Initiator",
+            "kind": "service"
+          },
+          {
+            "id": "b",
+            "label": "Process B",
+            "kind": "service"
+          },
+          {
+            "id": "c",
+            "label": "Process C",
+            "kind": "service"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "b",
+            "label": null
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "a",
+              "b"
+            ],
+            "cue": "marker",
+            "label": "marker"
+          },
+          {
+            "path": [
+              "b",
+              "c"
+            ],
+            "cue": "passes",
+            "label": "marker"
+          }
+        ]
+      },
+      "source_quotes": [
+        "records its local state and sends a marker on each of its outgoing channels"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "The subtle bit: messages in flight. B saves on C's marker. A message from A lands next, then A's marker. That message becomes the channel's recorded contents.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Process C",
+            "icon": "server"
+          },
+          {
+            "id": "b",
+            "label": "Process B",
+            "icon": "server"
+          },
+          {
+            "id": "a",
+            "label": "Process A",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "b",
+            "label": "Marker: B saves",
+            "cue": "saves",
+            "dashed": false
+          },
+          {
+            "from": "a",
+            "to": "b",
+            "label": "Message m",
+            "cue": "lands",
+            "dashed": false
+          },
+          {
+            "from": "a",
+            "to": "b",
+            "label": "Marker: log m",
+            "cue": "marker",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "all the messages received since it first recorded"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "Fun origin: Chandy posed it over dinner, after too much wine. Next morning, Lamport solved it in the shower, and found Chandy waiting with the same answer.",
+      "data": {
+        "events": [
+          {
+            "time": "Dinner",
+            "label": "Chandy poses the problem",
+            "cue": "dinner"
+          },
+          {
+            "time": "Morning",
+            "label": "Lamport solves it showering",
+            "cue": "morning"
+          },
+          {
+            "time": "Office",
+            "label": "Chandy has the same answer",
+            "cue": "waiting"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Chandy posed the problem over dinner"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Markers split time into before and after. Save each state, catch what's in flight, and you've got a consistent picture.",
+      "data": {
+        "takeaway": "Markers let each process save its state and catch in-flight messages: a consistent snapshot, no pause needed.",
+        "next": null
+      },
+      "source_quotes": [
+        "a saved state for each process"
+      ]
+    }
+  ]
+}
