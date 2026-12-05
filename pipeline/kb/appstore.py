@@ -55,7 +55,7 @@ def kicker(sb: Storyboard) -> Optional[str]:
 
 
 def record(sb: Storyboard, rid: str, *, topic: Optional[str] = None, checked: Optional[int] = None,
-           found: Optional[int] = None, poster: bool = False) -> dict:
+           found: Optional[int] = None, poster: bool = False, published: bool = True) -> dict:
     scenes, duration = timeline(sb)
     row = {
         "id": rid,
@@ -70,7 +70,7 @@ def record(sb: Storyboard, rid: str, *, topic: Optional[str] = None, checked: Op
         "scenes": scenes,
         "quotes_checked": checked,
         "quotes_found": found,
-        "published": True,
+        "published": published,
     }
     if sb.series:  # columns from supabase/reels.sql section 1b; omitted otherwise so older tables still accept the row
         row.update(series_id=sb.series.id, series_title=sb.series.title, series_part=sb.series.part, series_total=sb.series.total)
@@ -86,8 +86,10 @@ def _upload(url: str, key: str, path: str, data: bytes, mime: str, http: Callabl
 
 def publish(job_dir: Path, sb: Storyboard, *, rid: Optional[str] = None, topic: Optional[str] = None,
             checked: Optional[int] = None, found: Optional[int] = None, make_poster: bool = True,
-            http: Callable = _http, log: Callable[[str], None] = lambda m: None) -> dict:
-    """Upload reel.mp4 (+ a poster) and upsert the row. Re-publishing the same id replaces it."""
+            published: bool = True, http: Callable = _http, log: Callable[[str], None] = lambda m: None) -> dict:
+    """Upload reel.mp4 (+ a poster) and upsert the row. Re-publishing the same id replaces it.
+
+    published=False uploads a draft: stored, but hidden from the app until `published` is set true."""
     url, key = _cfg()
     mp4 = job_dir / "reel.mp4"
     if not mp4.exists():
@@ -109,10 +111,10 @@ def publish(job_dir: Path, sb: Storyboard, *, rid: Optional[str] = None, topic: 
     if has_poster:
         _upload(url, key, f"{rid}/poster.jpg", poster_file.read_bytes(), "image/jpeg", http)
 
-    row = record(sb, rid, topic=topic, checked=checked, found=found, poster=has_poster)
+    row = record(sb, rid, topic=topic, checked=checked, found=found, poster=has_poster, published=published)
     http("POST", f"{url}/rest/v1/reels", params={"on_conflict": "id"}, data=json.dumps(row).encode(), headers={
         "authorization": f"Bearer {key}", "apikey": key, "content-type": "application/json",
         "prefer": "resolution=merge-duplicates,return=minimal",
     })
-    log(f"published {rid}")
+    log(f"{'published' if published else 'uploaded draft'} {rid}")
     return {"id": rid, "url": f"{url}/storage/v1/object/public/{BUCKET}/{rid}/reel.mp4"}

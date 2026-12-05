@@ -183,8 +183,11 @@ def cmd_publish_app(args) -> int:
         checked, found = rep.quotes_checked, rep.quotes_found
         print(f"[verify] {found}/{checked} quotes found in the source")
     res = publish(job, sb, rid=args.id, topic=args.topic, checked=checked, found=found,
-                  make_poster=not args.no_poster, log=lambda m: print(f"[publish] {m}"))
-    print(f"[publish] live in the app as '{res['id']}' ({res['url']})")
+                  make_poster=not args.no_poster, published=not args.draft, log=lambda m: print(f"[publish] {m}"))
+    if args.draft:
+        print(f"[publish] draft '{res['id']}' uploaded, hidden from the app (set published=true in the reels table to show it)")
+    else:
+        print(f"[publish] live in the app as '{res['id']}' ({res['url']})")
     return 0
 
 
@@ -248,6 +251,7 @@ def main(argv: list[str] | None = None) -> int:
     pa.add_argument("--topic", help="feed topic label (default: the hook's kicker)")
     pa.add_argument("--source", help="URL or file to re-check quotes against (default: job/source.md if present)")
     pa.add_argument("--no-poster", action="store_true")
+    pa.add_argument("--draft", action="store_true", help="upload but keep hidden from the app (e.g. company-blog reels awaiting permission)")
     pa.set_defaults(fn=cmd_publish_app)
 
     sv = sub.add_parser("serve", help="run the Studio web app")

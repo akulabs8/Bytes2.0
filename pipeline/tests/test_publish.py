@@ -161,3 +161,10 @@ def test_app_publish_needs_config(tmp_path, monkeypatch):
     monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
     with pytest.raises(PublishError, match="SUPABASE_URL"):
         appstore.publish(tmp_path, _sample(), http=FakeHttp([]))
+
+
+def test_app_record_draft_is_hidden():
+    from kb import appstore
+
+    assert appstore.record(_sample(), "ch")["published"] is True
+    assert appstore.record(_sample(), "ch", published=False)["published"] is False
