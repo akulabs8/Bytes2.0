@@ -122,6 +122,7 @@ export const Reel: React.FC<{ storyboard: Storyboard }> = ({ storyboard: sb }) =
                 accent={accent}
                 audioSrc={scene.audio?.src ? audioUrl(scene.audio.src) : undefined}
                 first={i === 0}
+                last={i === sb.scenes.length - 1}
                 sceneStartFrame={starts[i]}
               />
             ) : null}

@@ -6,13 +6,13 @@
   "scenes": [
     {
       "id": "s1", "template": "title_hook",
-      "narration": "A cluster of servers has to agree on every change, even when machines crash. Raft makes it simple by electing exactly one leader.",
+      "narration": "Your servers have to agree on every change, even when machines crash. How? Raft keeps it simple. It elects exactly one leader.",
       "data": {"kicker": "Distributed Systems", "headline": "How Raft elects one leader"},
       "source_quotes": ["Raft achieves consensus via an elected leader.", "It was meant to be more understandable than Paxos"]
     },
     {
       "id": "s2", "template": "flow_diagram",
-      "narration": "One server is the leader and the rest are followers. The leader replicates the log, and keeps sending a heartbeat so followers know it's still alive.",
+      "narration": "One server's the leader. The rest are followers. The leader replicates the log, and it keeps sending a heartbeat, so the followers know it's still alive.",
       "data": {
         "layout": "vertical",
         "nodes": [
@@ -34,7 +34,7 @@
     },
     {
       "id": "s3", "template": "code_spotlight",
-      "narration": "Each follower waits a random timeout, typically one fifty to three hundred milliseconds. No heartbeat? It becomes a candidate, bumps the term, votes for itself and asks for votes. A majority makes it leader.",
+      "narration": "Each follower waits a random timeout, usually one fifty to three hundred milliseconds. No heartbeat in time? It becomes a candidate. It bumps the term, votes for itself, and asks for votes. Win a majority, and it's the leader.",
       "data": {
         "language": "python", "filename": "follower.py",
         "code": "timeout = random(150, 300)  # ms\n\non heartbeat:\n    reset(timeout)\n\non timeout:            # candidate\n    term += 1\n    vote_for(self)\n    request_votes(others)\n    if votes > cluster / 2:\n        become_leader()",
@@ -52,7 +52,7 @@
     },
     {
       "id": "s4", "template": "split_comparison",
-      "narration": "Why random? If followers timed out together, votes would split and elections would repeat. With random timeouts, a single server times out first, wins, and starts sending heartbeats.",
+      "narration": "Why random, though? If the followers timed out together, votes would split and elections would repeat. With random timeouts, one server times out first. It wins, and starts sending heartbeats.",
       "data": {
         "top": {"title": "Same timeout", "badge": "bottleneck", "points": ["Candidates start together", "Votes split, new term"], "metrics": []},
         "bottom": {"title": "Random timeout", "badge": "optimized", "points": ["One server times out first", "Wins before others run"], "metrics": [{"label": "typical timeout", "value": "150-300ms"}]}
@@ -64,7 +64,7 @@
     },
     {
       "id": "s5", "template": "takeaway_card",
-      "narration": "Remember: Raft keeps one leader at a time, and random timeouts make sure a new one is elected fast.",
+      "narration": "So here's the takeaway. Raft keeps one leader at a time, and random timeouts make sure a new one's elected fast.",
       "data": {"takeaway": "One leader at a time. Heartbeats keep it in charge; random timeouts replace it fast."},
       "source_quotes": ["A leader leads until it fails or disconnects, in which case surviving servers elect a new leader."]
     }

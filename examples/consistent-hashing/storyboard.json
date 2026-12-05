@@ -13,7 +13,7 @@
     {
       "id": "s1",
       "template": "title_hook",
-      "narration": "Add one server to your cache cluster, and almost every cached key can vanish. Here's the trick that prevents it.",
+      "narration": "Add one server to your cache cluster, and almost every cached key can vanish. So how do you stop that? Here's the trick.",
       "data": {
         "kicker": "System Design",
         "headline": "Why consistent hashing saves your cache"
@@ -25,7 +25,7 @@
     {
       "id": "s2",
       "template": "code_spotlight",
-      "narration": "The naive approach hashes the key, then takes it modulo the number of servers. But grow from four servers to five, and most keys suddenly map to a different server.",
+      "narration": "The naive way? Hash the key, then take it modulo the number of servers. Simple. But go from four servers to five, and most of your keys suddenly map to a different server.",
       "data": {
         "language": "python",
         "filename": "router.py",
@@ -52,7 +52,7 @@
     {
       "id": "s3",
       "template": "flow_diagram",
-      "narration": "Consistent hashing puts servers and keys on the same ring. Each key walks clockwise to the next server. So user forty two lands on server B, and cart seven lands on server C.",
+      "narration": "Consistent hashing puts servers and keys on the same ring. Each key just walks clockwise until it hits a server. So user forty two lands on server B. And cart seven? That one lands on server C.",
       "data": {
         "layout": "ring",
         "nodes": [
@@ -109,7 +109,7 @@
     {
       "id": "s4",
       "template": "split_comparison",
-      "narration": "Going from four to five servers, modulo hashing moves about eighty percent of keys. Consistent hashing moves only about one in five: just the keys the new server takes over.",
+      "narration": "Here's the difference. From four to five servers, modulo hashing moves about eighty percent of keys. Consistent hashing? Only about one in five, just the keys the new server takes over.",
       "data": {
         "top": {
           "title": "Modulo",
@@ -148,7 +148,7 @@
     {
       "id": "s5",
       "template": "takeaway_card",
-      "narration": "Remember: put servers and keys on one ring, and scaling only moves the keys that have to move.",
+      "narration": "So remember this. Put servers and keys on one ring, and scaling only moves the keys that have to move.",
       "data": {
         "takeaway": "Put servers and keys on one ring. Scaling then moves only the keys that must move."
       },

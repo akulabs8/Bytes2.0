@@ -6,13 +6,13 @@
   "scenes": [
     {
       "id": "s1", "template": "title_hook",
-      "narration": "Checking whether something is in a huge set can be slow and memory hungry. A Bloom filter answers with a handful of bits, and one honest catch.",
+      "narration": "Is this item in a huge set? Checking can be slow, and memory hungry. A Bloom filter answers with a handful of bits... and one honest catch.",
       "data": {"kicker": "Data Structures", "headline": "Bloom filters: no means no"},
       "source_quotes": ["a Bloom filter is a space-efficient probabilistic data structure, conceived by Burton Howard Bloom in 1970"]
     },
     {
       "id": "s2", "template": "code_spotlight",
-      "narration": "Start with m bits, all zero, and k hash functions. To add an item, each hash sets one bit. To test an item, check those same bits. If any bit is still zero, it was never added.",
+      "narration": "You start with m bits, all zero, and k hash functions. To add an item, each hash sets one bit. To test an item, you check those same bits. If any bit's still zero? It was never added.",
       "data": {
         "language": "python", "filename": "bloom.py",
         "code": "bits = [0] * m        # all zero\n\ndef add(item):\n    for h in hashes:  # k hashes\n        bits[h(item) % m] = 1\n\ndef might_contain(item):\n    return all(bits[h(item) % m]\n               for h in hashes)",
@@ -29,7 +29,7 @@
     },
     {
       "id": "s3", "template": "split_comparison",
-      "narration": "So you get two kinds of answer. Definitely not in the set is always right. Possibly in the set can be a false positive. And fewer than ten bits per item keep that to one percent.",
+      "narration": "So you get two kinds of answer. Definitely not in the set? That's always right. Possibly in the set? That one can be a false positive. And fewer than ten bits per item keep it to one percent.",
       "data": {
         "top": {"title": "No", "badge": "optimized", "points": ["Definitely not in set", "Never a false negative"], "metrics": []},
         "bottom": {"title": "Maybe", "badge": "neutral", "points": ["Possibly in set", "False positives can happen"], "metrics": [{"label": "bits per item for 1% false positives", "value": "<10"}]}
@@ -41,7 +41,7 @@
     },
     {
       "id": "s4", "template": "flow_diagram",
-      "narration": "That's why Bigtable, Cassandra and PostgreSQL put a Bloom filter in front of disk. When the filter says no, the database skips a costly disk lookup for that row.",
+      "narration": "That's why Bigtable, Cassandra and PostgreSQL put one in front of disk. Here's the thing: when the filter says no, the database skips a costly disk lookup for that row.",
       "data": {
         "layout": "vertical",
         "nodes": [
@@ -59,7 +59,7 @@
     },
     {
       "id": "s5", "template": "takeaway_card",
-      "narration": "Remember: a Bloom filter never misses an item it holds. It can only say maybe, and a basic one can't remove items.",
+      "narration": "Remember: a Bloom filter never misses an item it holds. It can only say maybe. And a basic one? It can't remove items.",
       "data": {"takeaway": "No means definitely not. Yes means maybe. Tiny memory, zero false negatives."},
       "source_quotes": ["Elements can be added to the set, but not removed"]
     }

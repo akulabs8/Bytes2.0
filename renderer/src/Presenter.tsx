@@ -250,14 +250,14 @@ const DEFAULTS: Required<Avatar> = {
  * One scene's worth of presenter. Rendered inside each scene's <Sequence>, so the frame is
  * scene-relative and the mouth follows that scene's narration. `first` adds the entrance and a wave.
  */
-type Props = { spec: PresenterSpec; accent: string; first: boolean; sceneStartFrame: number };
+type Props = { spec: PresenterSpec; accent: string; first: boolean; last?: boolean; sceneStartFrame: number };
 
 const Voiced: React.FC<Props & { src: string }> = ({ src, ...p }) => <Body {...p} level={useVoiceLevel(src)} />;
 
 export const Presenter: React.FC<Props & { audioSrc?: string }> = ({ audioSrc, ...p }) =>
   audioSrc ? <Voiced {...p} src={audioSrc} /> : <Body {...p} level={0} />;
 
-const Body: React.FC<Props & { level: number }> = ({ spec, accent, first, sceneStartFrame, level }) => {
+const Body: React.FC<Props & { level: number }> = ({ spec, accent, first, last, sceneStartFrame, level }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const a = { ...DEFAULTS, ...(spec.avatar ?? {}) } as Required<Avatar>;
@@ -272,6 +272,8 @@ const Body: React.FC<Props & { level: number }> = ({ spec, accent, first, sceneS
   const brow = level * 4 + (Math.sin(g / 40) > 0.92 ? 3 : 0);
   const wave = first ? interpolate(frame, [8, 18, 46, 56], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
   const waveAngle = Math.sin(frame / 3) * 18;
+  // Wrap-up: both palms open, "and that's it" (the pose from the owner's photo).
+  const ta = last ? interpolate(frame, [6, 16, 54, 66], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) }) : 0;
   const tag = first ? interpolate(frame, [12, 22, fps * 3, fps * 3 + 10], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.cubic) }) : 0;
   const outfit = a.outfit_color || accent;
 
@@ -301,6 +303,18 @@ const Body: React.FC<Props & { level: number }> = ({ spec, accent, first, sceneS
               ))}
             </g>
           ) : null}
+          {ta > 0
+            ? [-1, 1].map((side) => (
+                <g key={side} transform={`translate(${125 + side * (92 + ta * 18)} ${262 - ta * 54}) rotate(${side * (40 - ta * 8)})`} opacity={ta}>
+                  <rect x="-11" y="0" width="22" height={40 + ta * 30} rx="11" fill={outfit} />
+                  <ellipse cx="0" cy="-6" rx="17" ry="15" fill={a.skin} />
+                  {[-13, -5, 3, 11].map((x, k) => (
+                    <rect key={x} x={x - 3} y={-30 + Math.abs(k - 1.5) * 3} width="6" height="18" rx="3" fill={a.skin} transform={`rotate(${(k - 1.5) * 9} ${x} -12)`} />
+                  ))}
+                  <rect x={side * 15 - 3} y="-14" width="6" height="14" rx="3" fill={a.skin} transform={`rotate(${side * -50} ${side * 15} -6)`} />
+                </g>
+              ))
+            : null}
           <g transform={`rotate(${sway} 125 190)`}>
             <Hair a={a} layer="back" />
             <Face a={a} level={level} blink={blink} brow={brow} uid={`eye${sceneStartFrame}`} />
