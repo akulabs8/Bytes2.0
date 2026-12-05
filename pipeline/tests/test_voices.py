@@ -77,3 +77,16 @@ def test_cloned_voice_spec(tmp_path, monkeypatch):
     (tmp_path / "me.wav").write_bytes(b"")
     assert normalize("me") == "chatterbox:me"
     assert normalize("someone") == "kokoro:someone"
+
+
+def test_server_voices_endpoint():
+    import pytest
+
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    from kb.server import app
+
+    r = TestClient(app).get("/api/voices").json()
+    assert set(r) == {"pool", "mine", "presenter"}
+    assert all(v in VOICE_POOL for v in r["pool"])

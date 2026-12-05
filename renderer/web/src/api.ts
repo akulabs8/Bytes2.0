@@ -51,6 +51,7 @@ export const api = {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
     }).then((r) => json<Job>(r)),
+  voices: () => fetch("/api/voices").then((r) => json<{ pool: string[]; mine: string[]; presenter: boolean }>(r)),
   sample: (name: string) => fetch(`/api/samples/${name}`).then((r) => json<Storyboard>(r)),
 };
 

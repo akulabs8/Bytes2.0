@@ -40,11 +40,22 @@ const Steps: React.FC<{ job: Job }> = ({ job }) => {
   );
 };
 
+const VOICE_NAMES: Record<string, string> = {
+  "chatterbox:expressive": "Expressive (Chatterbox)",
+  "kokoro:af_heart": "Heart (Kokoro)",
+  "kokoro:am_michael": "Michael (Kokoro)",
+  "kokoro:bm_george": "George (Kokoro)",
+};
+const voiceLabel = (v: string) => VOICE_NAMES[v] ?? v;
+
 export const App: React.FC = () => {
   const [source, setSource] = useState("");
   const [focus, setFocus] = useState("");
   const [accent, setAccent] = useState(ACCENTS[0]);
   const [watermark, setWatermark] = useState(false);
+  const [voice, setVoice] = useState("");
+  const [presenter, setPresenter] = useState(true);
+  const [voices, setVoices] = useState<{ pool: string[]; mine: string[]; presenter: boolean }>({ pool: [], mine: [], presenter: false });
   const [job, setJob] = useState<Job | null>(null);
   const [draft, setDraft] = useState<Storyboard | null>(null);
   const [busy, setBusy] = useState(false);
@@ -52,6 +63,10 @@ export const App: React.FC = () => {
   const [startedAt, setStartedAt] = useState<number>(0);
   const [now, setNow] = useState(Date.now());
   const seenStoryboard = useRef<string>("");
+
+  useEffect(() => {
+    api.voices().then(setVoices).catch(() => undefined);
+  }, []);
 
   // Poll while the backend is working.
   useEffect(() => {
@@ -83,7 +98,7 @@ export const App: React.FC = () => {
     seenStoryboard.current = "";
     setStartedAt(Date.now());
     try {
-      const { id } = await api.create({ accent, watermark, ...body });
+      const { id } = await api.create({ accent, watermark, voice: voice || null, presenter, ...body });
       setJob(await api.get(id));
     } catch (e) {
       setErr(String(e));
@@ -169,6 +184,26 @@ export const App: React.FC = () => {
               <label className="toggle">
                 <input type="checkbox" checked={watermark} onChange={(e) => setWatermark(e.target.checked)} /> Free-tier watermark
               </label>
+            </div>
+            <div className="row">
+              <select value={voice} onChange={(e) => setVoice(e.target.value)} aria-label="Voice">
+                <option value="">Voice: auto (rotates)</option>
+                {voices.pool.map((v) => (
+                  <option key={v} value={v}>
+                    {voiceLabel(v)}
+                  </option>
+                ))}
+                {voices.mine.map((v) => (
+                  <option key={v} value={v}>
+                    My voice ({v.split(":")[1]})
+                  </option>
+                ))}
+              </select>
+              {voices.presenter ? (
+                <label className="toggle">
+                  <input type="checkbox" checked={presenter} onChange={(e) => setPresenter(e.target.checked)} /> Cartoon presenter
+                </label>
+              ) : null}
             </div>
             <button className="primary" disabled={!source.trim() || job?.status === "running"} onClick={generate}>
               {job?.status === "running" ? "Generating…" : "Generate reel"}

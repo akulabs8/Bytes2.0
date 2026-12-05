@@ -91,6 +91,8 @@ class CreateJob(BaseModel):
     watermark: bool = False
     label: Optional[str] = None
     source_url: Optional[str] = None
+    voice: Optional[str] = None  # e.g. "kokoro:af_heart"; empty = picked from the pool
+    presenter: bool = True  # add the cartoon teacher from presenter.json, if one is set up
 
 
 def _new_job() -> Job:
@@ -151,6 +153,14 @@ def _pipeline(job: Job, req: CreateJob) -> None:
             )
             sb = to_storyboard(draft, Source(label=doc.label, url=doc.url), theme if (req.accent or req.watermark) else None)
 
+        if req.voice:
+            sb.voice = req.voice
+        if req.presenter and sb.presenter is None:
+            from .cli import load_presenter
+
+            sb.presenter = load_presenter(None)
+        elif not req.presenter:
+            sb.presenter = None
         job.storyboard = sb
         job.say("verify", "Checking every quote against the source…")
         _run_verify(job)
@@ -208,6 +218,20 @@ def create_job(req: CreateJob):
     job = _new_job()
     threading.Thread(target=_pipeline, args=(job, req), daemon=True).start()
     return {"id": job.id}
+
+
+@app.get("/api/voices")
+def voices() -> dict:
+    """Voices this machine can speak with, and whether a presenter is set up."""
+    from .cli import PRESENTER_FILE
+    from .narrate import MY_VOICES_DIR, VOICE_POOL, available
+
+    mine = sorted(f"chatterbox:{p.stem}" for p in MY_VOICES_DIR.glob("*.wav")) if MY_VOICES_DIR.exists() else []
+    return {
+        "pool": [v for v in VOICE_POOL if available(v)],
+        "mine": mine if available("chatterbox:expressive") else [],
+        "presenter": PRESENTER_FILE.exists(),
+    }
 
 
 @app.get("/api/jobs/{jid}")
