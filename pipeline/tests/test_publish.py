@@ -148,7 +148,8 @@ def test_app_publish_uploads_then_upserts(tmp_path, monkeypatch):
         "https://p.supabase.co/storage/v1/object/reels/ch/poster.jpg",
         "https://p.supabase.co/rest/v1/reels",
     ]
-    assert http.calls[0][4]["x-upsert"] == "true" and http.calls[0][4]["authorization"] == "Bearer svc"
+    assert http.calls[0][4]["x-upsert"] == "true" and http.calls[0][4]["apikey"] == "svc"
+    assert "authorization" not in http.calls[0][4]  # non-JWT keys go in apikey only
     assert http.calls[2][2] == {"on_conflict": "id"} and "merge-duplicates" in http.calls[2][4]["prefer"]
     assert json.loads(http.calls[2][3])["id"] == "ch"
     assert res["url"].endswith("/storage/v1/object/public/reels/ch/reel.mp4")
@@ -168,3 +169,10 @@ def test_app_record_draft_is_hidden():
 
     assert appstore.record(_sample(), "ch")["published"] is True
     assert appstore.record(_sample(), "ch", published=False)["published"] is False
+
+
+def test_app_auth_headers():
+    from kb.appstore import _auth
+
+    assert _auth("eyJhbGciOi.x.y") == {"apikey": "eyJhbGciOi.x.y", "authorization": "Bearer eyJhbGciOi.x.y"}
+    assert _auth("sb_secret_abc") == {"apikey": "sb_secret_abc"}

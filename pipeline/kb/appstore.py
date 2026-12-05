@@ -35,6 +35,12 @@ def _cfg() -> tuple[str, str]:
     return url, key
 
 
+def _auth(key: str) -> dict:
+    """Legacy service_role keys are JWTs and also go in Authorization; new sb_secret_ keys (and a key
+    injected by a proxy) go in apikey alone, which Supabase's gateway accepts on its own."""
+    return {"apikey": key, **({"authorization": f"Bearer {key}"} if key.startswith("eyJ") else {})}
+
+
 def slug(text: str, max_len: int = 48) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
     return s[:max_len].rstrip("-") or "reel"
@@ -79,7 +85,7 @@ def record(sb: Storyboard, rid: str, *, topic: Optional[str] = None, checked: Op
 
 def _upload(url: str, key: str, path: str, data: bytes, mime: str, http: Callable) -> None:
     http("POST", f"{url}/storage/v1/object/{BUCKET}/{path}", data=data, headers={
-        "authorization": f"Bearer {key}", "apikey": key, "content-type": mime,
+        **_auth(key), "content-type": mime,
         "x-upsert": "true", "cache-control": "max-age=3600",
     }, timeout=900)
 
@@ -113,7 +119,7 @@ def publish(job_dir: Path, sb: Storyboard, *, rid: Optional[str] = None, topic: 
 
     row = record(sb, rid, topic=topic, checked=checked, found=found, poster=has_poster, published=published)
     http("POST", f"{url}/rest/v1/reels", params={"on_conflict": "id"}, data=json.dumps(row).encode(), headers={
-        "authorization": f"Bearer {key}", "apikey": key, "content-type": "application/json",
+        **_auth(key), "content-type": "application/json",
         "prefer": "resolution=merge-duplicates,return=minimal",
     })
     log(f"{'published' if published else 'uploaded draft'} {rid}")
