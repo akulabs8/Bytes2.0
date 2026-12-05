@@ -41,7 +41,9 @@ python3 -m venv .cache/cbx
 .cache/cbx/bin/pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu   # drop the index URL on a Mac
 .cache/cbx/bin/pip install chatterbox-tts
 ```
-Point `KB_CHATTERBOX_PYTHON` at another interpreter if it lives elsewhere. Each reel also gets a quiet music bed we synthesise ourselves (`--no-music` to skip). Rendering needs Node 18+ and a headless Chrome. Remotion downloads one automatically, or set `REMOTION_BROWSER_EXECUTABLE`.
+Point `KB_CHATTERBOX_PYTHON` at another interpreter if it lives elsewhere.
+
+**Your cartoon presenter and your voice.** A cartoon teacher can sit in the bottom-left corner of every reel: drawn in code (`renderer/src/Presenter.tsx`), it talks in time with the narration, blinks, sways and waves hello. Copy `presenter.example.json` to `presenter.json` (gitignored) and tweak skin, hair, beard, glasses, headphones and outfit; `kb render`/`make`/`series` pick it up, or pass `--presenter FILE` / `--presenter none`. To narrate in your own voice, record 10–20 s of clean speech (quiet room, normal pace) and save it as `.cache/voices/me.wav` (mono WAV: `ffmpeg -i rec.m4a -ac 1 -ar 24000 .cache/voices/me.wav`), then use `--voice chatterbox:me`, or set `"voice": "chatterbox:me"` in a storyboard. Chatterbox clones it zero-shot; the sample never leaves your machine and is never committed. Each reel also gets a quiet music bed we synthesise ourselves (`--no-music` to skip). Rendering needs Node 18+ and a headless Chrome. Remotion downloads one automatically, or set `REMOTION_BROWSER_EXECUTABLE`.
 
 Claude API access (only for `kb make`):
 ```bash

@@ -373,6 +373,26 @@ class SeriesInfo(BaseModel):
     total: int
 
 
+class Avatar(BaseModel):
+    """A cartoon presenter drawn in code (renderer/src/Presenter.tsx). Colours are CSS hex."""
+    skin: str = "#C68863"
+    hair: Literal["short", "sweep", "medium", "long", "curly", "bun", "buzz", "bald"] = "short"
+    hair_color: str = "#1F1A17"
+    eyes: str = "#3B2A20"
+    glasses: Optional[Literal["round", "square"]] = None
+    beard: Optional[Literal["stubble", "short", "full"]] = None
+    mustache: bool = False
+    brows: Literal["normal", "thick"] = "normal"
+    headphones: bool = False
+    outfit: Literal["tee", "hoodie", "zip_hoodie", "shirt", "kurta"] = "hoodie"
+    outfit_color: Optional[str] = Field(default=None, description="Defaults to the reel accent")
+
+
+class Presenter(BaseModel):
+    name: Optional[str] = Field(default=None, description="Shown on a small name tag in the first scene")
+    avatar: Avatar = Field(default_factory=Avatar)
+
+
 class Storyboard(BaseModel):
     version: Literal[1] = 1
     title: str
@@ -380,6 +400,7 @@ class Storyboard(BaseModel):
     theme: Optional[Theme] = None
     series: Optional[SeriesInfo] = None
     voice: Optional[str] = Field(default=None, description="e.g. 'kokoro:af_heart', 'chatterbox:expressive'; picked from the pool when empty")
+    presenter: Optional[Presenter] = Field(default=None, description="Cartoon teacher in the corner; none when empty")
     scenes: list[Scene]
 
 

@@ -9,3 +9,6 @@ renderer/out/
 .env
 web-dist/
 prototype/feed/dist/
+
+# Your cartoon presenter (copy presenter.example.json); voice samples live in .cache/voices/
+presenter.json

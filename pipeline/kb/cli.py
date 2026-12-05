@@ -36,6 +36,27 @@ def add_music(sb: Storyboard, job: Path) -> None:
     sb.theme = (sb.theme or Theme()).model_copy(update={"music": "music.wav"})
 
 
+PRESENTER_FILE = Path(__file__).resolve().parents[2] / "presenter.json"  # gitignored; see presenter.example.json
+
+
+def load_presenter(choice: str | None):
+    """--presenter FILE | none; else KB_PRESENTER; else ./presenter.json if it exists; else no presenter."""
+    import json
+    import os
+
+    from .schema import Presenter
+
+    choice = choice or os.environ.get("KB_PRESENTER")
+    if choice == "none":
+        return None
+    path = Path(choice) if choice else PRESENTER_FILE
+    if not path.exists():
+        if choice:
+            raise FileNotFoundError(f"presenter file not found: {path}")
+        return None
+    return Presenter.model_validate(json.loads(path.read_text()))
+
+
 def _finish(sb: Storyboard, job: Path, args, source_text: str | None) -> int:
     from .narrate import narrate
     from .render import render
@@ -57,6 +78,8 @@ def _finish(sb: Storyboard, job: Path, args, source_text: str | None) -> int:
 
     if args.watermark:
         sb.theme = (sb.theme or Theme()).model_copy(update={"watermark": True})
+    if sb.presenter is None or getattr(args, "presenter", None):
+        sb.presenter = load_presenter(getattr(args, "presenter", None))
 
     t = time.time()
     narrate(sb, job, voice=args.voice)
@@ -211,6 +234,7 @@ def main(argv: list[str] | None = None) -> int:
         sp.add_argument("--out", default="out", help="output folder (default: out/)")
         sp.add_argument("--voice", default=None, help="voice, e.g. chatterbox:expressive, kokoro:af_heart, kokoro:am_michael, kokoro:bm_george (default: picked from the pool per reel/series)")
         sp.add_argument("--no-music", action="store_true", help="no background bed")
+        sp.add_argument("--presenter", default=None, help="cartoon teacher: a presenter JSON file, or 'none' (default: presenter.json if present)")
         sp.add_argument("--watermark", action="store_true", help="add the free-tier watermark")
         sp.add_argument("--no-render", action="store_true", help="stop after narration")
         sp.add_argument("--scale", type=float, default=1.0, help="render scale (0.5 = 540x960 preview)")

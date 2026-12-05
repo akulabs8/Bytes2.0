@@ -100,6 +100,22 @@ export type Scene =
 
 export type SeriesInfo = { id: string; title: string; part: number; total: number };
 
+/** Cartoon presenter drawn in code (Presenter.tsx). Mirrors Avatar/Presenter in schema.py. */
+export type Avatar = {
+  skin?: string;
+  hair?: "short" | "sweep" | "medium" | "long" | "curly" | "bun" | "buzz" | "bald";
+  hair_color?: string;
+  eyes?: string;
+  glasses?: "round" | "square" | null;
+  beard?: "stubble" | "short" | "full" | null;
+  mustache?: boolean;
+  brows?: "normal" | "thick";
+  headphones?: boolean;
+  outfit?: "tee" | "hoodie" | "zip_hoodie" | "shirt" | "kurta";
+  outfit_color?: string | null;
+};
+export type Presenter = { name?: string | null; avatar?: Avatar };
+
 export type Storyboard = {
   version: 1;
   title: string;
@@ -107,5 +123,6 @@ export type Storyboard = {
   theme?: { accent?: string | null; watermark?: boolean | null; music?: string | null } | null;
   series?: SeriesInfo | null;
   voice?: string | null; // narration only, e.g. "kokoro:af_heart"
+  presenter?: Presenter | null;
   scenes: Scene[];
 };

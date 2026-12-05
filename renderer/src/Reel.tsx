@@ -17,6 +17,7 @@ import { LayerStack } from "./templates/LayerStack";
 import { Stat } from "./templates/Stat";
 import { Timeline } from "./templates/Timeline";
 import { SeriesCard } from "./templates/SeriesCard";
+import { Presenter } from "./Presenter";
 
 // Absolute URLs come from the Studio web app; relative paths are files in the render's public dir.
 const audioUrl = (src: string) => (/^(https?:)?\//.test(src) ? src : staticFile(src));
@@ -115,7 +116,16 @@ export const Reel: React.FC<{ storyboard: Storyboard }> = ({ storyboard: sb }) =
             <SceneFrame frames={frames}>
               <SceneBody scene={scene} accent={accent} sourceLabel={sb.source.label} />
             </SceneFrame>
-            <Captions scene={scene} accent={accent} />
+            {sb.presenter ? (
+              <Presenter
+                spec={sb.presenter}
+                accent={accent}
+                audioSrc={scene.audio?.src ? audioUrl(scene.audio.src) : undefined}
+                first={i === 0}
+                sceneStartFrame={starts[i]}
+              />
+            ) : null}
+            <Captions scene={scene} accent={accent} presenter={!!sb.presenter} />
           </Sequence>
         );
       })}

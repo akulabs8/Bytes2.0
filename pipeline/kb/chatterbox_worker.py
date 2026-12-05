@@ -2,7 +2,8 @@
 
     <chatterbox python> chatterbox_worker.py jobs.json
 
-jobs.json: [{"text": str, "out": "/abs/path.wav", "exaggeration": float, "cfg": float, "seed": int}, ...]
+jobs.json: [{"text": str, "out": "/abs/path.wav", "exaggeration": float, "cfg": float, "seed": int,
+             "audio_prompt": "/abs/voice-sample.wav" (optional: clone this speaker)}, ...]
 The model loads once for the whole batch. Prints one line per finished file. Uses no kb imports.
 """
 
@@ -25,7 +26,8 @@ def main() -> None:
     model = ChatterboxTTS.from_pretrained(device=device)
     for j in jobs:
         torch.manual_seed(j.get("seed", 7))
-        wav = model.generate(j["text"], exaggeration=j.get("exaggeration", 0.5), cfg_weight=j.get("cfg", 0.5))
+        kw = {"audio_prompt_path": j["audio_prompt"]} if j.get("audio_prompt") else {}
+        wav = model.generate(j["text"], exaggeration=j.get("exaggeration", 0.5), cfg_weight=j.get("cfg", 0.5), **kw)
         pcm = (np.clip(wav.squeeze().cpu().numpy(), -1, 1) * 32767).astype("<i2")  # 16-bit PCM, readable by `wave`
         with wave.open(j["out"], "wb") as w:
             w.setnchannels(1)

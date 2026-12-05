@@ -32,6 +32,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 VOICE_DIR = Path(os.environ.get("KB_VOICE_DIR", REPO_ROOT / ".cache" / "piper"))
 KOKORO_DIR = Path(os.environ.get("KB_KOKORO_DIR", REPO_ROOT / ".cache" / "kokoro"))
 KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+# Your own voice: a 10-20 s clean recording at .cache/voices/<name>.wav becomes "chatterbox:<name>".
+# Personal data: .cache/ is gitignored; never commit a voice sample.
+MY_VOICES_DIR = Path(os.environ.get("KB_MY_VOICES_DIR", REPO_ROOT / ".cache" / "voices"))
 CHATTERBOX_PY = Path(os.environ.get("KB_CHATTERBOX_PYTHON", REPO_ROOT / ".cache" / "cbx" / "bin" / "python"))
 
 DEFAULT_VOICE = "en_US-ryan-high"  # Piper
@@ -39,6 +42,7 @@ KOKORO_SPEED = 1.0
 # Chosen by ear (Dec 2026). Order matters only for the hash pick.
 VOICE_POOL = ["chatterbox:expressive", "kokoro:af_heart", "kokoro:am_michael", "kokoro:bm_george"]
 CHATTERBOX_PRESETS = {"expressive": (0.8, 0.35), "calm": (0.5, 0.5)}  # (exaggeration, cfg_weight)
+CLONE_SETTINGS = (0.6, 0.4)  # a cloned voice: lively but still sounding like its owner
 PAUSES = {"?": 0.42, ".": 0.36, "!": 0.36, ":": 0.26, ";": 0.26, ",": 0.13}  # seconds after each phrase
 
 
@@ -61,7 +65,7 @@ def normalize(spec: str) -> str:
     """'af_heart' -> 'kokoro:af_heart', 'en_US-ryan-high' -> 'piper:en_US-ryan-high'."""
     if ":" in spec:
         return spec
-    if spec == "chatterbox" or spec in CHATTERBOX_PRESETS:
+    if spec == "chatterbox" or spec in CHATTERBOX_PRESETS or (MY_VOICES_DIR / f"{spec}.wav").exists():
         return f"chatterbox:{'expressive' if spec == 'chatterbox' else spec}"
     return f"piper:{spec}" if "-" in spec else f"kokoro:{spec}"
 
@@ -225,9 +229,16 @@ def narrate_scenes(scenes: list, job_dir: Path, voice: str, pronunciations: dict
         out = _next_take(job_dir, scene.id)
         seed = zlib.crc32(scene.narration.encode())
         if engine == "chatterbox":
-            ex, cfg = CHATTERBOX_PRESETS.get(name, CHATTERBOX_PRESETS["expressive"])
-            batch.append((scene, out, {"text": speakable(scene.narration, pronunciations), "out": str(out.resolve()),
-                                       "exaggeration": ex, "cfg": cfg, "seed": seed % 2**31}))
+            job = {"text": speakable(scene.narration, pronunciations), "out": str(out.resolve()), "seed": seed % 2**31}
+            if name in CHATTERBOX_PRESETS:
+                job["exaggeration"], job["cfg"] = CHATTERBOX_PRESETS[name]
+            else:  # a cloned voice
+                sample = MY_VOICES_DIR / f"{name}.wav"
+                if not sample.exists():
+                    raise NarrationError(f"No voice sample for '{name}': record 10-20 s of clean speech to {sample}")
+                job["exaggeration"], job["cfg"] = CLONE_SETTINGS
+                job["audio_prompt"] = str(sample.resolve())
+            batch.append((scene, out, job))
             continue
         if engine == "kokoro":
             caps = _kokoro_scene(scene.narration, out, name, pronunciations, seed)

@@ -58,3 +58,22 @@ def test_phrases_and_pauses():
     ps = phrases("Here's the thing: it's fast, cheap... and wrong? Yes.")
     assert ps == ["Here's the thing:", "it's fast,", "cheap...", "and wrong?", "Yes."]
     assert _pause_after("cheap...") > _pause_after("and wrong?") > _pause_after("it's fast,")
+
+
+def test_presenter_loading(tmp_path, monkeypatch):
+    from kb.cli import load_presenter
+
+    monkeypatch.delenv("KB_PRESENTER", raising=False)
+    example = Path(__file__).resolve().parents[2] / "presenter.example.json"
+    p = load_presenter(str(example))
+    assert p.avatar.hair == "sweep" and p.avatar.headphones
+    assert load_presenter("none") is None
+    monkeypatch.setattr("kb.cli.PRESENTER_FILE", tmp_path / "missing.json")
+    assert load_presenter(None) is None
+
+
+def test_cloned_voice_spec(tmp_path, monkeypatch):
+    monkeypatch.setattr(narrate, "MY_VOICES_DIR", tmp_path)
+    (tmp_path / "me.wav").write_bytes(b"")
+    assert normalize("me") == "chatterbox:me"
+    assert normalize("someone") == "kokoro:someone"
