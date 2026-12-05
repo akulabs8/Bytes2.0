@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "title": "Isolation levels: what slips through",
+  "source": {
+    "label": "Wikipedia: Isolation (database systems)",
+    "url": "https://en.wikipedia.org/wiki/Isolation_(database_systems)"
+  },
+  "theme": {"accent": "#F59E0B"},
+  "series": {"id": "transactions", "title": "Transactions", "part": 2, "total": 3},
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Last time, ACID's four promises. Isolation is the one databases relax most often. So what slips through when they do?",
+      "data": {
+        "part": 2,
+        "total": 3,
+        "series_title": "Transactions",
+        "heading": "Isolation levels, and what slips through",
+        "recap": ["Atomicity: all or nothing", "Isolation: as if run one by one", "Durability: committed means kept"]
+      },
+      "source_quotes": [
+        "the isolation property is the one most often relaxed"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "It's a dial. Turn isolation down, and more users share the data at once, but more glitches leak in. Turn it up, and transactions block each other more.",
+      "data": {
+        "top": {
+          "title": "Lower isolation",
+          "badge": "neutral",
+          "points": ["More users on same data", "More concurrency glitches"],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Higher isolation",
+          "badge": "neutral",
+          "points": ["Fewer glitches get through", "More resources, more blocking"],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "A lower isolation level increases the ability of many users to access the same data at the same time",
+        "requires more system resources and increases the chances that one transaction will block another"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Glitch one, the dirty read. Transaction one reads Alice's age: twenty. Transaction two sets it to twenty-one, uncommitted. Read again, and you get twenty-one. Then two rolls back.",
+      "data": {
+        "actors": [
+          {"id": "t1", "label": "Txn 1", "icon": "user"},
+          {"id": "db", "label": "users table", "icon": "database"},
+          {"id": "t2", "label": "Txn 2", "icon": "user"}
+        ],
+        "messages": [
+          {"from": "t1", "to": "db", "label": "read age: 20", "cue": "twenty", "dashed": false},
+          {"from": "t2", "to": "db", "label": "set age = 21", "cue": "sets", "dashed": false},
+          {"from": "t1", "to": "db", "label": "read again: 21", "cue": "again", "dashed": false},
+          {"from": "t2", "to": "db", "label": "ROLLBACK", "cue": "rolls", "dashed": true}
+        ]
+      },
+      "source_quotes": [
+        "occurs when a transaction retrieves a row that has been updated by another transaction that is not yet committed",
+        "READ UNCOMMITTED retrieves 21 (dirty read)"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "The SQL standard has four levels. Read uncommitted allows that. Read committed blocks it, but a row can change between reads. Repeatable read pins rows, yet new ones can appear. Serializable stops all three.",
+      "data": {
+        "layers": [
+          {"label": "Read uncommitted", "note": "dirty reads allowed", "cue": "uncommitted"},
+          {"label": "Read committed", "note": "rows change between reads", "cue": "committed"},
+          {"label": "Repeatable read", "note": "phantom rows can appear", "cue": "repeatable"},
+          {"label": "Serializable", "note": "none of the three", "cue": "serializable"}
+        ]
+      },
+      "source_quotes": [
+        "At the READ UNCOMMITTED and READ COMMITTED isolation levels, the second SELECT in transaction 1 retrieves the updated row",
+        "retrieves the new set of rows that includes the inserted row: this is a phantom read",
+        "At the SERIALIZABLE isolation level, the second SELECT in transaction 1 retrieves the initial set of rows."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "How is this enforced? With locks, the second transaction simply waits its turn. With multiversion control, it commits at once, while the first reads an old snapshot. Conflict? The first rolls back.",
+      "data": {
+        "top": {
+          "title": "Locking",
+          "badge": "neutral",
+          "points": ["Second transaction waits", "Gives a serial order"],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Multiversion",
+          "badge": "neutral",
+          "points": ["Second commits right away", "First reads an old snapshot", "Conflict means rollback"],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "transaction 2 is committed after transaction 1 is committed or rolled back",
+        "continues to operate on an old snapshot of the database taken at the start of transaction 1"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Most transactions don't need the strictest level. Just know exactly which glitch you're inviting in when you turn the dial down.",
+      "data": {
+        "takeaway": "Each isolation level trades safety for concurrency; know which anomalies yours allows before you relax it.",
+        "next": "Committing across many machines at once"
+      },
+      "source_quotes": [
+        "the majority of database transactions can be constructed to avoid requiring high isolation levels"
+      ]
+    }
+  ]
+}

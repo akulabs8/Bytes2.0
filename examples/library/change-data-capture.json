@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "title": "Change data capture: ship only what changed",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Change_data_capture"
+  },
+  "theme": {
+    "accent": "#06B6D4"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your warehouse doesn't need every table recopied. Just what changed. That's change data capture: find the deltas, then act on them.",
+      "data": {
+        "headline": "Stop copying everything. Ship only what changed.",
+        "kicker": "Change data capture"
+      },
+      "source_quotes": [
+        "track the data that has changed"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Picture two systems. The source holds data that may have changed since the last check. The target needs to act on those changes. Capture sits in between.",
+      "data": {
+        "components": [
+          {
+            "id": "src",
+            "label": "Source DB",
+            "icon": "database",
+            "group": null
+          },
+          {
+            "id": "cdc",
+            "label": "Capture",
+            "icon": "search",
+            "group": null
+          },
+          {
+            "id": "tgt",
+            "label": "Warehouse",
+            "icon": "storage",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "src",
+            "to": "cdc",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "cdc",
+            "to": "tgt",
+            "label": "deltas",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "src"
+            ],
+            "cue": "source",
+            "caption": "Data that may have changed"
+          },
+          {
+            "focus": [
+              "tgt"
+            ],
+            "cue": "target",
+            "caption": "Acts on the changes"
+          },
+          {
+            "focus": [
+              "src",
+              "cdc",
+              "tgt"
+            ],
+            "cue": "between",
+            "caption": "Only deltas flow"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The former is the source, the latter is the target.",
+        "CDC occurs often in data warehouse environments"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "How do you spot changed rows? Add a last-modified timestamp and grab anything newer than your last run. Or stamp a version. Or flip a status flag. Best: use all three.",
+      "data": {
+        "layers": [
+          {
+            "label": "Timestamp column",
+            "note": "newer than the last capture",
+            "cue": "timestamp"
+          },
+          {
+            "label": "Version number",
+            "note": "latest version means changed",
+            "cue": "version"
+          },
+          {
+            "label": "Status flag",
+            "note": "row marked as changed",
+            "cue": "flag"
+          },
+          {
+            "label": "All three together",
+            "note": "time, version and status",
+            "cue": "three"
+          }
+        ]
+      },
+      "source_quotes": [
+        "more recent than the last time data was captured is considered to have changed",
+        "mark each changed row with a version number",
+        "programmers should utilize them as a trio where possible"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "Or use triggers. Each change to an Accounts table fires a trigger, which logs the event into a separate queue table. Later, you play that queue back to replicate into the target.",
+      "data": {
+        "stages": [
+          {
+            "label": "Row changes",
+            "detail": "update on Accounts",
+            "icon": "database",
+            "cue": "change"
+          },
+          {
+            "label": "Trigger fires",
+            "detail": "on the transactional table",
+            "icon": "bell",
+            "cue": "trigger"
+          },
+          {
+            "label": "Queue table",
+            "detail": "Id, table, row, time, operation",
+            "icon": "queue",
+            "cue": "queue"
+          },
+          {
+            "label": "Play back",
+            "detail": "replicate to the target",
+            "icon": "storage",
+            "cue": "play"
+          }
+        ]
+      },
+      "source_quotes": [
+        "triggers log events that happen to the transactional table into another queue table",
+        "Id, TableName, RowId, Timestamp, Operation"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Slickest option? Read the database's transaction log. No app changes, low latency, and transactions replay in commit order. The catch: there's no standard log format, and most vendors don't document theirs.",
+      "data": {
+        "top": {
+          "title": "Log-based wins",
+          "badge": "optimized",
+          "points": [
+            "No app or schema changes",
+            "Low latency, minimal impact",
+            "Replays in commit order"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Log-based pains",
+          "badge": "bottleneck",
+          "points": [
+            "No standard log format",
+            "Internals mostly undocumented",
+            "Drop rolled-back changes"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "log scanning can produce a change stream that replays the original transactions in the order they were committed",
+        "Unlike data access, no standard exists for transaction logs."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So stop recopying whole tables. Capture the deltas, by column, trigger or transaction log, and send only those downstream.",
+      "data": {
+        "takeaway": "Don't recopy whole tables: capture the deltas by column, trigger or transaction log, and send only those.",
+        "next": null
+      },
+      "source_quotes": [
+        "The result is a **delta-driven dataset**"
+      ]
+    }
+  ]
+}

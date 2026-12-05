@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "title": "MVCC: how readers stop waiting for writers",
+  "source": {
+    "label": "Wikipedia: Multiversion concurrency control",
+    "url": "https://en.wikipedia.org/wiki/Multiversion_concurrency_control"
+  },
+  "theme": {
+    "accent": "#F59E0B"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A reader and a writer hit the same row. With a lock, the reader waits. What if readers got a frozen snapshot instead? That's MVCC.",
+      "data": {
+        "headline": "Readers that never wait for writers",
+        "kicker": "Concurrency control"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Why lock at all? Without control, a reader can catch a transfer mid-flight, so money seems to vanish. Locks fix that, but long reads and updates collide.",
+      "data": {
+        "top": {
+          "title": "No control",
+          "badge": "bottleneck",
+          "points": [
+            "Readers see half-written data",
+            "Money seems to vanish"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Read-write lock",
+          "badge": "neutral",
+          "points": [
+            "Readers wait for writers",
+            "Contention on long reads"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "it would seem that money has disappeared from the bank",
+        "Locks are known to create contention especially between long read transactions and update transactions"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "timeline",
+      "narration": "MVCC never overwrites. Every update adds a new version instead. Say a long read, T2, starts. Meanwhile T3 deletes object two. When T2 reads it, it still sees Bar, the old version.",
+      "data": {
+        "events": [
+          {
+            "time": "Start",
+            "label": "T2 begins a long read",
+            "cue": "starts"
+          },
+          {
+            "time": "Meanwhile",
+            "label": "T3 deletes Object 2",
+            "cue": "deletes"
+          },
+          {
+            "time": "Then",
+            "label": "T2 reads Object 2",
+            "cue": "reads"
+          },
+          {
+            "time": "Result",
+            "label": "Still sees old \"Bar\"",
+            "cue": "Bar"
+          }
+        ]
+      },
+      "source_quotes": [
+        "it will not overwrite the original data item with new data, but instead creates a newer version of the data item",
+        "Since T2 and T3 run concurrently T2 sees the version of the database before 2"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "code_spotlight",
+      "narration": "How does a row know who can see it? In one simple layout, each record stores who inserted it, who deleted it, and its data.",
+      "data": {
+        "language": "rust",
+        "filename": null,
+        "code": "struct Record {\n    insert_transaction_id: u32,\n    delete_transaction_id: u32,\n    data_length: u16,\n    data: Vec<u8>,\n}",
+        "highlights": [
+          {
+            "startLine": 2,
+            "endLine": 2,
+            "cue": "inserted",
+            "note": "Which transaction created it"
+          },
+          {
+            "startLine": 3,
+            "endLine": 3,
+            "cue": "deleted",
+            "note": "Which transaction removed it"
+          },
+          {
+            "startLine": 4,
+            "endLine": 5,
+            "cue": "data",
+            "note": "The row's actual content"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The MVCC transaction identifier for insert.",
+        "The MVCC transaction identifier for delete."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "The payoff: reads never block, great for read-heavy work. The bill: extra versions to store and sweep away. Heavy updates can even fill an undo log.",
+      "data": {
+        "top": {
+          "title": "Payoff",
+          "badge": "optimized",
+          "points": [
+            "Reads are never blocked",
+            "Great for read-heavy work"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Bill",
+          "badge": "bottleneck",
+          "points": [
+            "Storing extra versions",
+            "Sweeping out obsolete ones",
+            "Undo log can fill up"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "reads are never blocked, which can be important for workloads mostly involving reading values",
+        "The drawback to this system is the cost of storing multiple versions of objects in the database.",
+        "the undo log part runs out of space and then transactions are aborted"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So, MVCC in one line: writers add versions, readers get a snapshot, and nobody waits on a lock just to read.",
+      "data": {
+        "takeaway": "Writers add new versions while readers see a consistent snapshot, so reads never wait on writes."
+      },
+      "source_quotes": [
+        "Writes create a newer version, while concurrent reads access an older version."
+      ]
+    }
+  ]
+}

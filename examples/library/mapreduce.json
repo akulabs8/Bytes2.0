@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "title": "MapReduce: two functions, thousands of machines",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/MapReduce"
+  },
+  "theme": {
+    "accent": "#06B6D4"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your dataset's far too big for one server. Thousands of machines could help, but who wants to write that plumbing? MapReduce just asks for two functions.",
+      "data": {
+        "headline": "Two functions, thousands of machines",
+        "kicker": "MapReduce"
+      },
+      "source_quotes": [
+        "a programming model and an associated implementation for processing and generating big data sets"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "Three steps. Each worker maps its local data. A shuffle regroups everything by key, so each key lands on one worker. Then reducers work through every group in parallel.",
+      "data": {
+        "stages": [
+          {
+            "label": "Map",
+            "detail": "each worker, its local data",
+            "icon": "cpu",
+            "cue": "maps"
+          },
+          {
+            "label": "Shuffle",
+            "detail": "regroup all pairs by key",
+            "icon": "network",
+            "cue": "shuffle"
+          },
+          {
+            "label": "Reduce",
+            "detail": "one group per key, in parallel",
+            "icon": "check",
+            "cue": "reducers"
+          }
+        ]
+      },
+      "source_quotes": [
+        "each worker node applies the `map` function to the local data, and writes the output to a temporary storage",
+        "such that all data belonging to one key is located on the same worker node",
+        "worker nodes now process each group of output data, per key, in parallel"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "code_spotlight",
+      "narration": "Classic example: word count. Map emits every word with a one. The framework gathers matching words, and reduce simply adds them up.",
+      "data": {
+        "language": "python",
+        "filename": null,
+        "code": "function map(name, document):\n  for each word w in document:\n    emit (w, 1)\n\nfunction reduce(word, partialCounts):\n  sum = 0\n  for each pc in partialCounts:\n    sum += pc\n  emit (word, sum)",
+        "highlights": [
+          {
+            "startLine": 1,
+            "endLine": 3,
+            "cue": "emits",
+            "note": "One pair per word"
+          },
+          {
+            "startLine": 5,
+            "endLine": 9,
+            "cue": "adds",
+            "note": "Sum the counts for one word"
+          }
+        ]
+      },
+      "source_quotes": [
+        "each word is counted by the *map* function, using the word as the result key",
+        "this function just needs to sum all of its input values to find the total appearances of that word"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "architecture",
+      "narration": "Machine dies mid-job? Workers report in regularly. One goes quiet too long, and the master marks it dead and hands its work elsewhere.",
+      "data": {
+        "components": [
+          {
+            "id": "m",
+            "label": "Master",
+            "icon": "service",
+            "group": null
+          },
+          {
+            "id": "w1",
+            "label": "Worker A",
+            "icon": "server",
+            "group": "Workers"
+          },
+          {
+            "id": "w2",
+            "label": "Worker B",
+            "icon": "server",
+            "group": "Workers"
+          },
+          {
+            "id": "w3",
+            "label": "Worker C",
+            "icon": "alert",
+            "group": "Workers"
+          }
+        ],
+        "links": [
+          {
+            "from": "w1",
+            "to": "m",
+            "label": "status",
+            "dashed": true
+          },
+          {
+            "from": "w3",
+            "to": "m",
+            "label": "silent",
+            "dashed": true
+          },
+          {
+            "from": "m",
+            "to": "w2",
+            "label": "C's tasks",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "w1",
+              "w2",
+              "m"
+            ],
+            "cue": "report",
+            "caption": "Workers check in"
+          },
+          {
+            "focus": [
+              "w3"
+            ],
+            "cue": "dead",
+            "caption": "Silent too long: dead"
+          },
+          {
+            "focus": [
+              "m",
+              "w2"
+            ],
+            "cue": "hands",
+            "caption": "Its work is rescheduled"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Each node is expected to report back periodically with completed work and status updates.",
+        "records the node as dead and sends out the node's assigned work to other nodes"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Always fast? No. Saving interim results for crash recovery is costly, and only pays off on long jobs across many machines. Data fits in memory? Skip it.",
+      "data": {
+        "top": {
+          "title": "Big, long jobs",
+          "badge": "optimized",
+          "points": [
+            "Sort a petabyte in hours",
+            "Survives failed machines"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Small, quick jobs",
+          "badge": "bottleneck",
+          "points": [
+            "Crash recovery is overhead",
+            "In-memory tools win"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "a large server farm can use MapReduce to sort a petabyte of data in only a few hours",
+        "This crash recovery is expensive, and only pays off when the computation involves many computers and a long runtime"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Google once rebuilt its entire web index this way. The lesson? You write map and reduce. The framework handles splitting, shuffling, and dead machines.",
+      "data": {
+        "takeaway": "Write a map and a reduce; the framework handles the split, the shuffle, and machines that fail.",
+        "next": null
+      },
+      "source_quotes": [
+        "MapReduce was used to completely regenerate Google's index of the World Wide Web"
+      ]
+    }
+  ]
+}

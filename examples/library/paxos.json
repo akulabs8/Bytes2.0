@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "title": "Paxos: agreeing when anything can fail",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Paxos_(computer_science)"
+  },
+  "theme": {
+    "accent": "#06B6D4"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Get a group of machines to agree on one value, while messages vanish and machines crash. That's consensus. Paxos has tackled it since 1989.",
+      "data": {
+        "headline": "How machines agree when anything can fail",
+        "kicker": "Paxos"
+      },
+      "source_quotes": [
+        "The Paxos protocol was first submitted in 1989"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "Three roles. Proposers put values forward. Acceptors decide whether to take them. Learners know the winner once a majority accepts. One process often plays all three.",
+      "data": {
+        "layers": [
+          {
+            "label": "Proposer",
+            "note": "puts a value forward",
+            "cue": "proposers"
+          },
+          {
+            "label": "Acceptor",
+            "note": "promises and accepts",
+            "cue": "acceptors"
+          },
+          {
+            "label": "Learner",
+            "note": "learns once a majority accepts",
+            "cue": "learners"
+          }
+        ]
+      },
+      "source_quotes": [
+        "each participating process acts in three roles: Proposer, Acceptor and Learner",
+        "Learners will learn the decided value *only after* receiving Accepted messages from a majority of acceptors"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Phase one: the proposer sends prepare with a fresh number. Acceptors promise to ignore anything lower. Phase two: with a quorum of promises, it asks them to accept. A majority accepts? Decided.",
+      "data": {
+        "actors": [
+          {
+            "id": "p",
+            "label": "Proposer",
+            "icon": "user"
+          },
+          {
+            "id": "a",
+            "label": "Acceptors",
+            "icon": "server"
+          },
+          {
+            "id": "l",
+            "label": "Learner",
+            "icon": "book"
+          }
+        ],
+        "messages": [
+          {
+            "from": "p",
+            "to": "a",
+            "label": "Prepare(n)",
+            "cue": "prepare",
+            "dashed": false
+          },
+          {
+            "from": "a",
+            "to": "p",
+            "label": "Promise",
+            "cue": "promise",
+            "dashed": true
+          },
+          {
+            "from": "p",
+            "to": "a",
+            "label": "Accept(n, v)",
+            "cue": "accept",
+            "dashed": false
+          },
+          {
+            "from": "a",
+            "to": "l",
+            "label": "Accepted",
+            "cue": "decided",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "the Acceptor will ignore all future proposals numbered less than or equal to *n*",
+        "If a Proposer receives Promises from a Quorum of Acceptors, it needs to set a value *v* to its proposal."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "The subtle part: if an acceptor already took a value, its promise says so, and the proposer must push the highest-numbered one, not its own. So decisions never flip.",
+      "data": {
+        "top": {
+          "title": "No prior value",
+          "badge": "neutral",
+          "points": [
+            "Propose your own value"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Prior value seen",
+          "badge": "optimized",
+          "points": [
+            "Adopt highest-numbered value",
+            "Chosen value never changes"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "must set the value of its proposal, *v*, to the value associated with the highest proposal number reported by the Acceptors",
+        "the Paxos protocol guarantees that consensus is permanent and the chosen value is immutable"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "It keeps working while healthy processes outnumber faulty ones. The price? Paxos is always safe, but it isn't guaranteed to finish. Rival proposers can keep failing each other's rounds.",
+      "data": {
+        "value": "Majority",
+        "label": "of processes must be non-faulty",
+        "bars": []
+      },
+      "source_quotes": [
+        "the number of non-faulty processes must be strictly greater than the number of faulty processes",
+        "Paxos is *not* guaranteed to terminate",
+        "Rounds fail when multiple Proposers send conflicting *Prepare* messages"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Remember: number every proposal, win a majority twice, carry forward any accepted value. With a stable leader, Multi-Paxos even skips phase one.",
+      "data": {
+        "takeaway": "Number every proposal, win a majority twice, and always carry forward any value already accepted.",
+        "next": null
+      },
+      "source_quotes": [
+        "If the leader is relatively stable, phase 1 becomes unnecessary."
+      ]
+    }
+  ]
+}

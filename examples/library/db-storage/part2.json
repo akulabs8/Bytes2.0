@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "title": "How a write-ahead log survives a crash",
+  "source": {
+    "label": "Wikipedia: Write-ahead logging",
+    "url": "https://en.wikipedia.org/wiki/Write-ahead_logging"
+  },
+  "theme": {
+    "accent": "#F59E0B"
+  },
+  "series": {
+    "id": "db-storage",
+    "title": "How Databases Store Data",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Last time, B-trees and LSM trees. But what if the power dies mid-write? That's the job of the write-ahead log.",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "How Databases Store Data",
+        "heading": "Surviving a crash with a write-ahead log",
+        "recap": [
+          "B-trees: a short tree of pages",
+          "LSM trees: buffer, flush, merge later"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "The rule is simple. Every change gets appended to the log first. Once that entry is safely down, the database itself can change.",
+      "data": {
+        "actors": [
+          {
+            "id": "t",
+            "label": "Transaction",
+            "icon": "code"
+          },
+          {
+            "id": "l",
+            "label": "Log",
+            "icon": "file"
+          },
+          {
+            "id": "d",
+            "label": "Data pages",
+            "icon": "database"
+          }
+        ],
+        "messages": [
+          {
+            "from": "t",
+            "to": "l",
+            "label": "append change",
+            "cue": "appended",
+            "dashed": false
+          },
+          {
+            "from": "l",
+            "to": "t",
+            "label": "entry saved",
+            "cue": "safely",
+            "dashed": true
+          },
+          {
+            "from": "t",
+            "to": "d",
+            "label": "apply change",
+            "cue": "database",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "The changes are first recorded in the log"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "timeline",
+      "narration": "Say a program is halfway through an update when the power cuts. On restart, it compares the log with what really happened. Then it rolls back, finishes, or leaves it.",
+      "data": {
+        "events": [
+          {
+            "time": "Running",
+            "label": "Update half done",
+            "cue": "halfway"
+          },
+          {
+            "time": "Crash",
+            "label": "Power cuts out",
+            "cue": "power"
+          },
+          {
+            "time": "Restart",
+            "label": "Compare log with reality",
+            "cue": "restart"
+          },
+          {
+            "time": "Then",
+            "label": "Undo, finish, or keep",
+            "cue": "rolls"
+          }
+        ]
+      },
+      "source_quotes": [
+        "undo what it had started, complete what it had started"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "The log can't grow forever, though. After enough operations, the system runs a checkpoint. It writes every logged change into the database, and the log starts fresh.",
+      "data": {
+        "stages": [
+          {
+            "label": "Log grows",
+            "detail": "one entry per change",
+            "icon": "file",
+            "cue": "grow"
+          },
+          {
+            "label": "Checkpoint",
+            "detail": "after a number of operations",
+            "icon": "clock",
+            "cue": "checkpoint"
+          },
+          {
+            "label": "Apply to data",
+            "detail": "logged changes reach the database",
+            "icon": "database",
+            "cue": "writes"
+          },
+          {
+            "label": "Fresh log",
+            "detail": "old entries no longer needed",
+            "icon": "check",
+            "cue": "fresh"
+          }
+        ]
+      },
+      "source_quotes": [
+        "changes specified in the WAL to the database and clearing the log"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Another way to make updates atomic is shadow paging, which doesn't change data in place. A write-ahead log does update in place, right where the data lives.",
+      "data": {
+        "top": {
+          "title": "Shadow paging",
+          "badge": "neutral",
+          "points": [
+            "Atomic, but not in place"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Write-ahead log",
+          "badge": "optimized",
+          "points": [
+            "Updates data in place",
+            "Log first, then the page"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "done in-place. Another way to implement atomic updates is with shadow paging"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Your file system probably does this too, for its metadata: journaling. The lesson? Write down what you're about to do, durably, before you do it.",
+      "data": {
+        "takeaway": "Record every change in a durable log before touching the data, and any crash becomes something you can recover from."
+      },
+      "source_quotes": [
+        "variant of WAL for at least file system metadata"
+      ]
+    }
+  ]
+}

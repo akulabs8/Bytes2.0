@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "title": "ACID: the four promises of a transaction",
+  "source": {
+    "label": "Wikipedia: ACID",
+    "url": "https://en.wikipedia.org/wiki/ACID"
+  },
+  "theme": {
+    "accent": "#F59E0B"
+  },
+  "series": {
+    "id": "transactions",
+    "title": "Transactions",
+    "part": 1,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "You move money between two accounts: one debit, one credit. What if something fails in between? Four promises keep you safe. They spell ACID.",
+      "data": {
+        "headline": "Four letters that guard your money",
+        "kicker": "Transactions"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "Atomicity: all or nothing. Consistency: data always obeys the rules. Isolation: concurrent transactions end up as if they ran one by one. Durability: once committed, it stays that way.",
+      "data": {
+        "layers": [
+          {
+            "label": "Atomicity",
+            "note": "all or nothing",
+            "cue": "Atomicity"
+          },
+          {
+            "label": "Consistency",
+            "note": "every rule still holds",
+            "cue": "Consistency"
+          },
+          {
+            "label": "Isolation",
+            "note": "as if run one by one",
+            "cue": "Isolation"
+          },
+          {
+            "label": "Durability",
+            "note": "committed means kept",
+            "cue": "Durability"
+          }
+        ]
+      },
+      "source_quotes": [
+        "either succeeds completely or fails completely",
+        "the same state that would have been obtained if the transactions were executed sequentially",
+        "once a transaction has been committed, it will remain committed"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Back to the transfer. First, take the money from A. Then add it to B. If either step fails, neither happens. Nothing vanishes halfway.",
+      "data": {
+        "actors": [
+          {
+            "id": "t",
+            "label": "Transfer",
+            "icon": "code"
+          },
+          {
+            "id": "a",
+            "label": "Account A",
+            "icon": "database"
+          },
+          {
+            "id": "b",
+            "label": "Account B",
+            "icon": "database"
+          }
+        ],
+        "messages": [
+          {
+            "from": "t",
+            "to": "a",
+            "label": "withdraw money",
+            "cue": "take",
+            "dashed": false
+          },
+          {
+            "from": "t",
+            "to": "b",
+            "label": "deposit money",
+            "cue": "add",
+            "dashed": false
+          },
+          {
+            "from": "t",
+            "to": "a",
+            "label": "undo on failure",
+            "cue": "fails",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "withdrawing the money from account A and depositing it to account B",
+        "money is neither debited nor credited if either of those two operations fails"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "code_spotlight",
+      "narration": "Consistency means rules. Here, a check says A plus B must equal a hundred. Take ten from A alone, and the sum hits ninety. So the whole thing rolls back.",
+      "data": {
+        "language": "sql",
+        "filename": null,
+        "code": "CREATE TABLE acidtest (\n  A INTEGER,\n  B INTEGER,\n  CHECK (A + B = 100)\n);\n\n-- subtract 10 from A only\n-- A + B = 90: rolled back",
+        "highlights": [
+          {
+            "startLine": 4,
+            "endLine": 4,
+            "cue": "check",
+            "note": "The rule: A + B = 100"
+          },
+          {
+            "startLine": 7,
+            "endLine": 8,
+            "cue": "ninety",
+            "note": "Rule broken, transaction canceled"
+          }
+        ]
+      },
+      "source_quotes": [
+        "An integrity constraint requires that the value in A and the value in B must sum to 100.",
+        "The entire transaction must be canceled and the affected rows rolled back"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "Durability next. A transfer finishes and you're told it worked. But the changes still sit in a disk buffer. The power fails, and they're gone. Durable databases write committed work to non-volatile storage.",
+      "data": {
+        "events": [
+          {
+            "time": "Step 1",
+            "label": "Transfer runs",
+            "cue": "finishes"
+          },
+          {
+            "time": "Step 2",
+            "label": "User told: success",
+            "cue": "worked"
+          },
+          {
+            "time": "Step 3",
+            "label": "Changes still in buffer",
+            "cue": "buffer"
+          },
+          {
+            "time": "Crash",
+            "label": "Power fails, changes lost",
+            "cue": "power"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the changes are still queued in the disk buffer waiting to be committed to disk",
+        "completed transactions (or their effects) are recorded in non-volatile memory"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "ACID in one breath: all or nothing, rules hold, no stepping on each other, nothing lost after commit. Next, we zoom in on the I.",
+      "data": {
+        "takeaway": "ACID: a transaction happens fully or not at all, keeps every rule, runs as if alone, and survives crashes once committed.",
+        "next": "Isolation levels and the bugs they allow"
+      },
+      "source_quotes": [
+        "These four properties are the major guarantees of the transaction paradigm"
+      ]
+    }
+  ]
+}

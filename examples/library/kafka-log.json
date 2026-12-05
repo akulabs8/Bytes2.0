@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "title": "Kafka's secret: an append-only log",
+  "source": {
+    "label": "Apache Kafka documentation",
+    "url": "https://kafka.apache.org/41/design/design/"
+  },
+  "theme": {
+    "accent": "#06B6D4"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Most queues toss a message once it's read. Kafka keeps it, maybe for a week. Sounds wasteful. So why is it so fast?",
+      "data": {
+        "headline": "Why Kafka keeps messages after you read them",
+        "kicker": "Apache Kafka"
+      },
+      "source_quotes": [
+        "we can retain messages for a relatively long period (say a week)"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "stat",
+      "narration": "It starts with disks. Written in order, a test array did about six hundred megabytes a second. Random writes? About a hundred K. Over six thousand times slower.",
+      "data": {
+        "value": "6000×",
+        "label": "gap between linear and random disk writes",
+        "bars": [
+          {
+            "label": "Linear writes",
+            "value": 600000,
+            "display": "600MB/s"
+          },
+          {
+            "label": "Random writes",
+            "value": 100,
+            "display": "100k/s"
+          }
+        ]
+      },
+      "source_quotes": [
+        "about 600MB/sec",
+        "the performance of random writes is only about 100k/sec–a difference of over 6000X"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Many queues keep a B-tree per consumer, and its lookups mean ten millisecond disk seeks. Kafka just appends to files: constant time, and reads never block writes.",
+      "data": {
+        "top": {
+          "title": "B-tree queue",
+          "badge": "bottleneck",
+          "points": [
+            "O(log N) operations",
+            "Each disk seek: 10 ms"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Append-only log",
+          "badge": "optimized",
+          "points": [
+            "Every operation O(1)",
+            "Reads don't block writes"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Btree operations are O(log N)",
+        "Disk seeks come at 10 ms a pop",
+        "all operations are O(1) and reads do not block writes or each other"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "Each partition is a totally ordered log, so a consumer's progress is one number: its next offset. It fetches from there, gets a chunk back, and checkpoints the number now and then.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Consumer",
+            "icon": "service"
+          },
+          {
+            "id": "b",
+            "label": "Broker",
+            "icon": "storage"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "b",
+            "label": "fetch @ offset 42",
+            "cue": "fetches",
+            "dashed": false
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": "log chunk 42+",
+            "cue": "chunk",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "b",
+            "label": "save offset",
+            "cue": "checkpoints",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "the position of a consumer in each partition is just a single integer, the offset of the next message to consume",
+        "The consumer specifies its offset in the log with each request and receives back a chunk of log beginning from that position.",
+        "This state can be periodically checkpointed."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Reading deletes nothing, so a consumer can rewind: fix a bug, then replay. Batch jobs can drop by occasionally. And caught-up readers are served from cache, no disk reads.",
+      "data": {
+        "layers": [
+          {
+            "label": "Rewind and replay",
+            "note": "re-consume after a bug fix",
+            "cue": "rewind"
+          },
+          {
+            "label": "Periodic batch loads",
+            "note": "read in bulk, then leave",
+            "cue": "batch"
+          },
+          {
+            "label": "Served from cache",
+            "note": "caught-up readers skip the disk",
+            "cue": "cache"
+          }
+        ]
+      },
+      "source_quotes": [
+        "A consumer can deliberately *rewind* back to an old offset and re-consume data.",
+        "consumers that only periodically consume such as batch data loads",
+        "you will see no read activity on the disks whatsoever as they will be serving data entirely from cache"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So Kafka's less a queue, more a database log. Append in order, track readers by one number, and let sequential disks do the work.",
+      "data": {
+        "takeaway": "Append to a log, track each reader with one offset, and let sequential disk writes do the heavy lifting.",
+        "next": null
+      },
+      "source_quotes": [
+        "more akin to a database log than a traditional messaging system"
+      ]
+    }
+  ]
+}

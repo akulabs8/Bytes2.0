@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "title": "Range vs hash: which machine gets your row?",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Partition_(database)"
+  },
+  "theme": {
+    "accent": "#06B6D4"
+  },
+  "series": {
+    "id": "partitioning",
+    "title": "Partitioning Data",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your table outgrew one machine. So you split it, and every row lives in exactly one partition. The hard part? Picking which one.",
+      "data": {
+        "headline": "Which machine gets your row?",
+        "kicker": "Partitioning Data"
+      },
+      "source_quotes": [
+        "each piece of data belongs to exactly one partition"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "stat",
+      "narration": "Done well, capacity grows in a straight line: ten nodes carry ten times the data and traffic of one. Done badly, load lands unevenly. That's skew.",
+      "data": {
+        "value": "10×",
+        "label": "the data and throughput, from ten nodes",
+        "bars": []
+      },
+      "source_quotes": [
+        "ten nodes should process ten times the data and throughput of a single node",
+        "Uneven distribution, termed *skew*, reduces partitioning efficiency."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "Option one: ranges. Each partition owns a continuous slice of keys, like encyclopedia volumes. Zip codes seventy to seventy-nine thousand? One partition. Known boundaries mean requests go straight to the owner.",
+      "data": {
+        "components": [
+          {
+            "id": "req",
+            "label": "Zip 75001",
+            "icon": "search",
+            "group": null
+          },
+          {
+            "id": "map",
+            "label": "Range map",
+            "icon": "gateway",
+            "group": null
+          },
+          {
+            "id": "p1",
+            "label": "Below 70000",
+            "icon": "database",
+            "group": "Partitions"
+          },
+          {
+            "id": "p2",
+            "label": "70000–79999",
+            "icon": "database",
+            "group": "Partitions"
+          },
+          {
+            "id": "p3",
+            "label": "80000 and up",
+            "icon": "database",
+            "group": "Partitions"
+          }
+        ],
+        "links": [
+          {
+            "from": "req",
+            "to": "map",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "map",
+            "to": "p2",
+            "label": "known bounds",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "p1",
+              "p2",
+              "p3"
+            ],
+            "cue": "slice",
+            "caption": "Each owns a key range"
+          },
+          {
+            "focus": [
+              "p2"
+            ],
+            "cue": "zip",
+            "caption": "70000–79999 in one place"
+          },
+          {
+            "focus": [
+              "req",
+              "map",
+              "p2"
+            ],
+            "cue": "straight",
+            "caption": "Route straight to the owner"
+          }
+        ]
+      },
+      "source_quotes": [
+        "assigns continuous key ranges to partitions, analogous to encyclopedia volumes",
+        "Known range boundaries enable direct request routing.",
+        "column has a value between 70000 and 79999"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "Option two: hashing. Run every key through a hash function first. Even lopsided keys come out spread evenly across the partitions. Cassandra and MongoDB both use MD5 for this.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "k",
+            "label": "Keys",
+            "kind": "key"
+          },
+          {
+            "id": "h",
+            "label": "MD5 hash",
+            "kind": "service"
+          },
+          {
+            "id": "p1",
+            "label": "Partition 1",
+            "kind": "database"
+          },
+          {
+            "id": "p2",
+            "label": "Partition 2",
+            "kind": "database"
+          },
+          {
+            "id": "p3",
+            "label": "Partition 3",
+            "kind": "database"
+          }
+        ],
+        "edges": [
+          {
+            "from": "k",
+            "to": "h",
+            "label": null
+          },
+          {
+            "from": "h",
+            "to": "p1",
+            "label": null
+          },
+          {
+            "from": "h",
+            "to": "p2",
+            "label": null
+          },
+          {
+            "from": "h",
+            "to": "p3",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "k",
+              "h",
+              "p1"
+            ],
+            "cue": "hash",
+            "label": "a"
+          },
+          {
+            "path": [
+              "k",
+              "h",
+              "p3"
+            ],
+            "cue": "spread",
+            "label": "b"
+          },
+          {
+            "path": [
+              "k",
+              "h",
+              "p2"
+            ],
+            "cue": "partitions",
+            "label": "c"
+          }
+        ]
+      },
+      "source_quotes": [
+        "applies a hash function to convert skewed data into uniform distributions for even load distribution across partitions",
+        "Common implementations include MD5 in Cassandra and MongoDB."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Which wins? Ranges keep neighbors together, so scans are cheap, but some access patterns pile onto one partition. Hashing dodges those hot spots, yet adjacent keys scatter and range queries suffer.",
+      "data": {
+        "top": {
+          "title": "Range",
+          "badge": "neutral",
+          "points": [
+            "Efficient range scans",
+            "Direct routing by boundary",
+            "Some patterns create hot spots"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Hash",
+          "badge": "neutral",
+          "points": [
+            "Even load, no hot spots",
+            "Adjacent keys scatter",
+            "Range queries get slower"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "While this enables efficient range scans, certain access patterns create hot spots.",
+        "it sacrifices range query efficiency as adjacent keys scatter across partitions"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So: ranges when you read in order, hashes for even load. Next: what if a partition still runs hot?",
+      "data": {
+        "takeaway": "Range partitioning keeps keys in order for fast scans; hash partitioning spreads load evenly but scatters ranges.",
+        "next": "Hot spots, and moving data between nodes"
+      },
+      "source_quotes": [
+        "Hash-based partitioning for even load distribution"
+      ]
+    }
+  ]
+}

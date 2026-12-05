@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "title": "B-trees vs LSM trees: two ways to store data",
+  "source": {
+    "label": "Wikipedia: Log-structured merge-tree, B-tree",
+    "url": "https://en.wikipedia.org/wiki/Log-structured_merge-tree"
+  },
+  "theme": {
+    "accent": "#F59E0B"
+  },
+  "series": {
+    "id": "db-storage",
+    "title": "How Databases Store Data",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Every database lays data out on disk. Two shapes do it: the B-tree and the LSM tree. They make opposite bets.",
+      "data": {
+        "headline": "Two shapes behind your database",
+        "kicker": "Storage engines"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "First, the B-tree. It splits data into fixed-size pages. A root page points to inner pages, which point to leaves that reference your rows. Lots of children per page keeps it short.",
+      "data": {
+        "layers": [
+          {
+            "label": "Root page",
+            "note": "every search starts here",
+            "cue": "root"
+          },
+          {
+            "label": "Inner pages",
+            "note": "point to the level below",
+            "cue": "inner"
+          },
+          {
+            "label": "Leaf pages",
+            "note": "reference the table rows",
+            "cue": "leaves"
+          }
+        ]
+      },
+      "source_quotes": [
+        "breaks a database down into fixed-size blocks or pages",
+        "Most pages in this structure will be leaf pages which refer to specific table rows.",
+        "the B-tree reduces the height of the tree and puts the data in fewer separate blocks"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "Why short? Every hop is a disk read, about ten milliseconds. Binary search over a million records takes twenty reads. A tree of index blocks takes three.",
+      "data": {
+        "value": "3 reads",
+        "label": "to find one record in a million",
+        "bars": [
+          {
+            "label": "Binary search",
+            "value": 20,
+            "display": "20 reads"
+          },
+          {
+            "label": "B-tree index",
+            "value": 3,
+            "display": "3 reads"
+          }
+        ]
+      },
+      "source_quotes": [
+        "would be 20 disk reads, each taking 10 milliseconds",
+        "we only need to read 3 blocks"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "LSM trees flip the bet. A write gets logged, then lands in a sorted memory buffer. When it fills, it's flushed to disk as one sequential, immutable run. Later, merges combine runs.",
+      "data": {
+        "stages": [
+          {
+            "label": "Log the write",
+            "detail": "survives a crash",
+            "icon": "file",
+            "cue": "logged"
+          },
+          {
+            "label": "Memory buffer",
+            "detail": "sorted, e.g. a skip list",
+            "icon": "cpu",
+            "cue": "buffer"
+          },
+          {
+            "label": "Flush a run",
+            "detail": "sequential, immutable, sorted",
+            "icon": "storage",
+            "cue": "flushed"
+          },
+          {
+            "label": "Merge runs",
+            "detail": "drops old and deleted keys",
+            "icon": "database",
+            "cue": "merges"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a write-ahead log (WAL) that records all incoming writes before they are added to the memory buffer",
+        "it is flushed to the disk as an immutable sorted component at the first level (C1)",
+        "a merge process similar to merge sort"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "The trade? A B-tree finds keys in a few reads, but full pages must split. An LSM tree avoids random writes. The catch: a lookup may check several runs.",
+      "data": {
+        "top": {
+          "title": "B-tree",
+          "badge": "neutral",
+          "points": [
+            "Few page reads per lookup",
+            "Full pages must split"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "LSM tree",
+          "badge": "neutral",
+          "points": [
+            "Sequential writes, no random I/O",
+            "Lookups may check many runs"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Otherwise, the node is full, evenly split it into two nodes",
+        "avoiding the costly random writes typical of traditional indexing methods",
+        "A lookup may have to check every sorted run."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "B-trees are still the standard index in nearly every relational database. LSM trees were built for heavy writes. Match the bet to your workload.",
+      "data": {
+        "takeaway": "B-trees keep a short tree of pages for quick lookups; LSM trees buffer writes, flush them sequentially, and merge later.",
+        "next": "How a database survives a crash"
+      },
+      "source_quotes": [
+        "The B-tree remains the standard index implementation in almost all relational databases",
+        "LSM-tree was originally designed for write-intensive workloads."
+      ]
+    }
+  ]
+}

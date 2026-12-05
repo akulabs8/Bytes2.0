@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "title": "Two-phase commit: all machines or none",
+  "source": {
+    "label": "Wikipedia: Two-phase commit protocol",
+    "url": "https://en.wikipedia.org/wiki/Two-phase_commit_protocol"
+  },
+  "theme": {
+    "accent": "#F59E0B"
+  },
+  "series": {
+    "id": "transactions",
+    "title": "Transactions",
+    "part": 3,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part three. So far, one database. But what if a transaction spans several machines? They all commit, or none do. That's two-phase commit.",
+      "data": {
+        "part": 3,
+        "total": 3,
+        "series_title": "Transactions",
+        "heading": "Two-phase commit: all machines or none",
+        "recap": [
+          "ACID: all or nothing, and durable",
+          "Isolation levels trade safety for concurrency"
+        ]
+      },
+      "source_quotes": [
+        "coordinates all the processes that participate in a distributed atomic transaction on whether to commit or abort"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "Phase one is a vote. The coordinator asks every participant to get ready. Each runs its part, logs undo and redo entries, then votes yes or no.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Coordinator",
+            "icon": "service"
+          },
+          {
+            "id": "a",
+            "label": "Node A",
+            "icon": "database"
+          },
+          {
+            "id": "b",
+            "label": "Node B",
+            "icon": "database"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "a",
+            "label": "query to commit",
+            "cue": "asks",
+            "dashed": false
+          },
+          {
+            "from": "c",
+            "to": "b",
+            "label": "query to commit",
+            "cue": null,
+            "dashed": false
+          },
+          {
+            "from": "a",
+            "to": "c",
+            "label": "vote YES",
+            "cue": "votes",
+            "dashed": true
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": "vote YES",
+            "cue": null,
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "The coordinator sends a query to commit message to all participants",
+        "They each write an entry to their undo log and an entry to their redo log."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Phase two acts on the votes. All yes? The coordinator says commit, and everyone finishes and frees their locks. One no, or a timeout? Everyone rolls back using their undo log.",
+      "data": {
+        "top": {
+          "title": "All vote yes",
+          "badge": "optimized",
+          "points": [
+            "Coordinator sends commit",
+            "Locks released, acks sent"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "No or timeout",
+          "badge": "bottleneck",
+          "points": [
+            "Coordinator sends rollback",
+            "Undo log reverses the work"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Each participant completes the operation, and releases all the locks and resources held during the transaction.",
+        "If any participant votes No during the commit-request phase (or the coordinator's timeout expires)",
+        "Each participant undoes the transaction using the undo log"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "timeline",
+      "narration": "The catch? Two-phase commit blocks. Say a participant has voted yes, and then the coordinator dies for good. Now it can't commit or abort on its own. It just waits.",
+      "data": {
+        "events": [
+          {
+            "time": "Phase 1",
+            "label": "Participant votes yes",
+            "cue": "voted"
+          },
+          {
+            "time": "Then",
+            "label": "Coordinator fails for good",
+            "cue": "dies"
+          },
+          {
+            "time": "Stuck",
+            "label": "Can't decide on its own",
+            "cue": "own"
+          },
+          {
+            "time": "Forever?",
+            "label": "Blocked, still waiting",
+            "cue": "waits"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The greatest disadvantage of the two-phase commit protocol is that it is a blocking protocol.",
+        "it will block until a commit or rollback is received"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "It also leans on assumptions. Every node keeps a write-ahead log on stable storage. That log survives any crash. No node stays down forever. And any two nodes can talk.",
+      "data": {
+        "layers": [
+          {
+            "label": "Log on every node",
+            "note": "write-ahead, on stable storage",
+            "cue": "stable"
+          },
+          {
+            "label": "Log survives crashes",
+            "note": "never lost or corrupted",
+            "cue": "survives"
+          },
+          {
+            "label": "No permanent crashes",
+            "note": "every node comes back",
+            "cue": "forever"
+          },
+          {
+            "label": "Nodes can talk",
+            "note": "any two can communicate",
+            "cue": "talk"
+          }
+        ]
+      },
+      "source_quotes": [
+        "there is stable storage at each node with a write-ahead log",
+        "the data in the write-ahead log is never lost or corrupted in a crash",
+        "any two nodes can communicate with each other"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So: vote first, then commit, and you get all-or-nothing across machines. The price? Lose the coordinator at the wrong moment, and everyone waits.",
+      "data": {
+        "takeaway": "Two-phase commit: everyone votes, and only a unanimous yes commits. Atomic across machines, but a lost coordinator can leave everyone blocked."
+      },
+      "source_quotes": [
+        "the coordinator decides whether to commit (only if all have voted \"Yes\") or abort the transaction (otherwise)"
+      ]
+    }
+  ]
+}

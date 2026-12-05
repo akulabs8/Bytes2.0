@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "title": "Hot spots, and moving data to a new node",
+  "source": {
+    "label": "Wikipedia & MongoDB Manual",
+    "url": "https://en.wikipedia.org/wiki/Partition_(database)"
+  },
+  "theme": {
+    "accent": "#06B6D4"
+  },
+  "series": {
+    "id": "partitioning",
+    "title": "Partitioning Data",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Ranges keep keys ordered, hashes spread them out. But one partition can still get swamped. Then what?",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Partitioning Data",
+        "heading": "Hot spots, and moving data",
+        "recap": [
+          "Ranges keep keys sorted for scans",
+          "Hashing spreads load, scatters ranges"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Classic hot spot: sensors write readings keyed by timestamp, split into time ranges. Every new write hits the partition for right now. The rest sit idle.",
+      "data": {
+        "components": [
+          {
+            "id": "s",
+            "label": "Sensors",
+            "icon": "cpu",
+            "group": null
+          },
+          {
+            "id": "p1",
+            "label": "Last month",
+            "icon": "database",
+            "group": "Time ranges"
+          },
+          {
+            "id": "p2",
+            "label": "Last week",
+            "icon": "database",
+            "group": "Time ranges"
+          },
+          {
+            "id": "p3",
+            "label": "Right now",
+            "icon": "alert",
+            "group": "Time ranges"
+          }
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "p3",
+            "label": "every write",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "s"
+            ],
+            "cue": "timestamp",
+            "caption": "Keys are timestamps"
+          },
+          {
+            "focus": [
+              "s",
+              "p3"
+            ],
+            "cue": "now",
+            "caption": "All writes hit one partition"
+          },
+          {
+            "focus": [
+              "p1",
+              "p2"
+            ],
+            "cue": "idle",
+            "caption": "The rest sit idle"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Partitions with excessive load are called *hot spots*",
+        "in sensor networks using timestamp keys, writes concentrate in the current time period's partition"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "The fix? Put the sensor's ID in front of the timestamp, and writes spread out. Cassandra does a cousin of this: hash the key's first part, keep the rest sorted.",
+      "data": {
+        "top": {
+          "title": "Timestamp key",
+          "badge": "bottleneck",
+          "points": [
+            "Every write hits now",
+            "One partition runs hot"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Sensor ID first",
+          "badge": "optimized",
+          "points": [
+            "Writes spread by sensor",
+            "Cassandra: hash first part"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Using compound keys—such as prefixing timestamps with sensor identifiers—can distribute this load.",
+        "hashing the first component for partitioning while maintaining sort order for remaining components within partitions"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "Now add a machine. It starts empty. MongoDB's balancer starts moving ranges over: the destination builds indexes, copies the range, catches up on writes made meanwhile, then the source deletes its copy.",
+      "data": {
+        "stages": [
+          {
+            "label": "Start the move",
+            "detail": "source still takes writes",
+            "icon": "network",
+            "cue": "moving"
+          },
+          {
+            "label": "Build indexes",
+            "detail": "destination matches the source",
+            "icon": "database",
+            "cue": "indexes"
+          },
+          {
+            "label": "Sync changes",
+            "detail": "writes made during the copy",
+            "icon": "clock",
+            "cue": "catches"
+          },
+          {
+            "label": "Delete old copy",
+            "detail": "after the metadata update",
+            "icon": "check",
+            "cue": "deletes"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Adding a shard to a cluster creates an imbalance, since the new shard has no data.",
+        "The destination shard builds any indexes required by the source that do not exist on the destination.",
+        "the source shard deletes its copy of the documents"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "Moving data costs bandwidth, so the balancer waits for a real gap: by default, 384 megabytes between two shards. And each shard joins one migration at a time.",
+      "data": {
+        "value": "384MB",
+        "label": "size gap before a migration starts",
+        "bars": [
+          {
+            "label": "Range size",
+            "value": 128,
+            "display": "128MB"
+          },
+          {
+            "label": "Trigger gap",
+            "value": 384,
+            "display": "384MB"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Range migrations carry some overhead in terms of bandwidth and workload",
+        "two shards must have a data size difference for a given collection of at least `384MB` for a migration to occur",
+        "a shard can participate in at most one migration at a time"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Part two in one line? Choose keys that spread your writes, and when machines join, rebalance gradually, one range at a time.",
+      "data": {
+        "takeaway": "Choose keys that spread writes, and rebalance gradually, one range at a time, when machines join.",
+        "next": null
+      },
+      "source_quotes": [
+        "The balancer migrates ranges one at a time."
+      ]
+    }
+  ]
+}
