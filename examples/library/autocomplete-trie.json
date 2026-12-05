@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "title": "The tree behind your search box's guesses",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Trie"
+  },
+  "theme": {
+    "accent": "#F97316"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Type three letters, and the search box already has guesses. Behind a lot of that type-ahead sits a tree built from prefixes.",
+      "data": {
+        "headline": "The tree behind your search box's guesses",
+        "kicker": "System Design"
+      },
+      "source_quotes": [
+        "Trie data structures are commonly used in predictive text or autocomplete dictionaries"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "flow_diagram",
+      "narration": "It's called a trie. The root is the empty string, and each edge adds one character, so a node's position spells its key. Walk c, then a, and there's car and cat.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "r",
+            "label": "root",
+            "kind": "key"
+          },
+          {
+            "id": "c",
+            "label": "c",
+            "kind": "key"
+          },
+          {
+            "id": "ca",
+            "label": "ca",
+            "kind": "key"
+          },
+          {
+            "id": "car",
+            "label": "car",
+            "kind": "key"
+          },
+          {
+            "id": "cat",
+            "label": "cat",
+            "kind": "key"
+          }
+        ],
+        "edges": [
+          {
+            "from": "r",
+            "to": "c",
+            "label": "c"
+          },
+          {
+            "from": "c",
+            "to": "ca",
+            "label": "a"
+          },
+          {
+            "from": "ca",
+            "to": "car",
+            "label": "r"
+          },
+          {
+            "from": "ca",
+            "to": "cat",
+            "label": "t"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "r",
+              "c",
+              "ca"
+            ],
+            "cue": "walk",
+            "label": "prefix ca"
+          },
+          {
+            "path": [
+              "ca",
+              "car"
+            ],
+            "cue": "car",
+            "label": "car"
+          },
+          {
+            "path": [
+              "ca",
+              "cat"
+            ],
+            "cue": "cat",
+            "label": "cat"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the root node represents the empty string",
+        "each node's *position* within the trie determines its associated key",
+        "Every child node shares a common prefix with its parent node"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "code_spotlight",
+      "narration": "Lookup is a short loop. For each character, follow that child link. Hit a null link? The key isn't there. Reach the end, and the node holds your value.",
+      "data": {
+        "language": "pseudocode",
+        "filename": null,
+        "code": "Trie-Find(x, key)\n  for 0 ≤ i < key.length do\n    if x.Children[key[i]] = nil then\n      return nil\n    end if\n    x := x.Children[key[i]]\n  repeat\n  return x.Value",
+        "highlights": [
+          {
+            "startLine": 2,
+            "endLine": 2,
+            "cue": "character",
+            "note": "One step per character"
+          },
+          {
+            "startLine": 6,
+            "endLine": 6,
+            "cue": "follow",
+            "note": "Follow the child link"
+          },
+          {
+            "startLine": 3,
+            "endLine": 4,
+            "cue": "null",
+            "note": "Null link: key absent"
+          },
+          {
+            "startLine": 8,
+            "endLine": 8,
+            "cue": "end",
+            "note": "Last node holds the value"
+          }
+        ]
+      },
+      "source_quotes": [
+        "A null link during the search indicates the inexistence of the key.",
+        "following the string within the trie yields the associated value for the given string key"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Why not a hash table? A trie needs no hash function, so keys never collide, and they come out sorted. The catch: on slow disks, hash tables win.",
+      "data": {
+        "top": {
+          "title": "Hash table",
+          "badge": "neutral",
+          "points": [
+            "Needs a hash function",
+            "Keys can collide",
+            "Better on disk"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Trie",
+          "badge": "optimized",
+          "points": [
+            "No hash, no collisions",
+            "Keys sorted for free"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Tries do not need a hash function for the operation, unlike a hash table",
+        "Within a trie, keys can be efficiently sorted lexicographically.",
+        "tries are less efficient than a hash table when the data is directly accessed on a secondary storage device"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "The weak spot is memory. A pointer per character leaves most of them empty. Radix trees merge an only child into its parent. Or pack pointers into a bitmap.",
+      "data": {
+        "layers": [
+          {
+            "label": "Pointer per char",
+            "note": "mostly null, enormous space",
+            "cue": "pointer"
+          },
+          {
+            "label": "Radix tree",
+            "note": "merge single-child nodes",
+            "cue": "radix"
+          },
+          {
+            "label": "Bitmap nodes",
+            "note": "256 bits for ASCII",
+            "cue": "bitmap"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Using a vector of pointers for representing a trie consumes enormous space",
+        "any node with only one child gets merged with its parent",
+        "storing a vector of 256 ASCII pointers as a bitmap of 256 bits"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "The mental model: words share prefixes, so to complete what someone's typing, walk to the prefix's node and read what's below.",
+      "data": {
+        "takeaway": "A trie stores words along shared prefixes: walk to the prefix's node, and every completion sits below it."
+      },
+      "source_quotes": [
+        "allows for efficient generation of completion lists"
+      ]
+    }
+  ]
+}

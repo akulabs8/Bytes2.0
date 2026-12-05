@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "title": "How a search engine reads the web",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Web_crawler"
+  },
+  "theme": {
+    "accent": "#F97316"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A search engine can't find a page it's never seen. So first, a bot has to go read the web, one link at a time.",
+      "data": {
+        "headline": "How a search engine reads the web",
+        "kicker": "System Design"
+      },
+      "source_quotes": [
+        "an Internet bot that systematically browses the World Wide Web"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "It begins with a few seed URLs. The crawler visits each one, pulls every hyperlink out of the page, and adds them to a to-do list called the frontier. Then it loops.",
+      "data": {
+        "components": [
+          {
+            "id": "s",
+            "label": "Seed URLs",
+            "icon": "file"
+          },
+          {
+            "id": "f",
+            "label": "Frontier",
+            "icon": "queue"
+          },
+          {
+            "id": "c",
+            "label": "Fetcher",
+            "icon": "service"
+          },
+          {
+            "id": "w",
+            "label": "Web servers",
+            "icon": "globe"
+          },
+          {
+            "id": "x",
+            "label": "Link extractor",
+            "icon": "search"
+          }
+        ],
+        "links": [
+          {
+            "from": "s",
+            "to": "f"
+          },
+          {
+            "from": "f",
+            "to": "c",
+            "label": "next URL"
+          },
+          {
+            "from": "c",
+            "to": "w"
+          },
+          {
+            "from": "c",
+            "to": "x",
+            "label": "page"
+          },
+          {
+            "from": "x",
+            "to": "f",
+            "label": "new URLs",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "s",
+              "f"
+            ],
+            "cue": "seed",
+            "caption": "Start from seed URLs"
+          },
+          {
+            "focus": [
+              "c",
+              "w"
+            ],
+            "cue": "visits",
+            "caption": "Fetch each page"
+          },
+          {
+            "focus": [
+              "x",
+              "f"
+            ],
+            "cue": "hyperlink",
+            "caption": "New links join the frontier"
+          }
+        ]
+      },
+      "source_quotes": [
+        "A web crawler starts with a list of URLs to visit.",
+        "identifies all the hyperlinks in the retrieved web pages and adds them to the list of URLs to visit"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "And it can't read everything. A 2009 study found even big engines indexed forty to seventy percent of the indexable web, at most. In 1999? Under sixteen.",
+      "data": {
+        "value": "40–70%",
+        "label": "of the indexable web, at most",
+        "bars": [
+          {
+            "label": "1999 (best)",
+            "value": 16,
+            "display": "16%"
+          },
+          {
+            "label": "2009 (max)",
+            "value": 70,
+            "display": "40–70%"
+          }
+        ]
+      },
+      "source_quotes": [
+        "even large-scale search engines index no more than 40–70% of the indexable Web",
+        "no search engine indexed more than 16% of the Web in 1999"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "Its behavior comes down to four policies. Selection: what to grab. Revisit: when to look for changes. Politeness: don't overload any site. Parallelization: how many crawlers work together.",
+      "data": {
+        "layers": [
+          {
+            "label": "Selection",
+            "note": "which pages to download",
+            "cue": "selection"
+          },
+          {
+            "label": "Re-visit",
+            "note": "when to check for changes",
+            "cue": "revisit"
+          },
+          {
+            "label": "Politeness",
+            "note": "don't overload websites",
+            "cue": "politeness"
+          },
+          {
+            "label": "Parallelization",
+            "note": "coordinate distributed crawlers",
+            "cue": "parallelization"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a *selection policy* which states the pages to download",
+        "a *politeness policy* that states how to avoid overloading websites",
+        "a *parallelization policy* that states how to coordinate distributed web crawlers"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Here's a surprise. Revisiting fast-changing pages more often sounds freshest. But Cho and Garcia-Molina showed that, for average freshness, revisiting every page equally wins.",
+      "data": {
+        "top": {
+          "title": "Proportional",
+          "badge": "bottleneck",
+          "points": [
+            "Revisit fast changers more",
+            "Loses on average freshness"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Uniform",
+          "badge": "optimized",
+          "points": [
+            "Same rate for every page",
+            "Wins on average freshness"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "re-visiting all pages in the collection with the same frequency, regardless of their rates of change",
+        "the uniform policy outperforms the proportional policy in both a simulated Web and a real web crawl"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So a crawler is a loop over a frontier, steered by rules for what to fetch, when to return, and how politely.",
+      "data": {
+        "takeaway": "A crawler loops over a frontier of URLs, steered by policies for what to fetch, when to return, and how politely."
+      },
+      "source_quotes": [
+        "URLs from the frontier are recursively visited according to a set of policies."
+      ]
+    }
+  ]
+}

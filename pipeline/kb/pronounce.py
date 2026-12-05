@@ -130,6 +130,13 @@ PRONUNCIATIONS: dict[str, str] = {
     "gzip": "gee zip",
     "rpo": "R P O",
     "rto": "R T O",
+    "trie": "try",
+    "tries": "tries",
+    "wss": "W S S",
+    "abr": "A B R",
+    "tls": "T L S",
+    "html5": "H T M L five",
+    "onmessage": "on message",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

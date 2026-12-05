@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "title": "Why your video gets blurry, then sharp",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Adaptive_bitrate_streaming"
+  },
+  "theme": {
+    "accent": "#F97316"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Ever see a video go soft for a moment, then snap back to sharp? That's no glitch. Your player just switched to another copy.",
+      "data": {
+        "headline": "Why your video gets blurry, then sharp",
+        "kicker": "System Design"
+      },
+      "source_quotes": [
+        "The player client switches between streaming the different encodings depending on available resources."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "Before you hit play, an encoder makes the video at several bit rates. Each copy is chopped into chunks a few seconds long, and a manifest lists them all.",
+      "data": {
+        "stages": [
+          {
+            "label": "Encode",
+            "detail": "one video, many bit rates",
+            "icon": "video",
+            "cue": "encoder"
+          },
+          {
+            "label": "Segment",
+            "detail": "small multi-second chunks",
+            "icon": "file",
+            "cue": "chopped"
+          },
+          {
+            "label": "Manifest",
+            "detail": "lists chunks and bit rates",
+            "icon": "book",
+            "cue": "manifest"
+          }
+        ]
+      },
+      "source_quotes": [
+        "encodes a single source media (video or audio) at multiple bit rates",
+        "Each of the different bit rate streams are segmented into small multi-second parts.",
+        "a manifest file that describes the available stream segments and their respective bit rates"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Your player grabs the manifest, then usually starts at the lowest bit rate. If the network keeps up, it asks for a higher one. If throughput drops, it steps back down.",
+      "data": {
+        "actors": [
+          {
+            "id": "p",
+            "label": "Player",
+            "icon": "phone"
+          },
+          {
+            "id": "s",
+            "label": "HTTP server",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "p",
+            "to": "s",
+            "label": "Get manifest",
+            "cue": "manifest"
+          },
+          {
+            "from": "p",
+            "to": "s",
+            "label": "Lowest-rate chunk",
+            "cue": "lowest"
+          },
+          {
+            "from": "p",
+            "to": "s",
+            "label": "Higher-rate chunk",
+            "cue": "higher"
+          },
+          {
+            "from": "p",
+            "to": "s",
+            "label": "Lower-rate chunk",
+            "cue": "down"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the client usually requests the segments from the lowest bit rate stream",
+        "if the client finds that the network throughput has deteriorated, it will request a lower bit rate segment"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "Who makes that call? An ABR algorithm inside the player. Some judge by throughput on recent downloads. Some only watch how full the buffer is. Hybrids blend both.",
+      "data": {
+        "layers": [
+          {
+            "label": "Throughput-based",
+            "note": "speed of recent downloads",
+            "cue": "throughput"
+          },
+          {
+            "label": "Buffer-based",
+            "note": "current buffer level only",
+            "cue": "buffer"
+          },
+          {
+            "label": "Hybrid",
+            "note": "combines both signals",
+            "cue": "hybrids"
+          }
+        ]
+      },
+      "source_quotes": [
+        "throughput-based algorithms use the throughput achieved in recent prior downloads",
+        "buffer-based algorithms use only the client's current buffer level",
+        "hybrid algorithms combine both types of information"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Why plain HTTP? The smarts live in the client. The server keeps no per-viewer session state, so it scales, and packets slip through firewalls and NAT.",
+      "data": {
+        "top": {
+          "title": "Server-driven",
+          "badge": "neutral",
+          "points": [
+            "Server adapts each stream",
+            "Tracks every session"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Client-driven",
+          "badge": "optimized",
+          "points": [
+            "Player holds all logic",
+            "No session state to keep",
+            "Passes firewalls and NAT"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "all adaptation logic resides at the client",
+        "the server is not required to maintain session state information on each client, increasing scalability",
+        "the packets have no difficulties traversing firewalls and NAT devices"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "The model: many bit rates, short chunks, and a player that picks each next chunk from what the network can handle.",
+      "data": {
+        "takeaway": "Encode several bit rates, cut them into short chunks, and let the player pick each chunk to fit the network."
+      },
+      "source_quotes": [
+        "deciding which bit rate segments to download, based on the current state of the network"
+      ]
+    }
+  ]
+}

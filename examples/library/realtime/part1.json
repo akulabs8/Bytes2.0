@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "title": "Polling and long polling: faking server push",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Push_technology"
+  },
+  "theme": {
+    "accent": "#F97316"
+  },
+  "series": {
+    "id": "realtime",
+    "title": "Real-Time on the Web",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "How does a chat page hear about a new message? The web was built for the browser to ask first. So for years, sites faked the server speaking up.",
+      "data": {
+        "headline": "How browsers faked the server talking first",
+        "kicker": "System Design"
+      },
+      "source_quotes": [
+        "communication is initiated by a server rather than a client"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "With pull, the client starts every exchange. With push, you subscribe to a channel, and the server sends anything new straight to you.",
+      "data": {
+        "top": {
+          "title": "Pull",
+          "badge": "neutral",
+          "points": [
+            "Client starts every exchange",
+            "You ask, then you get"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Push",
+          "badge": "optimized",
+          "points": [
+            "Client subscribes to channels",
+            "Server sends new content"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "When new content becomes available on these channels, the server automatically sends"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "But some security policies block incoming requests. So the fallback is polling: keep asking if there's anything new. Mostly it's empty, and real news waits for your next check.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Browser",
+            "icon": "browser"
+          },
+          {
+            "id": "s",
+            "label": "Server",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "s",
+            "label": "Anything new?",
+            "cue": "asking"
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "Nope, empty",
+            "cue": "empty",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "Anything new?",
+            "cue": "check"
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "Here's the news",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "restrictive security policies that block incoming HTTP requests",
+        "the client periodically checks with the server to see if new information is available"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "Long polling fixes that wait. The client asks as usual, but the server holds the request open instead of replying empty. When data shows up, it responds, and the client sends another.",
+      "data": {
+        "stages": [
+          {
+            "label": "Client asks",
+            "detail": "same request as polling",
+            "icon": "browser",
+            "cue": "asks"
+          },
+          {
+            "label": "Server holds",
+            "detail": "no empty reply sent",
+            "icon": "clock",
+            "cue": "holds"
+          },
+          {
+            "label": "Data arrives",
+            "detail": "response goes out immediately",
+            "icon": "bell",
+            "cue": "responds"
+          },
+          {
+            "label": "Ask again",
+            "detail": "next request, right away",
+            "icon": "check",
+            "cue": "another"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the server holds the request open and waits for response information to become available",
+        "the client often immediately issues another server request"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "Other tricks came too. In 1995, Netscape let the server push a fresh version of a page. In 2006, Opera shipped Server-Sent Events, later part of HTML5.",
+      "data": {
+        "events": [
+          {
+            "time": "1995",
+            "label": "Netscape: replace on push",
+            "cue": "Netscape"
+          },
+          {
+            "time": "2006",
+            "label": "Opera ships Server-Sent Events",
+            "cue": "Opera"
+          },
+          {
+            "time": "Later",
+            "label": "SSE joins HTML5",
+            "cue": "HTML5"
+          }
+        ]
+      },
+      "source_quotes": [
+        "introduced by Netscape in 1995",
+        "the Opera web browser implemented this new experimental system",
+        "It is now part of the HTML5 standard."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So long polling isn't true push. It's polling where the server waits, and that kills the delay before your next ask.",
+      "data": {
+        "takeaway": "Long polling is polling where the server waits, so news goes out the moment it exists.",
+        "next": "WebSockets: one connection, both directions"
+      },
+      "source_quotes": [
+        "Long polling is itself not a true push",
+        "In this way the usual response latency"
+      ]
+    }
+  ]
+}

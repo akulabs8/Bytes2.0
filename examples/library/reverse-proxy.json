@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "title": "The server you talk to isn't the server",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Reverse_proxy"
+  },
+  "theme": {
+    "accent": "#F97316"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "When you load a big website, you're probably not talking to its web servers at all. A stand-in answers first, and it does a lot.",
+      "data": {
+        "headline": "The server you talk to isn't the server",
+        "kicker": "System Design"
+      },
+      "source_quotes": [
+        "appears to any client to be an ordinary web server"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Your browser hits the reverse proxy, the only piece exposed to the internet. The real servers sit behind a firewall, and the proxy reads each URL to pick one.",
+      "data": {
+        "components": [
+          {
+            "id": "u",
+            "label": "Browser",
+            "icon": "browser"
+          },
+          {
+            "id": "p",
+            "label": "Reverse proxy",
+            "icon": "gateway"
+          },
+          {
+            "id": "a",
+            "label": "Web server A",
+            "icon": "server",
+            "group": "Behind firewall"
+          },
+          {
+            "id": "b",
+            "label": "Web server B",
+            "icon": "server",
+            "group": "Behind firewall"
+          }
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "p",
+            "label": "one public IP"
+          },
+          {
+            "from": "p",
+            "to": "a",
+            "label": "/shop"
+          },
+          {
+            "from": "p",
+            "to": "b",
+            "label": "/blog"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "u",
+              "p"
+            ],
+            "cue": "browser",
+            "caption": "Only the proxy is exposed"
+          },
+          {
+            "focus": [
+              "a",
+              "b"
+            ],
+            "cue": "firewall",
+            "caption": "Real servers stay hidden"
+          },
+          {
+            "focus": [
+              "p",
+              "a",
+              "b"
+            ],
+            "cue": "URL",
+            "caption": "Route by URL"
+          }
+        ]
+      },
+      "source_quotes": [
+        "only the reverse proxy needs to be directly exposed",
+        "relaying requests to different internal servers based on the URL"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "So what does it do all day? It spreads load across servers. It caches content so the origins work less. And it can compress responses and handle TLS encryption.",
+      "data": {
+        "layers": [
+          {
+            "label": "Load balancing",
+            "note": "spread requests over servers",
+            "cue": "load"
+          },
+          {
+            "label": "Caching",
+            "note": "static and dynamic content",
+            "cue": "caches"
+          },
+          {
+            "label": "Compression",
+            "note": "faster page loads",
+            "cue": "compress"
+          },
+          {
+            "label": "TLS encryption",
+            "note": "offloaded from web servers",
+            "cue": "TLS"
+          }
+        ]
+      },
+      "source_quotes": [
+        "distribute the load from incoming requests to several servers",
+        "caching static content and dynamic content",
+        "add features such as compression or TLS encryption"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "One neat trick is spoon-feeding. The app hands over the whole page in one go, and it's free. The proxy then feeds a slow client as fast as its link allows.",
+      "data": {
+        "actors": [
+          {
+            "id": "a",
+            "label": "App server",
+            "icon": "server"
+          },
+          {
+            "id": "p",
+            "label": "Proxy",
+            "icon": "gateway"
+          },
+          {
+            "id": "c",
+            "label": "Slow client",
+            "icon": "phone"
+          }
+        ],
+        "messages": [
+          {
+            "from": "a",
+            "to": "p",
+            "label": "Whole page",
+            "cue": "whole"
+          },
+          {
+            "from": "p",
+            "to": "a",
+            "label": "Got it, you're off",
+            "cue": "free",
+            "dashed": true
+          },
+          {
+            "from": "p",
+            "to": "c",
+            "label": "Chunk",
+            "cue": "feeds"
+          },
+          {
+            "from": "p",
+            "to": "c",
+            "label": "Next chunk",
+            "cue": "allows"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The program that generates the page need not remain open",
+        "feed the page to the client as the connection allows"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "The catch? Everything flows through one box. If it fails, every service behind it goes dark, even healthy ones. In 2020, a Cloudflare outage briefly took down Discord.",
+      "data": {
+        "top": {
+          "title": "Its strength",
+          "badge": "optimized",
+          "points": [
+            "One public entry point",
+            "Backends hidden and shielded"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Its weakness",
+          "badge": "bottleneck",
+          "points": [
+            "Single point of failure",
+            "Outage hits every frontend"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "A reverse proxy is a single point of failure",
+        "a 2020 outage at Cloudflare briefly took down major sites"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Think of it as the front door. It balances, caches and shields, but guard it well, because when it falls, everything does.",
+      "data": {
+        "takeaway": "A reverse proxy is the front door: it routes, caches and shields, and it's one place everything can fail."
+      },
+      "source_quotes": [
+        "but they also carry a number of risks"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "title": "WebSockets: one connection, both directions",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/WebSocket"
+  },
+  "theme": {
+    "accent": "#F97316"
+  },
+  "series": {
+    "id": "realtime",
+    "title": "Real-Time on the Web",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Last time, browsers faked push by polling, or by making the server hold requests open. Now the real thing: one connection, both directions.",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Real-Time on the Web",
+        "heading": "WebSockets: one pipe, both directions",
+        "recap": [
+          "Polling asks again and again",
+          "Long polling: the server holds the request"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Comet tricks worked, but they were fiddly, and handshake and header overhead made small messages wasteful. WebSocket gives you one TCP connection, two-way, with less overhead than polling.",
+      "data": {
+        "top": {
+          "title": "Comet",
+          "badge": "bottleneck",
+          "points": [
+            "Tricky to implement",
+            "Header overhead per message"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "WebSocket",
+          "badge": "optimized",
+          "points": [
+            "One TCP connection",
+            "Both directions at once"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Comet implementation is nontrivial, and due to the TCP handshake and HTTP header overhead, it is inefficient for small messages",
+        "lower overhead than half-duplex alternatives such as HTTP polling"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "It starts as plain HTTP. The client sends a GET with an Upgrade header. The server answers one-oh-one, Switching Protocols. Then HTTP's gone, and both sides trade binary frames.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Browser",
+            "icon": "browser"
+          },
+          {
+            "id": "s",
+            "label": "Server",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "s",
+            "label": "GET + Upgrade",
+            "cue": "Upgrade"
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "101 Switching",
+            "cue": "Switching",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "frame",
+            "cue": "trade"
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "frame",
+            "cue": "frames"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the WebSocket handshake uses the HTTP Upgrade header",
+        "communication switches to a binary frame-based protocol"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "code_spotlight",
+      "narration": "In the browser, it's tiny. Open a socket to a wss address. Once it's open, send. When the server replies, onmessage fires, and you close when you're done.",
+      "data": {
+        "language": "typescript",
+        "filename": null,
+        "code": "const ws = new WebSocket(\n  \"wss://game.example.com/scoreboard\");\nws.onopen = () => {\n  ws.send(\"Hi server, ...\");\n};\nws.onmessage = (event) => {\n  console.log(event.data);\n  ws.close();\n};",
+        "highlights": [
+          {
+            "startLine": 1,
+            "endLine": 2,
+            "cue": "wss",
+            "note": "Encrypted WebSocket URL"
+          },
+          {
+            "startLine": 3,
+            "endLine": 5,
+            "cue": "send",
+            "note": "Talk once the handshake succeeds"
+          },
+          {
+            "startLine": 6,
+            "endLine": 7,
+            "cue": "onmessage",
+            "note": "Server data arrives here"
+          },
+          {
+            "startLine": 8,
+            "endLine": 8,
+            "cue": "close",
+            "note": "Done, so hang up"
+          }
+        ]
+      },
+      "source_quotes": [
+        "used for unencrypted and encrypted connections respectively",
+        "We got the score so we don't need the connection anymore"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Now either side can send anytime. Data messages carry text or binary. Ping and pong act as a keepalive. Clients mask every frame. And a close message ends things cleanly.",
+      "data": {
+        "layers": [
+          {
+            "label": "Data messages",
+            "note": "text or binary",
+            "cue": "data"
+          },
+          {
+            "label": "Ping / pong",
+            "note": "latency, keepalive, heartbeat",
+            "cue": "ping"
+          },
+          {
+            "label": "Client masking",
+            "note": "new key every frame",
+            "cue": "mask"
+          },
+          {
+            "label": "Close handshake",
+            "note": "request, then echoed back",
+            "cue": "close"
+          }
+        ]
+      },
+      "source_quotes": [
+        "May be used for latency measurement, keepalive and heartbeat.",
+        "The client generates a masking key for every masked frame.",
+        "close message (request then echoed in response)"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Part two in one line? WebSocket starts as HTTP, upgrades once, then keeps one connection open for both sides.",
+      "data": {
+        "takeaway": "WebSocket upgrades from HTTP once, then keeps one TCP connection open so either side can send anytime."
+      },
+      "source_quotes": [
+        "allowing messages to be exchanged while keeping the connection open"
+      ]
+    }
+  ]
+}
