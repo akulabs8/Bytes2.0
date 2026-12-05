@@ -1,5 +1,5 @@
 import React from "react";
-import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { Easing, Img, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { useAudioData, visualizeAudio } from "@remotion/media-utils";
 import { Avatar, Presenter as PresenterSpec } from "./types";
 import { colors, HEIGHT, SAFE } from "./theme";
@@ -257,7 +257,69 @@ const Voiced: React.FC<Props & { src: string }> = ({ src, ...p }) => <Body {...p
 export const Presenter: React.FC<Props & { audioSrc?: string }> = ({ audioSrc, ...p }) =>
   audioSrc ? <Voiced {...p} src={audioSrc} /> : <Body {...p} level={0} />;
 
-const Body: React.FC<Props & { level: number }> = ({ spec, accent, first, last, sceneStartFrame, level }) => {
+/** The presenter's real photo (a transparent cut-out): bobs and leans with the voice, ring pulses as they talk. */
+const PhotoBody: React.FC<Props & { level: number }> = ({ spec, accent, first, last, sceneStartFrame, level }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const g = frame + sceneStartFrame;
+  const enter = first ? spring({ frame, fps, config: { damping: 12, stiffness: 110 } }) : 1;
+  const hop = last ? spring({ frame: frame - 6, fps, config: { damping: 8, stiffness: 160 } }) : 1;
+  const tilt = Math.sin(g / 23) * 1.8 + Math.sin(g / 6) * level * 2.5;
+  const bob = Math.sin(g / 16) * 3 - level * 6 - (last ? Math.sin(Math.min(1, hop) * Math.PI) * 14 : 0);
+  const scale = 1 + level * 0.035;
+  const tag = first ? interpolate(frame, [12, 22, fps * 3, fps * 3 + 10], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
+  const hi = first ? interpolate(frame, [10, 18, 50, 60], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) : 0;
+  return (
+    <div style={{ position: "absolute", left: SAFE.left - 18, top: TOP, width: PRESENTER_W, height: PRESENTER_H, transform: `translateY(${(1 - enter) * 340}px)` }}>
+      <div
+        style={{
+          position: "absolute",
+          left: 16,
+          right: 16,
+          bottom: 0,
+          height: 236,
+          borderRadius: "140px 140px 30px 30px",
+          background: `radial-gradient(circle at 50% 35%, ${accent}66, ${colors.panel}F0 72%)`,
+          border: `3px solid ${accent}`,
+          boxShadow: `0 0 ${18 + level * 46}px ${accent}${level > 0.1 ? "AA" : "55"}`,
+        }}
+      />
+      <div style={{ position: "absolute", left: 16, right: 16, bottom: 3, height: 340, overflow: "hidden", borderRadius: "0 0 28px 28px" }}>
+        <Img
+          src={spec.photo as string}
+          style={{
+            position: "absolute",
+            left: -6,
+            bottom: -14,
+            width: PRESENTER_W - 20,
+            transformOrigin: "50% 90%",
+            transform: `translateY(${bob}px) rotate(${tilt}deg) scale(${scale})`,
+          }}
+        />
+      </div>
+      {/* voice bars: a small "speaking" cue beside the shoulder */}
+      <div style={{ position: "absolute", right: 0, bottom: 26, display: "flex", gap: 4, alignItems: "flex-end", height: 40, opacity: level > 0.05 ? 1 : 0.25 }}>
+        {[0, 1, 2, 3].map((k) => (
+          <div key={k} style={{ width: 6, borderRadius: 3, background: accent, height: 8 + level * 30 * (0.6 + 0.4 * Math.abs(Math.sin(g / 3 + k * 1.7))) }} />
+        ))}
+      </div>
+      {hi > 0 ? (
+        <div style={{ position: "absolute", right: 6, top: 40, fontSize: 64, opacity: hi, transform: `rotate(${Math.sin(frame / 3) * 20}deg) scale(${hi})`, transformOrigin: "50% 80%" }}>
+          👋
+        </div>
+      ) : null}
+      {spec.name && tag > 0 ? (
+        <div style={{ position: "absolute", left: 22, top: -10, opacity: tag, background: accent, color: colors.bg, fontWeight: 800, fontSize: 28, padding: "6px 16px", borderRadius: 999, whiteSpace: "nowrap" }}>
+          {spec.name}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+const Body: React.FC<Props & { level: number }> = (props) => (props.spec.photo ? <PhotoBody {...props} /> : <CartoonBody {...props} />);
+
+const CartoonBody: React.FC<Props & { level: number }> = ({ spec, accent, first, last, sceneStartFrame, level }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const a = { ...DEFAULTS, ...(spec.avatar ?? {}) } as Required<Avatar>;

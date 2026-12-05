@@ -58,6 +58,7 @@ export const api = {
 /** Point scene audio at the job's file endpoint so the in-browser preview can play it. */
 export const withAudioUrls = (sb: Storyboard, jobId: string): Storyboard => ({
   ...sb,
+  presenter: sb.presenter?.photo && !sb.presenter.photo.startsWith("/") ? { ...sb.presenter, photo: `/api/jobs/${jobId}/files/${sb.presenter.photo}` } : sb.presenter,
   theme: sb.theme?.music && !sb.theme.music.startsWith("/") ? { ...sb.theme, music: `/api/jobs/${jobId}/files/${sb.theme.music}?d=${Math.round(sb.scenes.reduce((n, s) => n + (s.audio?.durationSec ?? 0), 0))}` } : sb.theme,
   scenes: sb.scenes.map((s) =>
     s.audio && !s.audio.src.startsWith("/") ? { ...s, audio: { ...s.audio, src: `/api/jobs/${jobId}/files/${s.audio.src}` } } : s,

@@ -14,5 +14,7 @@
     "face": "oval",
     "eye_shape": "almond",
     "expression": "smirk"
-  }
+  },
+  "photo": null,
+  "voice": null
 }

@@ -90,3 +90,32 @@ def test_server_voices_endpoint():
     r = TestClient(app).get("/api/voices").json()
     assert set(r) == {"pool", "mine", "presenter"}
     assert all(v in VOICE_POOL for v in r["pool"])
+
+
+def test_presenter_voice_is_used(tmp_path, monkeypatch):
+    from kb.schema import Presenter
+
+    monkeypatch.delenv("KB_VOICE", raising=False)
+    monkeypatch.setattr(narrate, "MY_VOICES_DIR", tmp_path)
+    monkeypatch.setattr(narrate, "chatterbox_ready", lambda: True)
+    sb = _sb("consistent-hashing/storyboard.json")
+    sb.voice = None
+    sb.presenter = Presenter(voice="chatterbox:me")
+    assert pick_voice(sb) != "chatterbox:me"  # no sample on this machine: fall back to the pool
+    (tmp_path / "me.wav").write_bytes(b"")
+    assert pick_voice(sb) == "chatterbox:me"
+    assert pick_voice(sb, "kokoro:af_heart") == "kokoro:af_heart"
+
+
+def test_stage_presenter_copies_photo(tmp_path):
+    from kb.cli import stage_presenter
+    from kb.schema import Presenter
+
+    photo = tmp_path / "me.png"
+    photo.write_bytes(b"png")
+    job = tmp_path / "job"
+    job.mkdir()
+    sb = _sb("consistent-hashing/storyboard.json")
+    sb.presenter = Presenter(photo=str(photo))
+    stage_presenter(sb, job)
+    assert sb.presenter.photo == "presenter.png" and (job / "presenter.png").read_bytes() == b"png"

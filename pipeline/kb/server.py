@@ -156,9 +156,10 @@ def _pipeline(job: Job, req: CreateJob) -> None:
         if req.voice:
             sb.voice = req.voice
         if req.presenter and sb.presenter is None:
-            from .cli import load_presenter
+            from .cli import load_presenter, stage_presenter
 
             sb.presenter = load_presenter(None)
+            stage_presenter(sb, job.dir)
         elif not req.presenter:
             sb.presenter = None
         job.storyboard = sb

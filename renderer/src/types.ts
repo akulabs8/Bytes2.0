@@ -117,7 +117,7 @@ export type Avatar = {
   outfit?: "tee" | "hoodie" | "zip_hoodie" | "shirt" | "kurta";
   outfit_color?: string | null;
 };
-export type Presenter = { name?: string | null; avatar?: Avatar };
+export type Presenter = { name?: string | null; avatar?: Avatar; photo?: string | null; voice?: string | null };
 
 export type Storyboard = {
   version: 1;

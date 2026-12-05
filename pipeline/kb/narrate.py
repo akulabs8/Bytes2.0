@@ -71,13 +71,18 @@ def normalize(spec: str) -> str:
 
 
 def available(spec: str) -> bool:
-    engine = normalize(spec).split(":", 1)[0]
+    engine, name = normalize(spec).split(":", 1)
+    if engine == "chatterbox" and name not in CHATTERBOX_PRESETS and not (MY_VOICES_DIR / f"{name}.wav").exists():
+        return False  # a cloned voice whose sample isn't on this machine
     return {"kokoro": kokoro_ready, "chatterbox": chatterbox_ready}.get(engine, lambda: True)()
 
 
 def pick_voice(sb: Storyboard, override: str | None = None) -> str:
     """The reel's voice: explicit choice first, else a stable pick from the pool."""
-    want = override or sb.voice or os.environ.get("KB_VOICE")
+    want = override or sb.voice
+    if not want and sb.presenter and sb.presenter.voice and available(sb.presenter.voice):
+        want = sb.presenter.voice  # the presenter speaks in their own voice
+    want = want or os.environ.get("KB_VOICE")
     if want:
         return normalize(want)
     if os.environ.get("KB_TTS") == "piper":

@@ -394,6 +394,8 @@ class Avatar(BaseModel):
 class Presenter(BaseModel):
     name: Optional[str] = Field(default=None, description="Shown on a small name tag in the first scene")
     avatar: Avatar = Field(default_factory=Avatar)
+    photo: Optional[str] = Field(default=None, description="Cut-out PNG of the presenter (transparent background); used instead of the cartoon. A path on disk in presenter.json; relative to the job dir in a rendered storyboard")
+    voice: Optional[str] = Field(default=None, description="The presenter's own voice, e.g. 'chatterbox:me'; used when the reel has no explicit voice")
 
 
 class Storyboard(BaseModel):

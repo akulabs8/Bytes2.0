@@ -118,7 +118,7 @@ export const Reel: React.FC<{ storyboard: Storyboard }> = ({ storyboard: sb }) =
             </SceneFrame>
             {sb.presenter ? (
               <Presenter
-                spec={sb.presenter}
+                spec={sb.presenter.photo ? { ...sb.presenter, photo: audioUrl(sb.presenter.photo) } : sb.presenter}
                 accent={accent}
                 audioSrc={scene.audio?.src ? audioUrl(scene.audio.src) : undefined}
                 first={i === 0}

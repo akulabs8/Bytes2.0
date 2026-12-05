@@ -57,6 +57,48 @@ def load_presenter(choice: str | None):
     return Presenter.model_validate(json.loads(path.read_text()))
 
 
+def cmd_presenter_photo(args) -> int:
+    """Cut a person out of a photo (head and shoulders, transparent background) for the presenter."""
+    from PIL import Image, ImageOps
+
+    try:
+        from rembg import new_session, remove
+    except ImportError:
+        print("error: needs rembg: pip install 'rembg[cpu]'", file=sys.stderr)
+        return 1
+    im = ImageOps.exif_transpose(Image.open(args.image)).convert("RGB")
+    if args.crop:
+        x, y, w = (int(v) for v in args.crop.split(","))
+        im = im.crop((x, y, x + w, y + w))
+    cut = remove(im, session=new_session("u2net_human_seg"))
+    cut = cut.crop(cut.getbbox() or (0, 0, *cut.size))
+    side = max(cut.size)
+    sq = Image.new("RGBA", (side, side))
+    sq.paste(cut, ((side - cut.width) // 2, side - cut.height))  # stand on the bottom edge
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sq.resize((600, 600), Image.LANCZOS).save(out)
+    print(f"[presenter] cut-out saved to {out}; set \"photo\": \"{out}\" in presenter.json")
+    return 0
+
+
+def stage_presenter(sb: Storyboard, job: Path) -> None:
+    """Copy the presenter's photo into the job dir so the renderer (and Studio) can load it."""
+    import shutil
+
+    if not (sb.presenter and sb.presenter.photo):
+        return
+    src = Path(sb.presenter.photo).expanduser()
+    if not src.is_absolute():
+        src = PRESENTER_FILE.parent / src
+    if src.exists():
+        shutil.copy(src, job / f"presenter{src.suffix}")
+        sb.presenter.photo = f"presenter{src.suffix}"
+    elif not (job / sb.presenter.photo).exists():
+        print(f"[presenter] photo not found ({src}); using the cartoon")
+        sb.presenter.photo = None
+
+
 def _finish(sb: Storyboard, job: Path, args, source_text: str | None) -> int:
     from .narrate import narrate
     from .render import render
@@ -80,6 +122,7 @@ def _finish(sb: Storyboard, job: Path, args, source_text: str | None) -> int:
         sb.theme = (sb.theme or Theme()).model_copy(update={"watermark": True})
     if sb.presenter is None or getattr(args, "presenter", None):
         sb.presenter = load_presenter(getattr(args, "presenter", None))
+    stage_presenter(sb, job)
 
     t = time.time()
     narrate(sb, job, voice=args.voice)
@@ -277,6 +320,12 @@ def main(argv: list[str] | None = None) -> int:
     pa.add_argument("--no-poster", action="store_true")
     pa.add_argument("--draft", action="store_true", help="upload but keep hidden from the app (e.g. company-blog reels awaiting permission)")
     pa.set_defaults(fn=cmd_publish_app)
+
+    pp = sub.add_parser("presenter-photo", help="make a presenter cut-out from a photo of you (needs rembg)")
+    pp.add_argument("image")
+    pp.add_argument("--crop", help="square crop before cutting: x,y,size (head and shoulders work best)")
+    pp.add_argument("--out", default=".cache/presenter/me.png")
+    pp.set_defaults(fn=cmd_presenter_photo)
 
     sv = sub.add_parser("serve", help="run the Studio web app")
     sv.add_argument("--host", default="127.0.0.1")
