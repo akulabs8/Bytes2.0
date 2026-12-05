@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "title": "CQRS: one model to write, another to read",
+  "source": {
+    "label": "Martin Fowler (martinfowler.com)",
+    "url": "https://martinfowler.com/bliki/CQRS.html"
+  },
+  "theme": {
+    "accent": "#E11D48"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Most apps read and write through one model. CQRS asks: what if those were two different models?",
+      "data": {
+        "headline": "One model for writes, another for reads",
+        "kicker": "CQRS"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "The usual model is CRUD: create, read, update, delete. But as needs grow, reads merge records into new views, and writes pick up validation rules.",
+      "data": {
+        "top": {
+          "title": "Plain CRUD",
+          "badge": "neutral",
+          "points": [
+            "One record shape",
+            "Create, read, update, delete"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Growing needs",
+          "badge": "bottleneck",
+          "points": [
+            "Reads merge records",
+            "Writes gain validation rules"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "perhaps collapsing multiple records into one",
+        "validation rules that only allow certain combinations of data to be stored"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "CQRS splits it. A page is rendered from the query model. A change goes to the command model instead, and the result flows back to the query side.",
+      "data": {
+        "components": [
+          {
+            "id": "u",
+            "label": "User",
+            "icon": "user",
+            "group": null
+          },
+          {
+            "id": "q",
+            "label": "Query model",
+            "icon": "search",
+            "group": null
+          },
+          {
+            "id": "c",
+            "label": "Command model",
+            "icon": "code",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "q",
+            "to": "u",
+            "label": "renders",
+            "dashed": false
+          },
+          {
+            "from": "u",
+            "to": "c",
+            "label": "changes",
+            "dashed": false
+          },
+          {
+            "from": "c",
+            "to": "q",
+            "label": "updates",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "u",
+              "q"
+            ],
+            "cue": "rendered",
+            "caption": "Reads come from queries"
+          },
+          {
+            "focus": [
+              "u",
+              "c"
+            ],
+            "cue": "change",
+            "caption": "Writes go to commands"
+          },
+          {
+            "focus": [
+              "c",
+              "q"
+            ],
+            "cue": "flows",
+            "caption": "Query side catches up"
+          }
+        ]
+      },
+      "source_quotes": [
+        "split that conceptual model into separate models for update and display"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "How far apart? Both models can share one database, which carries the changes. Or each gets its own, and the query side becomes a reporting database that must stay in sync.",
+      "data": {
+        "top": {
+          "title": "Shared database",
+          "badge": "neutral",
+          "points": [
+            "Database links both models"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Separate databases",
+          "badge": "neutral",
+          "points": [
+            "Query side as reporting DB",
+            "Needs a sync mechanism"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "in which case the database acts as the communication between the two models"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "When does it pay off? A few complex domains get easier. Lopsided reads and writes can scale separately. But apply it only to parts of a system, never the whole.",
+      "data": {
+        "layers": [
+          {
+            "label": "Complex domains",
+            "note": "a minority of cases",
+            "cue": "complex"
+          },
+          {
+            "label": "Lopsided load",
+            "note": "scale reads and writes apart",
+            "cue": "scale"
+          },
+          {
+            "label": "Only some parts",
+            "note": "one bounded context, not all",
+            "cue": "parts"
+          }
+        ]
+      },
+      "source_quotes": [
+        "CQRS allows you to separate the load from reads and writes allowing you to scale each independently",
+        "CQRS should only be used on specific portions of a system"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So: split models help in the right corner. Most systems fit CRUD fine, and Fowler warns CQRS adds risky complexity.",
+      "data": {
+        "takeaway": "CQRS splits writes and reads into separate models: useful for complex or lopsided parts, risky complexity everywhere else.",
+        "next": null
+      },
+      "source_quotes": [
+        "for most systems CQRS adds risky complexity",
+        "Many systems do fit a CRUD mental model"
+      ]
+    }
+  ]
+}

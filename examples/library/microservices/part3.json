@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "title": "Sagas: transactions across services",
+  "source": {
+    "label": "microservices.io (Chris Richardson)",
+    "url": "https://microservices.io/patterns/data/saga.html"
+  },
+  "theme": {
+    "accent": "#E11D48"
+  },
+  "series": {
+    "id": "microservices",
+    "title": "Microservices",
+    "part": 3,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part three, the finale. Each service owns its database. So how do you run one transaction across several?",
+      "data": {
+        "part": 3,
+        "total": 3,
+        "series_title": "Microservices",
+        "heading": "Sagas: one transaction, many services",
+        "recap": [
+          "Small services, deployed independently",
+          "A gateway as the front door"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Say a new order mustn't push a customer past their credit limit. Orders and customers live in separate services and databases. A local ACID transaction can't span both, and two-phase commit is out.",
+      "data": {
+        "components": [
+          {
+            "id": "os",
+            "label": "Order service",
+            "icon": "service",
+            "group": "Orders"
+          },
+          {
+            "id": "odb",
+            "label": "Orders DB",
+            "icon": "database",
+            "group": "Orders"
+          },
+          {
+            "id": "cs",
+            "label": "Customer svc",
+            "icon": "service",
+            "group": "Customers"
+          },
+          {
+            "id": "cdb",
+            "label": "Customers DB",
+            "icon": "database",
+            "group": "Customers"
+          }
+        ],
+        "links": [
+          {
+            "from": "os",
+            "to": "odb",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "cs",
+            "to": "cdb",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "os",
+            "to": "cs",
+            "label": "no shared txn",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "os",
+              "cs"
+            ],
+            "cue": "credit",
+            "caption": "Order vs credit limit"
+          },
+          {
+            "focus": [
+              "odb",
+              "cdb"
+            ],
+            "cue": "databases",
+            "caption": "Two separate databases"
+          },
+          {
+            "focus": [
+              "os",
+              "cs"
+            ],
+            "cue": "commit",
+            "caption": "No local ACID, no 2PC"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the application cannot simply use a local ACID transaction",
+        "2PC is not an option"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Enter the saga: a chain of local transactions. If every step succeeds, you're done. If one breaks a business rule, compensating transactions undo the earlier steps.",
+      "data": {
+        "stages": [
+          {
+            "label": "Local step 1",
+            "detail": "commits in one service",
+            "icon": "database",
+            "cue": "local"
+          },
+          {
+            "label": "Local step 2",
+            "detail": "commits in the next",
+            "icon": "database",
+            "cue": "succeeds"
+          },
+          {
+            "label": "Rule broken",
+            "detail": "a step fails",
+            "icon": "alert",
+            "cue": "breaks"
+          },
+          {
+            "label": "Compensate",
+            "detail": "undo earlier steps",
+            "icon": "tool",
+            "cue": "compensating"
+          }
+        ]
+      },
+      "source_quotes": [
+        "A saga is a reliably coordinated sequence of local transactions.",
+        "the changes made by the completed steps are undone by compensating transactions"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "First option: choreography. The order service saves a pending order and publishes an event. The customer service tries to reserve credit and publishes the result. The order service then approves or rejects.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Client",
+            "icon": "user"
+          },
+          {
+            "id": "o",
+            "label": "Order svc",
+            "icon": "service"
+          },
+          {
+            "id": "k",
+            "label": "Customer svc",
+            "icon": "service"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "o",
+            "label": "POST /orders",
+            "cue": "pending",
+            "dashed": false
+          },
+          {
+            "from": "o",
+            "to": "k",
+            "label": "Order Created",
+            "cue": "publishes",
+            "dashed": true
+          },
+          {
+            "from": "k",
+            "to": "o",
+            "label": "Credit result",
+            "cue": "result",
+            "dashed": true
+          },
+          {
+            "from": "o",
+            "to": "c",
+            "label": "Approved/rejected",
+            "cue": "approves",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "each local transaction publishes domain events that trigger local transactions in other services"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Or use orchestration: a central orchestrator tells each service what to run. Either way, there's a bill. No automatic rollback, so you write the undo yourself. And no isolation, so concurrent sagas risk data anomalies.",
+      "data": {
+        "layers": [
+          {
+            "label": "Orchestration",
+            "note": "one coordinator sends commands",
+            "cue": "orchestration"
+          },
+          {
+            "label": "No auto rollback",
+            "note": "you design the undo",
+            "cue": "rollback"
+          },
+          {
+            "label": "No isolation",
+            "note": "concurrent sagas risk anomalies",
+            "cue": "isolation"
+          }
+        ]
+      },
+      "source_quotes": [
+        "an orchestrator (object) tells the participants what local transactions to execute",
+        "a developer must design compensating transactions that explicitly undo changes made earlier in a saga"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "The series in one line: a saga swaps one distributed transaction for local steps you can undo.",
+      "data": {
+        "takeaway": "A saga keeps data consistent across services with local transactions and compensations, not a distributed transaction.",
+        "next": null
+      },
+      "source_quotes": [
+        "maintain data consistency across multiple services without using distributed transactions"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "title": "Serverless: someone else's servers",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Serverless_computing"
+  },
+  "theme": {
+    "accent": "#E11D48"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Serverless doesn't mean no servers. The provider still runs them. So what are you signing up for?",
+      "data": {
+        "headline": "Serverless still runs on servers",
+        "kicker": "Serverless computing"
+      },
+      "source_quotes": [
+        "is a misnomer in the sense that servers are still used by cloud service providers"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "By the ISO definition, you don't provision, deploy or run hardware or software. You bring code or data, and the provider does the rest: think functions as a service, plus managed services.",
+      "data": {
+        "top": {
+          "title": "You bring",
+          "badge": "neutral",
+          "points": [
+            "Application code",
+            "Your data"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Provider handles",
+          "badge": "optimized",
+          "points": [
+            "Hardware and servers",
+            "Deploying and running software"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "without the customer having to provision, deploy and manage either hardware or software resources",
+        "function as a service (FaaS), managed services"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "Here's the thing: the complexity doesn't vanish. Much of it moves from operations to developers. And ops still own identity and access, networking, security policies and cost.",
+      "data": {
+        "layers": [
+          {
+            "label": "Shifts to developers",
+            "note": "ops hands over much work",
+            "cue": "developers"
+          },
+          {
+            "label": "Identity and access",
+            "note": "IAM stays with ops",
+            "cue": "identity"
+          },
+          {
+            "label": "Networking",
+            "note": null,
+            "cue": "networking"
+          },
+          {
+            "label": "Security policies",
+            "note": null,
+            "cue": "security"
+          },
+          {
+            "label": "Cost optimization",
+            "note": null,
+            "cue": "cost"
+          }
+        ]
+      },
+      "source_quotes": [
+        "does not eliminate complexity but shifts much of it from the operations team to the development team",
+        "identity and access management (IAM), networking, security policies, and cost optimization"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "Split too fine, and you hit the grain of sand anti-pattern. Its cousin, Lambda pinball, has functions bouncing calls down long chains, with latency and painful debugging. Both drift toward a distributed monolith.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Function A",
+            "kind": "service"
+          },
+          {
+            "id": "b",
+            "label": "Function B",
+            "kind": "service"
+          },
+          {
+            "id": "c",
+            "label": "Function C",
+            "kind": "service"
+          },
+          {
+            "id": "d",
+            "label": "Function D",
+            "kind": "service"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "b",
+            "label": null
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": null
+          },
+          {
+            "from": "c",
+            "to": "d",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "cue": "bouncing",
+            "label": "call"
+          },
+          {
+            "path": [
+              "d",
+              "c",
+              "b",
+              "a"
+            ],
+            "cue": "latency",
+            "label": "wait"
+          }
+        ]
+      },
+      "source_quotes": [
+        "excessively invoke each other in fragmented chains, leading to latency, debugging and testing challenges",
+        "These anti-patterns are associated with the formation of a distributed monolith."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "architecture",
+      "narration": "Then there's lock-in. You upload code with no say over the environment underneath. And a provider's backend services usually trigger only its own functions, which can make moving clouds close to impossible.",
+      "data": {
+        "components": [
+          {
+            "id": "code",
+            "label": "Your code",
+            "icon": "code",
+            "group": null
+          },
+          {
+            "id": "baas",
+            "label": "Backend svc",
+            "icon": "cloud",
+            "group": "Provider A"
+          },
+          {
+            "id": "faas",
+            "label": "Functions",
+            "icon": "service",
+            "group": "Provider A"
+          },
+          {
+            "id": "other",
+            "label": "Other cloud",
+            "icon": "cloud",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "code",
+            "to": "faas",
+            "label": "upload",
+            "dashed": false
+          },
+          {
+            "from": "baas",
+            "to": "faas",
+            "label": "triggers",
+            "dashed": false
+          },
+          {
+            "from": "baas",
+            "to": "other",
+            "label": "no native",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "code",
+              "faas"
+            ],
+            "cue": "upload",
+            "caption": "Code only, no environment"
+          },
+          {
+            "focus": [
+              "baas",
+              "faas"
+            ],
+            "cue": "trigger",
+            "caption": "Same-provider triggers"
+          },
+          {
+            "focus": [
+              "other"
+            ],
+            "cue": "moving",
+            "caption": "Migration nearly impossible"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a BaaS offering can typically only natively trigger a FaaS offering from the same provider",
+        "This makes the workload migration in serverless computing virtually impossible."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So serverless takes the servers off your plate, not the complexity. Use it when it gets value to your customers faster.",
+      "data": {
+        "takeaway": "Serverless hands the servers to your provider, not the complexity: watch for function chains and lock-in.",
+        "next": null
+      },
+      "source_quotes": [
+        "serverless techniques should be adopted only when they help to deliver customer value faster"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "title": "The twelve-factor app, in four rules",
+  "source": {
+    "label": "The Twelve-Factor App",
+    "url": "https://12factor.net/"
+  },
+  "theme": {
+    "accent": "#E11D48"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Heroku's team watched hundreds of thousands of apps grow. They boiled the lessons into twelve factors. Here are four.",
+      "data": {
+        "headline": "Twelve rules from hundreds of thousands of apps",
+        "kicker": "The Twelve-Factor App"
+      },
+      "source_quotes": [
+        "indirectly witnessed the development, operation, and scaling of hundreds of thousands of apps via our work on the Heroku platform"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Factor three: config. Anything that varies between deploys, like credentials, stays out of the code. The test? Could you open-source the repo today without leaking a secret? Use environment variables.",
+      "data": {
+        "top": {
+          "title": "Config in code",
+          "badge": "bottleneck",
+          "points": [
+            "Constants checked into repo",
+            "Secrets leak if published"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Env vars",
+          "badge": "optimized",
+          "points": [
+            "Varies per deploy",
+            "Code safe to open-source"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "An app’s config is everything that is likely to vary between deploys",
+        "whether the codebase could be made open source at any moment, without compromising any credentials",
+        "The twelve-factor app stores config in environment variables"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Factor five: separate stages. Build turns a commit into a bundle. Release pairs it with config. Run launches processes from a release. Releases are append-only, so changes make a new one.",
+      "data": {
+        "stages": [
+          {
+            "label": "Build",
+            "detail": "commit to executable bundle",
+            "icon": "code",
+            "cue": "Build"
+          },
+          {
+            "label": "Release",
+            "detail": "build plus config",
+            "icon": "file",
+            "cue": "Release"
+          },
+          {
+            "label": "Run",
+            "detail": "launch the app's processes",
+            "icon": "cpu",
+            "cue": "Run"
+          },
+          {
+            "label": "Append-only",
+            "detail": "changes mean a new release",
+            "icon": "check",
+            "cue": "append"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The release stage takes the build produced by the build stage and combines it with the deploy’s current config.",
+        "Releases are an append-only ledger and a release cannot be mutated once it is created."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "Factor six: processes are stateless. Your next request may land on a different process, so anything that must persist goes to a database. Sticky sessions? Never.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "u",
+            "label": "User",
+            "kind": "client"
+          },
+          {
+            "id": "p1",
+            "label": "Process 1",
+            "kind": "service"
+          },
+          {
+            "id": "p2",
+            "label": "Process 2",
+            "kind": "service"
+          },
+          {
+            "id": "db",
+            "label": "Database",
+            "kind": "database"
+          }
+        ],
+        "edges": [
+          {
+            "from": "u",
+            "to": "p1",
+            "label": null
+          },
+          {
+            "from": "u",
+            "to": "p2",
+            "label": null
+          },
+          {
+            "from": "p1",
+            "to": "db",
+            "label": null
+          },
+          {
+            "from": "p2",
+            "to": "db",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "u",
+              "p1"
+            ],
+            "cue": "request",
+            "label": "req 1"
+          },
+          {
+            "path": [
+              "u",
+              "p2"
+            ],
+            "cue": "different",
+            "label": "req 2"
+          },
+          {
+            "path": [
+              "p2",
+              "db"
+            ],
+            "cue": "persist",
+            "label": "state"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Twelve-factor processes are stateless and share-nothing.",
+        "Sticky sessions are a violation of twelve-factor and should never be used or relied upon."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Factor ten: keep dev and prod alike. Code used to wait weeks for production, deployed by different people. Twelve-factor aims for hours, with authors deploying, on the same backing services.",
+      "data": {
+        "top": {
+          "title": "Traditional app",
+          "badge": "bottleneck",
+          "points": [
+            "Different people deploy"
+          ],
+          "metrics": [
+            {
+              "label": "Deploys",
+              "value": "Weeks"
+            }
+          ]
+        },
+        "bottom": {
+          "title": "Twelve-factor app",
+          "badge": "optimized",
+          "points": [
+            "Authors deploy their code",
+            "Same backing services"
+          ],
+          "metrics": [
+            {
+              "label": "Deploys",
+              "value": "Hours"
+            }
+          ]
+        }
+      },
+      "source_quotes": [
+        "A developer may work on code that takes days, weeks, or even months to go into production.",
+        "Make the time gap small: a developer may write code and have it deployed hours or even just minutes later.",
+        "should be using the same type and version of each of the backing services"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Four factors, one goal: an app that moves cleanly between environments and ships continuously, without surprises.",
+      "data": {
+        "takeaway": "Config in env vars, strict build-release-run, stateless processes, and dev matching prod: apps that deploy anywhere, often.",
+        "next": null
+      },
+      "source_quotes": [
+        "offering maximum portability between execution environments"
+      ]
+    }
+  ]
+}

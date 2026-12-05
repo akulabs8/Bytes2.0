@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "title": "The API gateway: one front door",
+  "source": {
+    "label": "microservices.io (Chris Richardson)",
+    "url": "https://microservices.io/patterns/apigateway.html"
+  },
+  "theme": {
+    "accent": "#E11D48"
+  },
+  "series": {
+    "id": "microservices",
+    "title": "Microservices",
+    "part": 2,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. We split one app into many small services. Now the client has a question: which one do I call?",
+      "data": {
+        "part": 2,
+        "total": 3,
+        "series_title": "Microservices",
+        "heading": "One front door: the API gateway",
+        "recap": [
+          "Small services, each deployed alone",
+          "You pay in network calls"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Take a store's product page. Title, price, stock and reviews each live in a different service. So the client has to call every one of them.",
+      "data": {
+        "components": [
+          {
+            "id": "app",
+            "label": "Product page",
+            "icon": "phone",
+            "group": null
+          },
+          {
+            "id": "info",
+            "label": "Product info",
+            "icon": "service",
+            "group": "Services"
+          },
+          {
+            "id": "price",
+            "label": "Pricing",
+            "icon": "service",
+            "group": "Services"
+          },
+          {
+            "id": "inv",
+            "label": "Inventory",
+            "icon": "service",
+            "group": "Services"
+          },
+          {
+            "id": "rev",
+            "label": "Reviews",
+            "icon": "service",
+            "group": "Services"
+          }
+        ],
+        "links": [
+          {
+            "from": "app",
+            "to": "info",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "app",
+            "to": "price",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "app",
+            "to": "inv",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "app",
+            "to": "rev",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "app"
+            ],
+            "cue": "page",
+            "caption": "One page, many sources"
+          },
+          {
+            "focus": [
+              "info",
+              "price",
+              "inv",
+              "rev"
+            ],
+            "cue": "service",
+            "caption": "Data spread across services"
+          },
+          {
+            "focus": [
+              "app"
+            ],
+            "cue": "every",
+            "caption": "Many calls per page"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the product details data is spread over multiple services"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "The fix: an API gateway, the single entry point. Some requests it simply routes to one service. Others it fans out to several, then hands back one combined answer.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Client",
+            "icon": "phone"
+          },
+          {
+            "id": "g",
+            "label": "API gateway",
+            "icon": "gateway"
+          },
+          {
+            "id": "p",
+            "label": "Pricing",
+            "icon": "service"
+          },
+          {
+            "id": "r",
+            "label": "Reviews",
+            "icon": "service"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "g",
+            "label": "GET product",
+            "cue": "entry",
+            "dashed": false
+          },
+          {
+            "from": "g",
+            "to": "p",
+            "label": "route",
+            "cue": "routes",
+            "dashed": false
+          },
+          {
+            "from": "g",
+            "to": "r",
+            "label": "fan out",
+            "cue": "fans",
+            "dashed": false
+          },
+          {
+            "from": "g",
+            "to": "c",
+            "label": "one response",
+            "cue": "combined",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "Implement an API gateway that is the single entry point for all clients.",
+        "It handles other requests by fanning out to multiple services."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "architecture",
+      "narration": "Clients differ, too. A desktop page shows more than a phone. Backends for frontends takes that seriously: one gateway per kind of client, each with its own API.",
+      "data": {
+        "components": [
+          {
+            "id": "web",
+            "label": "Web app",
+            "icon": "browser",
+            "group": null
+          },
+          {
+            "id": "wg",
+            "label": "Web gateway",
+            "icon": "gateway",
+            "group": null
+          },
+          {
+            "id": "mob",
+            "label": "Mobile app",
+            "icon": "phone",
+            "group": null
+          },
+          {
+            "id": "mg",
+            "label": "Mobile gateway",
+            "icon": "gateway",
+            "group": null
+          },
+          {
+            "id": "ext",
+            "label": "Third parties",
+            "icon": "globe",
+            "group": null
+          },
+          {
+            "id": "eg",
+            "label": "Public API",
+            "icon": "gateway",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "web",
+            "to": "wg",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "mob",
+            "to": "mg",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "ext",
+            "to": "eg",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "web",
+              "mob"
+            ],
+            "cue": "desktop",
+            "caption": "Clients need different data"
+          },
+          {
+            "focus": [
+              "wg",
+              "mg",
+              "eg"
+            ],
+            "cue": "Backends",
+            "caption": "Backends for frontends"
+          },
+          {
+            "focus": [
+              "wg"
+            ],
+            "cue": "own",
+            "caption": "An API per client"
+          }
+        ]
+      },
+      "source_quotes": [
+        "It defines a separate API gateway for each kind of client."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Behind it, instances come and go, and their hosts and ports keep changing. Service discovery finds live ones, so clients never need to know. The cost? Another component to run, and an extra hop.",
+      "data": {
+        "top": {
+          "title": "What you gain",
+          "badge": "optimized",
+          "points": [
+            "Clients never track instances",
+            "Fewer client round trips",
+            "An API per client"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "What it costs",
+          "badge": "bottleneck",
+          "points": [
+            "Another part to run",
+            "One extra network hop"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "The number of service instances and their locations (host+port) changes dynamically",
+        "Server-side Discovery pattern to route requests to available service instances",
+        "Increased response time due to the additional network hop through the API gateway"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Part two in one line: give clients one front door, and hide how your services are split.",
+      "data": {
+        "takeaway": "An API gateway is one front door: it routes, fans out and tailors APIs, hiding how services are split.",
+        "next": "Transactions that span many services"
+      },
+      "source_quotes": [
+        "Insulates the clients from how the application is partitioned into microservices"
+      ]
+    }
+  ]
+}

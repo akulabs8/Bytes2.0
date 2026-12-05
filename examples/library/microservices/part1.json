@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "title": "Monolith or microservices?",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Microservices"
+  },
+  "theme": {
+    "accent": "#E11D48"
+  },
+  "series": {
+    "id": "microservices",
+    "title": "Microservices",
+    "part": 1,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your app keeps growing, and one feature is drowning in load. Should you break it into small services?",
+      "data": {
+        "headline": "One big app, or many small services?",
+        "kicker": "Microservices"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "A monolith ships as one unit. Microservices split the app into small, loosely coupled pieces, each built around one business capability. Teams build, ship and scale each piece on their own.",
+      "data": {
+        "top": {
+          "title": "Monolith",
+          "badge": "neutral",
+          "points": [
+            "One unit, deployed together",
+            "Scales as a whole"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Microservices",
+          "badge": "optimized",
+          "points": [
+            "Small, loosely coupled services",
+            "One business capability each",
+            "Deploy and scale separately"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "organizes an application into a collection of loosely coupled, fine-grained services that communicate through lightweight protocols",
+        "each service designed around a specific business capability"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "Say your app has three functions, and only one is short on resources. A monolith scales all three. With microservices, you scale just that one, and save money.",
+      "data": {
+        "value": "1 of 3",
+        "label": "functions needs scaling, so scale only it",
+        "bars": []
+      },
+      "source_quotes": [
+        "would have to be scaled in its entirety even if only one of these functions had a resource constraint",
+        "thus providing resource and cost optimization benefits"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "There's more. Modules are easier to understand and test. Each service runs in its own processes, so you can monitor it alone. And small teams ship in parallel.",
+      "data": {
+        "layers": [
+          {
+            "label": "Modularity",
+            "note": "easier to understand and test",
+            "cue": "Modules"
+          },
+          {
+            "label": "Own processes",
+            "note": "monitor and scale separately",
+            "cue": "processes"
+          },
+          {
+            "label": "Autonomous teams",
+            "note": "develop and deploy in parallel",
+            "cue": "teams"
+          }
+        ]
+      },
+      "source_quotes": [
+        "they run within independent processes, they can be monitored and scaled independently",
+        "enabling small autonomous teams to develop, deploy and scale their respective services independently"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "But here's the catch. Calls between services cross the network, costing more latency than calls inside one process. And the complexity doesn't disappear. Much of it turns into operational work.",
+      "data": {
+        "top": {
+          "title": "In-process call",
+          "badge": "optimized",
+          "points": [
+            "Stays inside one process",
+            "Cheap and fast"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Network call",
+          "badge": "bottleneck",
+          "points": [
+            "Extra latency and processing",
+            "Complexity moves to operations"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Inter-service calls over a network have a higher cost in terms of network latency and message processing time than in-process calls",
+        "Some of the complexity gets translated into operational complexity."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So microservices buy you independent scaling and deploys. The price? Network hops, and a lot more to operate.",
+      "data": {
+        "takeaway": "Microservices let you scale and ship each part on its own, but you pay in network calls and operational complexity.",
+        "next": "One front door for many services"
+      },
+      "source_quotes": [
+        "it introduces additional complexity, particularly in managing distributed systems and inter-service communication"
+      ]
+    }
+  ]
+}
