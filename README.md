@@ -33,7 +33,15 @@ mkdir -p .cache/kokoro && cd .cache/kokoro
 curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
 curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
 ```
-Without them, narration falls back to Piper, which downloads its voice (~120 MB) into `.cache/piper/` on first run. Pick a voice with `--voice am_michael` (also `af_heart`, `bm_george`, …) or `KB_VOICE`. Each reel also gets a quiet music bed we synthesise ourselves (`--no-music` to skip). Rendering needs Node 18+ and a headless Chrome. Remotion downloads one automatically, or set `REMOTION_BROWSER_EXECUTABLE`.
+Without them, narration falls back to Piper, which downloads its voice (~120 MB) into `.cache/piper/` on first run.
+
+**Voice mix.** So the feed doesn't sound the same reel after reel, each reel takes a voice from `VOICE_POOL` in `narrate.py`: Chatterbox "expressive", Kokoro Heart, Michael and George. The pick is stable, from the series id (all parts of a series share one voice) or the title. Override it with `--voice` (`kokoro:af_heart`, `chatterbox:expressive`, `piper:en_US-ryan-high`), the storyboard's `voice`, a scene's `voice`, or `KB_VOICE`. Engines that aren't installed drop out of the pool. Chatterbox is the most expressive, and it needs PyTorch, so it runs in its own venv (~1.5 GB, about 3–4× real time on a CPU, much faster on a GPU or Apple Silicon):
+```bash
+python3 -m venv .cache/cbx
+.cache/cbx/bin/pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu   # drop the index URL on a Mac
+.cache/cbx/bin/pip install chatterbox-tts
+```
+Point `KB_CHATTERBOX_PYTHON` at another interpreter if it lives elsewhere. Each reel also gets a quiet music bed we synthesise ourselves (`--no-music` to skip). Rendering needs Node 18+ and a headless Chrome. Remotion downloads one automatically, or set `REMOTION_BROWSER_EXECUTABLE`.
 
 Claude API access (only for `kb make`):
 ```bash
@@ -115,6 +123,7 @@ python -m pytest -q pipeline/tests      # schema limits, verification, timing, d
 - **Remotion** is free for individuals and small companies; larger teams need a paid company license. Check remotion.dev/license.
 - **Kokoro** (model weights) is Apache-2.0; `kokoro-onnx` is MIT. **Lucide** icons are ISC. The music bed is generated in code (`pipeline/kb/music.py`), so there is nothing to license.
 - **Source content**: reels teach ideas in our own words with short credited quotes (`legal.py` enforces this). Adapting a company's blog is still a derivative use: get permission or legal advice before monetising, and honour takedown requests.
+- **Chatterbox** (Resemble AI) is MIT; its audio carries an inaudible Perth watermark marking it as AI-generated.
 - **piper-tts** is GPL-3.0, and each Piper voice has its own license. Confirm the voice permits commercial use, or swap in a cloud TTS.
 
 ## Roadmap

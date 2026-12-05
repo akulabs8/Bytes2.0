@@ -14,11 +14,12 @@
     "part": 1,
     "total": 3
   },
+  "voice": "chatterbox:expressive",
   "scenes": [
     {
       "id": "s1",
       "template": "title_hook",
-      "narration": "Netflix's container platform, Titus, launches millions of containers every week, and most of them share hosts. For a few critical jobs, that sharing was the whole problem.",
+      "narration": "Netflix's container platform, Titus, launches millions of containers every week. Most of them share machines, and that's fine. But for a few critical jobs? Sharing was the whole problem.",
       "data": {
         "headline": "Why Netflix gave some containers a whole machine",
         "kicker": "Netflix Engineering"
@@ -30,7 +31,7 @@
     {
       "id": "s2",
       "template": "architecture",
-      "narration": "Multi-tenant means many teams share one host. Cgroups cap each container's CPU and memory. But every container still runs on one Linux kernel and the same hardware, and nothing fences the cache.",
+      "narration": "Here's how a shared host works. Lots of teams share one machine. Cgroups cap each container's CPU and memory. But underneath, they all run on one Linux kernel, on the same hardware... and nothing fences the cache.",
       "data": {
         "components": [
           {
@@ -119,7 +120,7 @@
     {
       "id": "s3",
       "template": "layer_stack",
-      "narration": "Netflix calls it a family of problems. CPU, when a neighbor evicts your cache. Network, when tiny packets eat a core. Storage, when one job saturates the disk queue. And a long tail of locks and throttling.",
+      "narration": "Netflix calls it a family of problems. CPU: a neighbor evicts your cache. Network: tiny packets eat a whole core. Storage: one job clogs the disk queue. And then there's a long tail of locks and throttling.",
       "data": {
         "layers": [
           {
@@ -153,7 +154,7 @@
     {
       "id": "s4",
       "template": "sequence",
-      "narration": "The network hurt most. Bandwidth shaping uses one global lock. When a single container sends a flood of tiny packets, everyone else waits on that lock, and you get retransmits on services that did nothing wrong.",
+      "narration": "And the worst one? The network. Bandwidth shaping runs through one global lock. So when one container sends a flood of tiny packets, everyone else waits on that lock, and innocent services start seeing retransmits.",
       "data": {
         "actors": [
           {
@@ -203,7 +204,7 @@
     {
       "id": "s5",
       "template": "timeline",
-      "narration": "For stateful stream processors, it's brutal. A neighbor floods the host, the job falls behind, it restores from a checkpoint and pauses for minutes, and someone gets paged. On plain EC2, teams never saw this.",
+      "narration": "For stream processors, this is brutal. A neighbor floods the host. The job falls behind. Now it has to restore from a checkpoint and stall for minutes, and someone gets paged. On plain EC2? Teams never saw this.",
       "data": {
         "events": [
           {
@@ -238,7 +239,7 @@
     {
       "id": "s6",
       "template": "takeaway_card",
-      "narration": "So the lesson from part one: quotas can cap CPU time and memory, but no quota can split a cache, a memory bus, or a shared lock.",
+      "narration": "So here's part one in a sentence. Quotas can cap CPU time and memory, but no quota can split a cache, a memory bus, or a shared lock.",
       "data": {
         "takeaway": "Quotas cap CPU time and memory, but no quota can split a cache, a memory bus, or a shared lock.",
         "next": "Four ways out, and Netflix's pick"

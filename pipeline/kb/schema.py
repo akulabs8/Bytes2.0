@@ -352,6 +352,7 @@ class Scene(BaseModel):
     audio: Optional[SceneAudio] = None
     captions: Optional[list[Caption]] = None
     source_quotes: list[str] = Field(default_factory=list)
+    voice: Optional[str] = Field(default=None, description="Overrides the reel voice for this scene, e.g. for a two-voice reel")
 
 
 class Source(BaseModel):
@@ -378,6 +379,7 @@ class Storyboard(BaseModel):
     source: Source
     theme: Optional[Theme] = None
     series: Optional[SeriesInfo] = None
+    voice: Optional[str] = Field(default=None, description="e.g. 'kokoro:af_heart', 'chatterbox:expressive'; picked from the pool when empty")
     scenes: list[Scene]
 
 

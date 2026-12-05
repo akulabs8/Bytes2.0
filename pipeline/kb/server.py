@@ -115,7 +115,7 @@ def _run_verify(job: Job) -> None:
 
 
 def _pipeline(job: Job, req: CreateJob) -> None:
-    from .narrate import narrate_scene
+    from .narrate import narrate_scene, narrate_scenes, pick_voice
 
     try:
         theme = Theme(accent=req.accent or None, watermark=req.watermark or None)
@@ -159,10 +159,14 @@ def _pipeline(job: Job, req: CreateJob) -> None:
         else:
             job.say("verify", "No source attached; checked animation cues only")
 
-        job.say("narrate", "Recording the voiceover…")
-        for i, scene in enumerate(sb.scenes, 1):
-            narrate_scene(scene, job.dir)
-            job.say("narrate", f"Scene {i}/{len(sb.scenes)} voiced ({scene.audio.durationSec:.1f}s)")
+        sb.voice = pick_voice(sb)
+        job.say("narrate", f"Recording the voiceover ({sb.voice})…")
+        if sb.voice.startswith("chatterbox"):
+            narrate_scenes(sb.scenes, job.dir, sb.voice)  # one batch: the model loads once
+        else:
+            for i, scene in enumerate(sb.scenes, 1):
+                narrate_scene(scene, job.dir, sb.voice)
+                job.say("narrate", f"Scene {i}/{len(sb.scenes)} voiced ({scene.audio.durationSec:.1f}s)")
         total = sum(s.audio.durationSec for s in sb.scenes)
         job.stats["audio_sec"] = round(total, 1)
         _music(job)
@@ -213,22 +217,25 @@ def get_job(jid: str):
 
 @app.put("/api/jobs/{jid}/storyboard")
 def update_storyboard(jid: str, body: dict):
-    from .narrate import narrate_scene
+    from .narrate import narrate_scene, narrate_scenes, pick_voice
 
     job = _get(jid)
     if job.storyboard is None or job.status in ("running", "rendering"):
         raise HTTPException(409, "Job is busy")
     new = Storyboard.model_validate(body)
     old = {s.id: s for s in job.storyboard.scenes}
-    revoiced = []
+    new.voice = pick_voice(new) if new.voice is None else new.voice
+    voice_changed = new.voice != job.storyboard.voice
     with job.lock:
+        todo = []
         for scene in new.scenes:
             prev = old.get(scene.id)
-            if prev is None or prev.narration.strip() != scene.narration.strip() or prev.audio is None:
-                narrate_scene(scene, job.dir)
-                revoiced.append(scene.id)
+            if voice_changed or prev is None or prev.narration.strip() != scene.narration.strip() or prev.audio is None or prev.voice != scene.voice:
+                todo.append(scene)
             else:
                 scene.audio, scene.captions = prev.audio, prev.captions
+        narrate_scenes(todo, job.dir, new.voice)
+        revoiced = [s.id for s in todo]
         job.storyboard = new
         if revoiced or not (new.theme and new.theme.music):
             _music(job)  # length changed, or the edit dropped the bed

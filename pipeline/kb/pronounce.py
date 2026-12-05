@@ -54,6 +54,15 @@ PRONUNCIATIONS: dict[str, str] = {
     "mtls": "M T L S",
     "oauth2": "oh auth two",
     "dlq": "D L Q",
+    "vm": "V M",
+    "vms": "V Ms",
+    "microvm": "micro V M",
+    "microvms": "micro V Ms",
+    "gvisor": "G visor",
+    "io": "I O",
+    "iops": "I ops",
+    "jvm": "J V M",
+    "numa": "noo-mah",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

@@ -63,7 +63,7 @@ Pick the template that matches the idea: architecture for components and how the
 Rules:
 - Ground every factual claim in the source. Put 1-3 verbatim snippets (copied character for character, 5-25 words) that support each scene in source_quotes. Do not invent numbers, benchmarks or quotes; a number must be stated in the source or follow from simple arithmetic on it.
 - Teach in your own words. Narration must paraphrase: never copy a run of 8 or more words from the source into narration. Quotes are evidence, not script.
-- Narration is spoken aloud: conversational, concrete, at most {L['narration_words']} words per scene, no markdown, no emoji, no URLs.
+- Narration is performed by a voice, so write it to be heard, the way a sharp engineer explains something to a friend: contractions (it's, don't, that's), short sentences mixed with longer ones, "you" where it fits, and now and then a question or a turn like "Here's the thing:" or "And the surprise?". Punctuation drives the delivery: commas are short breaths, question marks lift, and "..." is a longer dramatic pause (use it at most twice per reel). No stage directions, markdown, emoji or URLs. At most {L['narration_words']} words per scene.
 - Every cue must be a single word that appears in that same scene's narration, at the moment the visual should react. Order cues as they are spoken.
 - Visual text must be short; the narration carries the detail.
 - Vary the visuals: never use the same template in two consecutive scenes, and use any middle template at most twice.

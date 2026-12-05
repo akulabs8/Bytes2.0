@@ -61,7 +61,7 @@ def _finish(sb: Storyboard, job: Path, args, source_text: str | None) -> int:
     t = time.time()
     narrate(sb, job, voice=args.voice)
     total = sum(s.audio.durationSec for s in sb.scenes if s.audio)
-    print(f"[narrate] {len(sb.scenes)} scenes, {total:.1f}s of audio ({time.time() - t:.1f}s)")
+    print(f"[narrate] {len(sb.scenes)} scenes, {total:.1f}s of audio, voice {sb.voice} ({time.time() - t:.1f}s)")
     if not args.no_music:
         add_music(sb, job)
     (job / "storyboard.json").write_text(sb.model_dump_json(indent=2, by_alias=True, exclude_none=True))
@@ -206,7 +206,7 @@ def main(argv: list[str] | None = None) -> int:
 
     def common(sp):
         sp.add_argument("--out", default="out", help="output folder (default: out/)")
-        sp.add_argument("--voice", default=None, help="voice id (Kokoro e.g. am_michael, af_heart; Piper e.g. en_US-ryan-high)")
+        sp.add_argument("--voice", default=None, help="voice, e.g. chatterbox:expressive, kokoro:af_heart, kokoro:am_michael, kokoro:bm_george (default: picked from the pool per reel/series)")
         sp.add_argument("--no-music", action="store_true", help="no background bed")
         sp.add_argument("--watermark", action="store_true", help="add the free-tier watermark")
         sp.add_argument("--no-render", action="store_true", help="stop after narration")

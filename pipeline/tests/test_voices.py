@@ -1,0 +1,60 @@
+import json
+from pathlib import Path
+
+from kb import narrate
+from kb.narrate import VOICE_POOL, normalize, phrases, pick_voice, _pause_after
+from kb.schema import Storyboard
+
+EX = Path(__file__).resolve().parents[2] / "examples"
+
+
+def _sb(name):
+    return Storyboard.model_validate(json.loads((EX / name).read_text()))
+
+
+def test_normalize():
+    assert normalize("af_heart") == "kokoro:af_heart"
+    assert normalize("en_US-ryan-high") == "piper:en_US-ryan-high"
+    assert normalize("chatterbox") == "chatterbox:expressive"
+    assert normalize("kokoro:bm_george") == "kokoro:bm_george"
+
+
+def test_explicit_voice_wins(monkeypatch):
+    monkeypatch.delenv("KB_VOICE", raising=False)
+    sb = _sb("netflix-titus/part1.json")
+    assert pick_voice(sb) == "chatterbox:expressive"
+    assert pick_voice(sb, "am_michael") == "kokoro:am_michael"
+
+
+def test_pool_pick_is_stable_and_series_share_a_voice(monkeypatch):
+    monkeypatch.delenv("KB_VOICE", raising=False)
+    monkeypatch.delenv("KB_TTS", raising=False)
+    monkeypatch.setattr(narrate, "available", lambda spec: True)
+    parts = [_sb(f"netflix-titus/part{i}.json") for i in (1, 2, 3)]
+    for p in parts:
+        p.voice = None
+    picks = {pick_voice(p) for p in parts}
+    assert len(picks) == 1 and picks <= set(VOICE_POOL)
+    # Different reels spread over the pool.
+    titles = [f"Reel {i}" for i in range(40)]
+    sb = _sb("consistent-hashing/storyboard.json")
+    seen = set()
+    for t in titles:
+        sb.title, sb.voice, sb.series = t, None, None
+        seen.add(pick_voice(sb))
+    assert seen == set(VOICE_POOL)
+
+
+def test_pool_skips_missing_engines(monkeypatch):
+    monkeypatch.delenv("KB_VOICE", raising=False)
+    monkeypatch.delenv("KB_TTS", raising=False)
+    monkeypatch.setattr(narrate, "available", lambda spec: False)
+    sb = _sb("consistent-hashing/storyboard.json")
+    sb.voice = None
+    assert pick_voice(sb).startswith("piper:")
+
+
+def test_phrases_and_pauses():
+    ps = phrases("Here's the thing: it's fast, cheap... and wrong? Yes.")
+    assert ps == ["Here's the thing:", "it's fast,", "cheap...", "and wrong?", "Yes."]
+    assert _pause_after("cheap...") > _pause_after("and wrong?") > _pause_after("it's fast,")

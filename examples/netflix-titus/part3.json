@@ -14,11 +14,12 @@
     "part": 3,
     "total": 3
   },
+  "voice": "chatterbox:expressive",
   "scenes": [
     {
       "id": "s1",
       "template": "series_card",
-      "narration": "Part three. Netflix now gives sensitive jobs a machine of their own. But nothing is free. So what did it cost, and what did they get back?",
+      "narration": "Part three. Netflix now gives its most sensitive jobs a machine of their own. But nothing's free. So what did it cost them... and what did they get back?",
       "data": {
         "part": 3,
         "total": 3,
@@ -34,7 +35,7 @@
     {
       "id": "s2",
       "template": "pipeline",
-      "narration": "The first cost is launch latency. Each dedicated task has to wait for a machine of its own. Boot a fresh instance, which takes tens of seconds. Pull the container image, the biggest part of setup. Then the app's own startup.",
+      "narration": "First cost: launch latency. Each dedicated task waits for a machine of its own. Boot a fresh instance, that's tens of seconds. Pull the container image, the biggest chunk of setup. Then the app's own startup.",
       "data": {
         "stages": [
           {
@@ -66,7 +67,7 @@
     {
       "id": "s3",
       "template": "split_comparison",
-      "narration": "The usual fix is a warm pool. That works on the shared fleet, where a few big shapes cover almost everything. With right-sized nodes, a warm instance only helps a task of the same shape, so hit rates drop.",
+      "narration": "Normally, you'd fix that with a warm pool. On the shared fleet, it works, because a few big shapes cover almost everything. But with right-sized nodes? A warm instance only helps a task of the exact same shape. Hit rates drop.",
       "data": {
         "top": {
           "title": "Shared fleet",
@@ -96,7 +97,7 @@
     {
       "id": "s4",
       "template": "layer_stack",
-      "narration": "So they cut launch cost directly. Lazy image pulls fetch only the bytes a container reads. Checkpoint and restore skips slow warm-ups. They moved off metal instances, which start slower. And disabling preemption fixed a scheduling bottleneck.",
+      "narration": "So they cut the launch cost itself. Lazy image pulls grab only the bytes a container reads. Checkpoint and restore skips slow warm-ups. They moved off metal instances, which start slower. And turning off preemption unblocked the scheduler.",
       "data": {
         "layers": [
           {
@@ -131,7 +132,7 @@
     {
       "id": "s5",
       "template": "split_comparison",
-      "narration": "And the surprise: efficiency improved. Before, sensitive jobs were spread apart, leaving hosts partly empty. Once noisy jobs got their own nodes, the remaining hosts could pack densely. The theory favored sharing; the measured fleet favored right-sizing.",
+      "narration": "And here's the surprise: efficiency went up. Before, sensitive jobs were spread apart, leaving hosts partly empty. Once the noisy jobs got their own nodes, everything else packed in tighter. The theory favored sharing. The real fleet favored right-sizing.",
       "data": {
         "top": {
           "title": "Before",
@@ -161,7 +162,7 @@
     {
       "id": "s6",
       "template": "takeaway_card",
-      "narration": "The rule Netflix landed on: dedicated nodes pay off for large, long-running, sensitive jobs. For small, bursty workloads, shared hosts stay cheaper and faster to scale.",
+      "narration": "So where did Netflix land? Big, long-running, sensitive jobs get their own node. Small, bursty ones stay on shared hosts, where they're cheaper and faster to scale.",
       "data": {
         "takeaway": "Give big, long-running, sensitive jobs their own node; keep small, bursty ones on the shared fleet."
       },

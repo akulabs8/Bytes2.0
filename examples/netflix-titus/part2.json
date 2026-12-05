@@ -14,11 +14,12 @@
     "part": 2,
     "total": 3
   },
+  "voice": "chatterbox:expressive",
   "scenes": [
     {
       "id": "s1",
       "template": "series_card",
-      "narration": "Part two. Shared hosts leak performance through hardware no quota can fence. Netflix weighed four ways out. Here's what they chose, and why.",
+      "narration": "Part two. Last time: shared hosts leak performance through hardware no quota can fence. Netflix had four ways out. So which one did they pick, and why?",
       "data": {
         "part": 2,
         "total": 3,
@@ -34,7 +35,7 @@
     {
       "id": "s2",
       "template": "layer_stack",
-      "narration": "Option one: keep tuning the shared kernel. It narrows the gap but never closes it. MicroVMs needed bare metal and a hypervisor to run. gVisor taxes IO-heavy paths. And plain EC2 hands host work back to teams.",
+      "narration": "Option one: keep tuning the shared kernel. Helps, but it never closes the gap. MicroVMs? They needed bare metal and a hypervisor Netflix would run itself. gVisor taxes the IO-heavy paths. And plain EC2 hands all the host work back to teams.",
       "data": {
         "layers": [
           {
@@ -69,7 +70,7 @@
     {
       "id": "s3",
       "template": "split_comparison",
-      "narration": "The key insight: microVMs and gVisor are built for security, against tenants who might attack each other. Netflix teams don't need that. They need performance isolation, so a neighbor can't steal CPU, cache or network. A dedicated VM does exactly that.",
+      "narration": "Here's the key insight. MicroVMs and gVisor are built for security, for tenants who might attack each other. Netflix teams don't need that. They need performance isolation, so a neighbor can't steal CPU, cache or network. A dedicated VM gives exactly that.",
       "data": {
         "top": {
           "title": "Security isolation",
@@ -99,7 +100,7 @@
     {
       "id": "s4",
       "template": "architecture",
-      "narration": "So they built it into Titus itself. Federation checks an allowlist and tags the task. Autoscaling launches the smallest instance that fits. Then the scheduler enforces one task per node, with anti-affinity and taints.",
+      "narration": "So they built it right into Titus. Federation checks an allowlist and tags the task. Autoscaling launches the smallest instance that fits. Then the scheduler enforces one task per node, with anti-affinity and taints.",
       "data": {
         "components": [
           {
@@ -187,7 +188,7 @@
     {
       "id": "s5",
       "template": "split_comparison",
-      "narration": "Two deliberate choices. It's allowlisted, because if it were a free checkbox, most teams would tick it and fleet efficiency would erode. And it's reversible: moving in or out is a configuration change, not a rewrite.",
+      "narration": "Two choices here were deliberate. It's allowlisted, because if it were a free checkbox, most teams would tick it, and fleet efficiency would erode. And it's reversible: moving in or out is just a config change, not a rewrite.",
       "data": {
         "top": {
           "title": "Free checkbox",
@@ -217,7 +218,7 @@
     {
       "id": "s6",
       "template": "takeaway_card",
-      "narration": "Part two in one line: pay for the isolation you actually need, and keep it inside the managed platform teams already use.",
+      "narration": "Part two in one line? Pay for the isolation you actually need, and keep it inside the platform your teams already use.",
       "data": {
         "takeaway": "Pay for the isolation you need: a dedicated VM, kept inside the managed platform teams already use.",
         "next": "The hidden cost, and the payoff"

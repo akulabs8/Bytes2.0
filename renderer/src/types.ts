@@ -80,6 +80,8 @@ export type SceneBase = {
   narration: string;
   audio?: SceneAudio | null;
   captions?: Caption[] | null;
+  source_quotes?: string[];
+  voice?: string | null; // narration only; the renderer ignores it
 };
 
 export type Scene =
@@ -104,5 +106,6 @@ export type Storyboard = {
   source: { label: string; url?: string | null };
   theme?: { accent?: string | null; watermark?: boolean | null; music?: string | null } | null;
   series?: SeriesInfo | null;
+  voice?: string | null; // narration only, e.g. "kokoro:af_heart"
   scenes: Scene[];
 };

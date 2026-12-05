@@ -37,7 +37,7 @@ python -m pytest -q pipeline/tests
 
 ## 5. Render and look
 ```bash
-kb render examples/<slug>/part1.json --source out/sources/<slug>.md      # Kokoro voice + music bed, ~3-5 min
+kb render examples/<slug>/part1.json --source out/sources/<slug>.md      # one pool voice for the whole series + music bed
 ```
 Check a still for each scene: `npx remotion still src/index.ts Reel out.png --props=<job>/props.json --public-dir=<job> --frame=N --scale=0.5` from `renderer/`. Look for overflow, overlaps and empty space.
 
