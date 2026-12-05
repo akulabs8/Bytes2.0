@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "title": "Why a tiny cache makes everything fast",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cache_(computing)"
+  },
+  "theme": {
+    "accent": "#EF4444"
+  },
+  "series": {
+    "id": "caching",
+    "title": "Caching",
+    "part": 1,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your fastest memory is also your smallest. So how does a tiny cache make everything feel quick? It's one habit most programs share.",
+      "data": {
+        "headline": "Why a tiny cache makes everything fast",
+        "kicker": "System Design"
+      },
+      "source_quotes": [
+        "To be cost-effective, caches must be relatively small."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "Here's the loop. Your app asks the cache first. Found it? That's a hit, and it's quick. If not, it's a miss. Fetch from the slow store, then keep a copy.",
+      "data": {
+        "actors": [
+          {
+            "id": "app",
+            "label": "App",
+            "icon": "code"
+          },
+          {
+            "id": "c",
+            "label": "Cache",
+            "icon": "cache"
+          },
+          {
+            "id": "db",
+            "label": "Slow store",
+            "icon": "database"
+          }
+        ],
+        "messages": [
+          {
+            "from": "app",
+            "to": "c",
+            "label": "get key",
+            "cue": "asks"
+          },
+          {
+            "from": "c",
+            "to": "app",
+            "label": "hit: data",
+            "cue": "hit",
+            "dashed": true
+          },
+          {
+            "from": "app",
+            "to": "c",
+            "label": "get other key",
+            "cue": "miss"
+          },
+          {
+            "from": "c",
+            "to": "db",
+            "label": "fetch",
+            "cue": "Fetch"
+          },
+          {
+            "from": "db",
+            "to": "c",
+            "label": "data: keep copy",
+            "cue": "copy",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "If an entry can be found with a tag matching that of the desired data, the data in the entry is used instead.",
+        "Once the requested data is retrieved, it is typically copied into the cache, ready for the next access."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "Why bother? A four gigahertz processor can wait hundreds of cycles to reach main memory. Bigger memory means longer wires and more delay, so fast memory stays small.",
+      "data": {
+        "value": "100s",
+        "label": "of clock cycles to reach DRAM"
+      },
+      "source_quotes": [
+        "it can take hundreds of clock cycles for a modern 4 GHz processor to reach DRAM",
+        "larger capacity implies larger size and thus greater physical distances for signals to travel"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "So how does small win? Locality. Programs ask again for data they just used. That's temporal. And they grab data sitting right next to it. That's spatial.",
+      "data": {
+        "top": {
+          "title": "Temporal locality",
+          "badge": "neutral",
+          "points": [
+            "Recent data gets asked again",
+            "Keep what was just used"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Spatial locality",
+          "badge": "optimized",
+          "points": [
+            "Neighbors get read next",
+            "Load larger chunks at once"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "temporal locality, where data that has been recently requested is requested again",
+        "spatial locality, where data is requested that is stored near data that has already been requested",
+        "reading large chunks into the cache, in the hope that subsequent reads will be from nearby locations"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "architecture",
+      "narration": "Watch the hit rate. In 2011, a weather service's edge servers rounded phone GPS coordinates, so nearby users shared cached answers. Server lookups fell by half.",
+      "data": {
+        "components": [
+          {
+            "id": "ph",
+            "label": "Phones",
+            "icon": "phone"
+          },
+          {
+            "id": "edge",
+            "label": "Edge server",
+            "icon": "server"
+          },
+          {
+            "id": "c",
+            "label": "Cache",
+            "icon": "cache"
+          },
+          {
+            "id": "api",
+            "label": "Weather API",
+            "icon": "cloud"
+          }
+        ],
+        "links": [
+          {
+            "from": "ph",
+            "to": "edge",
+            "label": "GPS query"
+          },
+          {
+            "from": "edge",
+            "to": "c",
+            "label": "rounded key"
+          },
+          {
+            "from": "c",
+            "to": "api",
+            "label": "misses only",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "ph",
+              "edge"
+            ],
+            "cue": "rounded",
+            "caption": "Round GPS to fewer digits"
+          },
+          {
+            "focus": [
+              "edge",
+              "c"
+            ],
+            "cue": "shared",
+            "caption": "Nearby queries share a hit"
+          },
+          {
+            "focus": [
+              "api"
+            ],
+            "cue": "half",
+            "caption": "Server lookups cut in half"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The percentage of accesses that result in cache hits is known as the",
+        "edge servers to truncate the GPS coordinates to fewer decimal places",
+        "The number of to-the-server lookups per day dropped by half."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So, part one? A cache is a small, fast copy of what you'll want again. Locality makes most requests hit. Misses pay the slow trip once.",
+      "data": {
+        "takeaway": "A cache is a small, fast copy of hot data; locality makes most requests hit, and misses pay once.",
+        "next": "Writes: through, back, or around?"
+      },
+      "source_quotes": [
+        "the more requests that can be served from the cache, the faster the system performs"
+      ]
+    }
+  ]
+}

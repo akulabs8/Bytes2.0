@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "title": "One front door, many servers behind it",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Load_balancing_(computing)"
+  },
+  "theme": {
+    "accent": "#EF4444"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A busy site gets far more requests than one server can take. So you run a whole farm of them. But who decides which server gets your request?",
+      "data": {
+        "headline": "One front door, many servers behind it",
+        "kicker": "System Design"
+      },
+      "source_quotes": [
+        "provide a single Internet service from multiple servers, sometimes known as a server farm"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "The load balancer listens where clients connect, then forwards each request to a backend server. Clients never see what's behind it. It also polls server health and pulls failed ones from the pool.",
+      "data": {
+        "components": [
+          {
+            "id": "c",
+            "label": "Clients",
+            "icon": "user"
+          },
+          {
+            "id": "lb",
+            "label": "Load balancer",
+            "icon": "gateway"
+          },
+          {
+            "id": "s1",
+            "label": "Server 1",
+            "icon": "server",
+            "group": "Backend pool"
+          },
+          {
+            "id": "s2",
+            "label": "Server 2",
+            "icon": "server",
+            "group": "Backend pool"
+          },
+          {
+            "id": "s3",
+            "label": "Server 3",
+            "icon": "server",
+            "group": "Backend pool"
+          }
+        ],
+        "links": [
+          {
+            "from": "c",
+            "to": "lb",
+            "label": "requests"
+          },
+          {
+            "from": "lb",
+            "to": "s1",
+            "label": "forward"
+          },
+          {
+            "from": "lb",
+            "to": "s2",
+            "label": "forward"
+          },
+          {
+            "from": "lb",
+            "to": "s3",
+            "label": "health check",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "c",
+              "lb"
+            ],
+            "cue": "listens",
+            "caption": "One entry point for clients"
+          },
+          {
+            "focus": [
+              "lb",
+              "s1",
+              "s2"
+            ],
+            "cue": "forwards",
+            "caption": "Requests go to a backend"
+          },
+          {
+            "focus": [
+              "lb",
+              "s3"
+            ],
+            "cue": "health",
+            "caption": "Failed servers are removed"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a server-side load balancer is usually a software program that is listening on the port where external clients connect",
+        "This allows the load balancer to reply to the client without the client ever knowing about the internal separation of functions.",
+        "The balancer polls servers for application layer health and removes failed servers from the pool."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "How does it choose? Round robin just cycles through the list. Weights send more to the stronger machines. Least connections picks the least busy. Or grab two at random and keep the better one.",
+      "data": {
+        "layers": [
+          {
+            "label": "Round robin",
+            "note": "next server in turn",
+            "cue": "Round"
+          },
+          {
+            "label": "Weighted",
+            "note": "powerful servers get more",
+            "cue": "Weights"
+          },
+          {
+            "label": "Least connections",
+            "note": "fewest active connections wins",
+            "cue": "Least"
+          },
+          {
+            "label": "Power of two",
+            "note": "better of two random picks",
+            "cue": "two"
+          }
+        ]
+      },
+      "source_quotes": [
+        "In a round-robin algorithm, the first request is sent to the first server, then the next to the second",
+        "Least connections: assigns new requests to the server with the fewest active connections",
+        "pick two servers at random and choose the better of the two options"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "Now, sessions. Pin each user to one server, called stickiness, and it works until that server dies. Then those sessions are gone. Better to keep state in the browser or a shared store.",
+      "data": {
+        "actors": [
+          {
+            "id": "u",
+            "label": "User",
+            "icon": "user"
+          },
+          {
+            "id": "lb",
+            "label": "Balancer",
+            "icon": "gateway"
+          },
+          {
+            "id": "a",
+            "label": "Server A",
+            "icon": "server"
+          },
+          {
+            "id": "b",
+            "label": "Server B",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "u",
+            "to": "lb",
+            "label": "log in"
+          },
+          {
+            "from": "lb",
+            "to": "a",
+            "label": "sticky: always A",
+            "cue": "Pin"
+          },
+          {
+            "from": "a",
+            "to": "lb",
+            "label": "server A down",
+            "cue": "dies",
+            "dashed": true
+          },
+          {
+            "from": "lb",
+            "to": "b",
+            "label": "session? not found",
+            "cue": "gone"
+          }
+        ]
+      },
+      "source_quotes": [
+        "send all requests in a user session consistently to the same backend server",
+        "if a backend server goes down, its per-session information becomes inaccessible, and any sessions depending on it are lost",
+        "Storing session data on the client is generally the preferred solution"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "takeaway_card",
+      "narration": "So: one front door, many servers. Keep servers stateless so any of them can answer. And run balancers in pairs, so the door isn't a single point of failure.",
+      "data": {
+        "takeaway": "A load balancer puts many servers behind one door; keep servers stateless and run balancers in high-availability pairs."
+      },
+      "source_quotes": [
+        "Ideally, the cluster of servers behind the load balancer should not be session-aware",
+        "Usually, load balancers are implemented in high-availability pairs"
+      ]
+    }
+  ]
+}

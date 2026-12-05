@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "title": "The cache is full: who gets evicted?",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cache_replacement_policies"
+  },
+  "theme": {
+    "accent": "#EF4444"
+  },
+  "series": {
+    "id": "caching",
+    "title": "Caching",
+    "part": 3,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part three. Caches are small, so they fill up. Then every new item pushes an old one out. But which one?",
+      "data": {
+        "part": 3,
+        "total": 3,
+        "series_title": "Caching",
+        "heading": "Full cache: who gets kicked out?",
+        "recap": [
+          "Write-through keeps the store current",
+          "Write-back waits until eviction"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "The ideal pick is whatever you won't need for the longest time. Nobody sees the future, so caches guess. Random keeps no history. FIFO goes by arrival. LRU and LFU track usage.",
+      "data": {
+        "layers": [
+          {
+            "label": "Optimal (Belady)",
+            "note": "needs to see the future",
+            "cue": "ideal"
+          },
+          {
+            "label": "Random",
+            "note": "no access history",
+            "cue": "Random"
+          },
+          {
+            "label": "FIFO",
+            "note": "oldest arrival goes first",
+            "cue": "FIFO"
+          },
+          {
+            "label": "LRU",
+            "note": "least recently used goes",
+            "cue": "LRU"
+          },
+          {
+            "label": "LFU",
+            "note": "least often used goes",
+            "cue": "LFU"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The most efficient caching algorithm would be to discard information which would not be needed for the longest time",
+        "This algorithm does not require keeping any access history.",
+        "it evicts blocks in the order in which they were added"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "timeline",
+      "narration": "LRU in action. A, B, C and D fill four slots. E arrives, so A, the stalest, goes. D gets used again. Then F arrives, and B goes.",
+      "data": {
+        "events": [
+          {
+            "time": "Steps 1-4",
+            "label": "A, B, C, D fill slots",
+            "cue": "fill"
+          },
+          {
+            "time": "Step 5",
+            "label": "E in, A out",
+            "cue": "E"
+          },
+          {
+            "time": "Step 6",
+            "label": "D used again",
+            "cue": "used"
+          },
+          {
+            "time": "Step 7",
+            "label": "F in, B out",
+            "cue": "F"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Discards least recently used items first.",
+        "With the LRU algorithm, E will replace A because A has the lowest rank"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "LRU's catch? Tracking what was used when gets expensive, so hardware often settles for cheaper approximations. LFU counts uses instead. But a fading favorite can linger for ages.",
+      "data": {
+        "top": {
+          "title": "LRU",
+          "badge": "neutral",
+          "points": [
+            "Evicts least recently used",
+            "Tracking age is costly",
+            "CPUs often approximate it"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "LFU",
+          "badge": "neutral",
+          "points": [
+            "Counts how often it's used",
+            "Evicts the least used",
+            "Old favorites can linger"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "LRU may be expensive in caches with higher associativity. Practical hardware usually employs an approximation",
+        "The LFU algorithm counts how often an item is needed; those used less often are discarded first.",
+        "If an object was frequently accessed in the past and becomes unpopular, it will remain in the cache for a long time"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "Then there are one-hit wonders. Streams can flush useful items out of LRU. S3-FIFO puts new objects in a small queue. Only repeat requests move to the main queue.",
+      "data": {
+        "stages": [
+          {
+            "label": "New object",
+            "detail": "arrives on a miss",
+            "icon": "file",
+            "cue": "new"
+          },
+          {
+            "label": "Small queue",
+            "detail": "10% of space, filters",
+            "icon": "queue",
+            "cue": "small"
+          },
+          {
+            "label": "Main queue",
+            "detail": "90%, keeps popular objects",
+            "icon": "cache",
+            "cue": "main"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Many cache algorithms (particularly LRU) allow streaming data to fill the cache, pushing out information which will soon be used again",
+        "a small queue occupying 10% of cache space, a main queue that uses 90% of the cache space",
+        "The small queue is used to filter out one-hit-wonders"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "That's the series. Every eviction policy guesses the future from the past. Track more and you hit more often, but each lookup gets a little slower.",
+      "data": {
+        "takeaway": "Eviction policies guess the future from the past; tracking more usage raises the hit rate but costs latency."
+      },
+      "source_quotes": [
+        "More efficient replacement strategies track more usage information to improve the hit rate for a given cache size.",
+        "Each replacement strategy is a compromise between hit rate and latency."
+      ]
+    }
+  ]
+}

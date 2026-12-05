@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "title": "Write-through, write-back, and the write miss",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cache_(computing)"
+  },
+  "theme": {
+    "accent": "#EF4444"
+  },
+  "series": {
+    "id": "caching",
+    "title": "Caching",
+    "part": 2,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Reads are easy: hit or miss. But once you change data, the cache and the store disagree. So when does the store catch up?",
+      "data": {
+        "part": 2,
+        "total": 3,
+        "series_title": "Caching",
+        "heading": "Writes: through, back, or around",
+        "recap": [
+          "A small, fast copy of hot data",
+          "Misses fetch, then keep a copy"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Two main answers. Write-through updates the cache and the store together, so the store's never behind. Write-back writes only to the cache. The store waits until that block gets evicted.",
+      "data": {
+        "top": {
+          "title": "Write-through",
+          "badge": "neutral",
+          "points": [
+            "Cache and store, in sync",
+            "Store always up to date",
+            "Simpler to build"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Write-back",
+          "badge": "optimized",
+          "points": [
+            "Writes hit the cache only",
+            "Store updated on eviction",
+            "Must track dirty blocks"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Writes are performed synchronously to both the cache and the backing store.",
+        "Initially, writing is done only to the cache.",
+        "The write to the backing store is postponed until the modified content is about to be replaced by another cache block."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Write-back in motion. You write, and the cache flags that block dirty. Later, a read misses and needs the slot. The dirty data goes back first, then the new data loads.",
+      "data": {
+        "actors": [
+          {
+            "id": "app",
+            "label": "App",
+            "icon": "code"
+          },
+          {
+            "id": "c",
+            "label": "Cache",
+            "icon": "cache"
+          },
+          {
+            "id": "db",
+            "label": "Store",
+            "icon": "database"
+          }
+        ],
+        "messages": [
+          {
+            "from": "app",
+            "to": "c",
+            "label": "write x (dirty)",
+            "cue": "dirty"
+          },
+          {
+            "from": "app",
+            "to": "c",
+            "label": "read y: miss",
+            "cue": "misses"
+          },
+          {
+            "from": "c",
+            "to": "db",
+            "label": "write back x",
+            "cue": "back"
+          },
+          {
+            "from": "db",
+            "to": "c",
+            "label": "load y",
+            "cue": "loads",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "a read miss in a write-back cache may require two memory accesses to the backing store",
+        "one to write back the dirty data, and one to retrieve the requested data"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "architecture",
+      "narration": "And a write miss? Write allocate loads the block, then writes it in the cache. Write around skips the cache and goes straight to the store. Write-back usually pairs with allocate.",
+      "data": {
+        "components": [
+          {
+            "id": "app",
+            "label": "App",
+            "icon": "code"
+          },
+          {
+            "id": "c",
+            "label": "Cache",
+            "icon": "cache"
+          },
+          {
+            "id": "db",
+            "label": "Store",
+            "icon": "database"
+          }
+        ],
+        "links": [
+          {
+            "from": "app",
+            "to": "c",
+            "label": "allocate"
+          },
+          {
+            "from": "c",
+            "to": "db",
+            "label": "load block"
+          },
+          {
+            "from": "app",
+            "to": "db",
+            "label": "write around",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "app",
+              "c"
+            ],
+            "cue": "allocate",
+            "caption": "Allocate: load, then write"
+          },
+          {
+            "focus": [
+              "app",
+              "db"
+            ],
+            "cue": "skips",
+            "caption": "Around: straight to store"
+          },
+          {
+            "focus": [
+              "c"
+            ],
+            "cue": "pairs",
+            "caption": "Write-back + allocate"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Data at the missed-write location is loaded to cache, followed by a write-hit operation.",
+        "Data at the missed-write location is not loaded to cache, and is written directly to the backing store.",
+        "A write-back cache typically employs write allocate"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "takeaway_card",
+      "narration": "Part two, short version. Write-through keeps the store current. Write-back defers the work, but has to track dirty blocks. Next: the cache is full. Who gets kicked out?",
+      "data": {
+        "takeaway": "Write-through keeps the store current; write-back defers writes until eviction and must track dirty blocks.",
+        "next": "Full cache: who gets evicted?"
+      },
+      "source_quotes": [
+        "A write-back cache is more complex to implement since it needs to track which of its locations have been written over"
+      ]
+    }
+  ]
+}

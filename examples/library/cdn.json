@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "title": "Why the internet serves you from next door",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Content_delivery_network"
+  },
+  "theme": {
+    "accent": "#EF4444"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "That site's servers might be an ocean away. So why does the page still load in a blink? Because a copy is probably sitting much closer to you.",
+      "data": {
+        "headline": "Why the internet serves you from next door",
+        "kicker": "System Design"
+      },
+      "source_quotes": [
+        "CDNs provide high availability and performance by distributing content geographically closer to end users"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Here's the shape. The origin holds the real content. Edge servers, spread across many locations, serve copies to nearby users. And a shield sits in between, guarding the origin when traffic spikes.",
+      "data": {
+        "components": [
+          {
+            "id": "o",
+            "label": "Origin",
+            "icon": "server"
+          },
+          {
+            "id": "sh",
+            "label": "Origin shield",
+            "icon": "shield"
+          },
+          {
+            "id": "e1",
+            "label": "Edge (Asia)",
+            "icon": "server",
+            "group": "Edge servers"
+          },
+          {
+            "id": "e2",
+            "label": "Edge (Europe)",
+            "icon": "server",
+            "group": "Edge servers"
+          },
+          {
+            "id": "u",
+            "label": "Users",
+            "icon": "user"
+          }
+        ],
+        "links": [
+          {
+            "from": "o",
+            "to": "sh",
+            "label": "content"
+          },
+          {
+            "from": "sh",
+            "to": "e1",
+            "label": "copies"
+          },
+          {
+            "from": "sh",
+            "to": "e2",
+            "label": "copies"
+          },
+          {
+            "from": "e1",
+            "to": "u",
+            "label": "nearby"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "o"
+            ],
+            "cue": "origin",
+            "caption": "Origin has the source"
+          },
+          {
+            "focus": [
+              "e1",
+              "e2",
+              "u"
+            ],
+            "cue": "Edge",
+            "caption": "Edges serve nearby users"
+          },
+          {
+            "focus": [
+              "sh",
+              "o"
+            ],
+            "cue": "shield",
+            "caption": "Shield protects the origin"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Content Provider Origin Server: the web server providing the source content",
+        "CDN Edge Servers: the CDN servers serving the content request from the clients",
+        "CDN Origin Shield: the CDN service helping to protect the origin server in case of heavy traffic"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "You ask for a video, and request routing sends you to a good node, often the closest. That edge checks its cache. A miss gets pulled from the origin, then kept for the next viewer.",
+      "data": {
+        "actors": [
+          {
+            "id": "u",
+            "label": "You",
+            "icon": "user"
+          },
+          {
+            "id": "r",
+            "label": "Routing",
+            "icon": "globe"
+          },
+          {
+            "id": "e",
+            "label": "Edge",
+            "icon": "cache"
+          },
+          {
+            "id": "o",
+            "label": "Origin",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "u",
+            "to": "r",
+            "label": "where's the video?",
+            "cue": "routing"
+          },
+          {
+            "from": "r",
+            "to": "u",
+            "label": "nearest edge",
+            "cue": "closest",
+            "dashed": true
+          },
+          {
+            "from": "u",
+            "to": "e",
+            "label": "GET video",
+            "cue": "checks"
+          },
+          {
+            "from": "e",
+            "to": "o",
+            "label": "miss: pull",
+            "cue": "miss"
+          },
+          {
+            "from": "o",
+            "to": "e",
+            "label": "video (cached)",
+            "cue": "kept",
+            "dashed": true
+          },
+          {
+            "from": "e",
+            "to": "u",
+            "label": "video",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "Request routing directs client requests to the content source best able to serve the request.",
+        "This may involve directing a client request to the service node that is closest to the client",
+        "Web caches are populated based on requests from users (pull caching)"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "One gotcha. CDNs often locate you by your DNS resolver. Use a far-off public resolver and you land on a far-off edge. In some countries, that median gap hits a thousand miles.",
+      "data": {
+        "value": "1,000 mi",
+        "label": "median gap from client to its resolver"
+      },
+      "source_quotes": [
+        "Traditionally, CDNs have used the IP of the client's recursive DNS resolver to geo-locate the client.",
+        "the median distance between the clients and their recursive DNS resolvers can be as high as a thousand miles"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "takeaway_card",
+      "narration": "So a CDN is a web of nearby caches. Route each user close, serve hits from the edge, and only bother the origin on a miss. Pages load faster, and bandwidth costs drop.",
+      "data": {
+        "takeaway": "A CDN is a web of nearby caches: route users close, serve from the edge, and hit the origin only on misses."
+      },
+      "source_quotes": [
+        "Benefits include reducing bandwidth costs, improving page load times, and increasing the global availability of content."
+      ]
+    }
+  ]
+}

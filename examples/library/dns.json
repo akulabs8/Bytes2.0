@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "title": "How a DNS lookup finds its answer",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Domain_Name_System"
+  },
+  "theme": {
+    "accent": "#EF4444"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "You type a name, but your computer needs a number: an IP address. Finding it can take several hops across the internet. So how does one lookup resolve?",
+      "data": {
+        "headline": "How a name becomes an address",
+        "kicker": "System Design"
+      },
+      "source_quotes": [
+        "To resolve human-readable domain names into machine-readable IP addresses"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "Names form a tree, read right to left. At the top sit the root servers. Below them, top-level domains like org. Then each domain has an authoritative server holding its real records.",
+      "data": {
+        "layers": [
+          {
+            "label": "Root servers",
+            "note": "top of the hierarchy",
+            "cue": "root"
+          },
+          {
+            "label": ".org servers",
+            "note": "top-level domain",
+            "cue": "top"
+          },
+          {
+            "label": "wikipedia.org",
+            "note": "authoritative name server",
+            "cue": "authoritative"
+          },
+          {
+            "label": "www.wikipedia.org",
+            "note": "the name you typed"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The hierarchy of domains descends from right to left",
+        "The top of the hierarchy is served by the root name servers",
+        "Each domain has at least one authoritative DNS server that publishes information about that domain"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Your computer hands the question to a recursive resolver, often your ISP's. It asks a root server, which doesn't answer. It just refers you to the org servers. Repeat, hop by hop, until an authoritative server answers.",
+      "data": {
+        "actors": [
+          {
+            "id": "r",
+            "label": "Resolver",
+            "icon": "search"
+          },
+          {
+            "id": "root",
+            "label": "Root",
+            "icon": "globe"
+          },
+          {
+            "id": "tld",
+            "label": ".org",
+            "icon": "server"
+          },
+          {
+            "id": "auth",
+            "label": "Authority",
+            "icon": "database"
+          }
+        ],
+        "messages": [
+          {
+            "from": "r",
+            "to": "root",
+            "label": "www.wikipedia.org?",
+            "cue": "asks"
+          },
+          {
+            "from": "root",
+            "to": "r",
+            "label": "ask .org",
+            "cue": "refers",
+            "dashed": true
+          },
+          {
+            "from": "r",
+            "to": "tld",
+            "label": "www.wikipedia.org?",
+            "cue": "Repeat"
+          },
+          {
+            "from": "tld",
+            "to": "r",
+            "label": "ask wikipedia.org",
+            "dashed": true
+          },
+          {
+            "from": "r",
+            "to": "auth",
+            "label": "www.wikipedia.org?",
+            "cue": "hop"
+          },
+          {
+            "from": "auth",
+            "to": "r",
+            "label": "IP address",
+            "cue": "answers",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "Internet service providers (ISP) typically provide recursive and caching name servers for their customers.",
+        "the root servers do not answer directly, but respond with a referral to more authoritative servers",
+        "iteratively repeats this process until it receives an authoritative answer"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "Lots of hops, so caching does the heavy lifting. Every answer carries a time to live, set by the domain's admin. One to five days is typical. Until then, resolvers reuse it.",
+      "data": {
+        "value": "1-5 days",
+        "label": "typical time to live for a record",
+        "bars": [
+          {
+            "label": "Browser cache",
+            "value": 0.1,
+            "display": "~1 min"
+          },
+          {
+            "label": "Typical record",
+            "value": 5,
+            "display": "1-5 days"
+          },
+          {
+            "label": "Mail, NS hosts",
+            "value": 14,
+            "display": "1-2 wks"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Each DNS query result comes with a time to live (TTL), which indicates how long the information remains valid",
+        "with 1 to 5 days as typical values, and 1 to 2 weeks for records such as addresses of mail hosts",
+        "These caches typically use very short caching times on the order of one minute."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "takeaway_card",
+      "narration": "So, a lookup walks the tree from root to authority, and caches skip most of that walk. The flip side? Change a record, and the old one lingers until every cache expires.",
+      "data": {
+        "takeaway": "A lookup walks the tree from root to authority; caches skip the walk, so changes wait for TTLs to expire."
+      },
+      "source_quotes": [
+        "root name servers actually are involved in only a relatively small fraction of all requests",
+        "changes to DNS records do not propagate throughout the network immediately, but require all caches to expire"
+      ]
+    }
+  ]
+}
