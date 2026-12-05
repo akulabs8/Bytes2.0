@@ -110,6 +110,9 @@ export type Avatar = {
   beard?: "stubble" | "short" | "full" | null;
   mustache?: boolean;
   brows?: "normal" | "thick";
+  face?: "round" | "oval";
+  eye_shape?: "round" | "almond";
+  expression?: "smile" | "smirk";
   headphones?: boolean;
   outfit?: "tee" | "hoodie" | "zip_hoodie" | "shirt" | "kurta";
   outfit_color?: string | null;

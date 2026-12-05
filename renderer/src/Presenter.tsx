@@ -51,7 +51,7 @@ const Hair: React.FC<{ a: Required<Avatar>; layer: "back" | "front" }> = ({ a, l
         <g fill={c}>
           <path d="M64 112 Q66 92 70 84 L70 118 Z" opacity={0.55} />
           <path d="M186 112 Q184 92 180 84 L180 118 Z" opacity={0.55} />
-          <path d="M64 100 Q58 42 128 38 Q194 44 186 98 Q180 80 166 74 Q170 88 160 92 Q138 74 112 84 Q96 94 76 92 Q68 94 64 100 Z" />
+          <path d="M66 104 Q56 34 130 32 Q196 36 186 100 Q182 78 170 70 Q172 84 164 88 Q150 70 128 76 Q120 92 104 94 Q110 82 104 78 Q92 92 72 92 Q68 96 66 104 Z" />
         </g>
       );
     case "short":
@@ -108,34 +108,81 @@ const Outfit: React.FC<{ a: Required<Avatar>; color: string }> = ({ a, color }) 
   </g>
 );
 
-const Face: React.FC<{ a: Required<Avatar>; level: number; blink: number; brow: number }> = ({ a, level, blink, brow }) => {
+const HEAD = {
+  round: "M63 116 Q63 44 125 44 Q187 44 187 116 Q187 188 125 188 Q63 188 63 116 Z",
+  // longer face, defined jaw and chin
+  oval: "M69 104 Q69 40 125 40 Q181 40 181 104 L179 140 Q174 186 125 198 Q76 186 71 140 Z",
+};
+
+const Eye: React.FC<{ a: Required<Avatar>; x: number; blink: number; id: string }> = ({ a, x, blink, id }) => {
+  if (a.eye_shape !== "almond")
+    return (
+      <g transform={`translate(${x} 112) scale(1 ${blink})`}>
+        <ellipse cx="0" cy="0" rx="11" ry="12" fill="#fff" />
+        <circle cx="1" cy="1" r="7" fill={a.eyes} />
+        <circle cx="3" cy="-2" r="2.2" fill="#fff" />
+      </g>
+    );
+  const shape = "M-16 1 Q0 -11 16 0 Q2 9 -16 1 Z"; // relaxed, slightly hooded almond
+  return (
+    <g transform={`translate(${x} 114) scale(1 ${blink})`}>
+      <clipPath id={id}>
+        <path d={shape} />
+      </clipPath>
+      <path d={shape} fill="#F4EEE6" />
+      <g clipPath={`url(#${id})`}>
+        <circle cx="1" cy="1.5" r="7.5" fill={a.eyes} />
+        <circle cx="1" cy="1.5" r="3.4" fill="#120C09" />
+        <circle cx="3.5" cy="-1" r="1.8" fill="#fff" />
+        <path d="M-18 -14 L18 -14 L18 -4 Q0 -10 -18 -3 Z" fill={shade(a.skin, -0.06)} />
+      </g>
+      <path d="M-17 1 Q0 -11 17 -1" fill="none" stroke="#1A1210" strokeWidth={3.2} strokeLinecap="round" />
+    </g>
+  );
+};
+
+const Face: React.FC<{ a: Required<Avatar>; level: number; blink: number; brow: number; uid: string }> = ({ a, level, blink, brow, uid }) => {
   const skinDark = shade(a.skin, -0.12);
+  const oval = a.face === "oval";
   const open = level > 0.06;
   const mh = 8 + level * 22;
+  const my = oval ? 166 : 160; // mouth line
+  const browColor = a.hair === "bald" ? skinDark : a.hair_color;
+  const thick = a.brows === "thick";
   return (
     <g>
-      <rect x="106" y="168" width="38" height="44" rx="12" fill={skinDark} />
-      <ellipse cx="62" cy="122" rx="10" ry="15" fill={skinDark} />
-      <ellipse cx="188" cy="122" rx="10" ry="15" fill={skinDark} />
-      <ellipse cx="125" cy="116" rx="62" ry="72" fill={a.skin} />
+      <rect x="106" y="170" width="38" height="44" rx="12" fill={skinDark} />
+      <ellipse cx={oval ? 67 : 62} cy="120" rx="9" ry="15" fill={skinDark} />
+      <ellipse cx={oval ? 183 : 188} cy="120" rx="9" ry="15" fill={skinDark} />
+      <path d={HEAD[a.face]} fill={a.skin} />
       {a.beard ? (
         <path
-          d={a.beard === "full" ? "M64 120 Q66 196 125 204 Q184 196 186 120 Q176 172 125 176 Q74 172 64 120 Z" : "M70 140 Q76 192 125 196 Q174 192 180 140 Q168 178 125 180 Q82 178 70 140 Z"}
+          d={
+            a.beard === "full"
+              ? "M66 112 Q66 196 125 206 Q184 196 184 112 Q178 170 125 176 Q72 170 66 112 Z"
+              : oval
+                ? // boxed beard: jawline and chin, cheeks clear
+                  "M72 122 L72 142 Q78 186 125 199 Q172 186 178 142 L178 122 Q177 152 167 168 Q153 184 136 188 Q125 184 114 188 Q97 184 83 168 Q73 152 72 122 Z M119 176 Q125 173 131 176 L129 184 Q125 186 121 184 Z"
+                : "M70 140 Q76 192 125 196 Q174 192 180 140 Q168 178 125 180 Q82 178 70 140 Z"
+          }
           fill={a.hair_color}
-          opacity={a.beard === "stubble" ? 0.35 : a.beard === "short" ? 0.82 : 0.95}
+          opacity={a.beard === "stubble" ? 0.35 : a.beard === "short" ? 0.62 : 0.95}
         />
       ) : null}
-      {/* eyes */}
-      {[100, 150].map((x) => (
-        <g key={x} transform={`translate(${x} 112) scale(1 ${blink})`}>
-          <ellipse cx="0" cy="0" rx="11" ry="12" fill="#fff" />
-          <circle cx="1" cy="1" r="7" fill={a.eyes} />
-          <circle cx="3" cy="-2" r="2.2" fill="#fff" />
+      <Eye a={a} x={oval ? 103 : 100} blink={blink} id={`${uid}-l`} />
+      <Eye a={a} x={oval ? 147 : 150} blink={blink} id={`${uid}-r`} />
+      {/* brows: thick ones are filled shapes, heavier at the inner end */}
+      {thick ? (
+        <g fill={browColor} transform={`translate(0 ${-brow})`}>
+          <path d="M82 95 Q98 83 119 91 L119 98 Q99 91 84 101 Z" />
+          <path d="M168 95 Q152 83 131 91 L131 98 Q151 91 166 101 Z" />
         </g>
-      ))}
-      {/* brows */}
-      <path d={`M86 ${92 - brow} Q100 ${84 - brow} 114 ${90 - brow}`} stroke={a.hair === "bald" ? skinDark : a.hair_color} strokeWidth={a.brows === "thick" ? 9 : 5} fill="none" strokeLinecap="round" />
-      <path d={`M136 ${90 - brow} Q150 ${84 - brow} 164 ${92 - brow}`} stroke={a.hair === "bald" ? skinDark : a.hair_color} strokeWidth={a.brows === "thick" ? 9 : 5} fill="none" strokeLinecap="round" />
+      ) : (
+        <g stroke={browColor} strokeWidth={5} fill="none" strokeLinecap="round">
+          <path d={`M86 ${92 - brow} Q100 ${84 - brow} 114 ${90 - brow}`} />
+          <path d={`M136 ${90 - brow} Q150 ${84 - brow} 164 ${92 - brow}`} />
+        </g>
+      )}
       {a.glasses === "round" ? (
         <g fill="none" stroke="#1E293B" strokeWidth={4}>
           <circle cx="100" cy="112" r="19" />
@@ -150,19 +197,34 @@ const Face: React.FC<{ a: Required<Avatar>; level: number; blink: number; brow: 
         </g>
       ) : null}
       {/* nose */}
-      <path d="M125 120 Q119 140 127 142" stroke={skinDark} strokeWidth={4} fill="none" strokeLinecap="round" />
-      {a.mustache ? <path d="M104 156 Q125 146 146 156 Q125 160 104 156 Z" fill={a.hair_color} /> : null}
+      {oval ? (
+        <g fill="none" stroke={skinDark} strokeWidth={3.5} strokeLinecap="round">
+          <path d="M121 112 Q117 136 116 142" />
+          <path d="M114 144 Q119 152 125 150 Q131 152 136 144" />
+        </g>
+      ) : (
+        <path d="M125 120 Q119 140 127 142" stroke={skinDark} strokeWidth={4} fill="none" strokeLinecap="round" />
+      )}
+      {a.mustache ? (
+        <path d={oval ? "M103 161 Q113 154 125 157 Q137 154 147 160 Q137 161 125 161 Q113 162 103 161 Z" : "M104 156 Q125 146 146 156 Q125 160 104 156 Z"} fill={a.hair_color} />
+      ) : null}
       {/* mouth */}
       {open ? (
         <g>
-          <ellipse cx="125" cy={163 + mh / 3} rx={15 - level * 3} ry={mh / 2} fill="#5B1E1E" />
-          <ellipse cx="125" cy={163 + mh / 1.6} rx={8} ry={Math.max(1, mh / 5)} fill="#E77B7B" />
+          <ellipse cx="125" cy={my + 2 + mh / 3} rx={14 - level * 3} ry={mh / 2} fill="#4A1717" />
+          <ellipse cx="125" cy={my + 2 + mh / 1.6} rx={7} ry={Math.max(1, mh / 5)} fill="#D46A6A" />
         </g>
+      ) : a.expression === "smirk" ? (
+        <path d={`M110 ${my + 4} Q124 ${my + 10} 141 ${my - 1}`} stroke="#5A2424" strokeWidth={4.5} fill="none" strokeLinecap="round" />
       ) : (
-        <path d="M108 160 Q125 174 142 160" stroke="#7A2E2E" strokeWidth={5} fill="none" strokeLinecap="round" />
+        <path d={`M108 ${my} Q125 ${my + 14} 142 ${my}`} stroke="#7A2E2E" strokeWidth={5} fill="none" strokeLinecap="round" />
       )}
-      <circle cx="88" cy="146" r="9" fill="#F59E9E" opacity={0.14} />
-      <circle cx="162" cy="146" r="9" fill="#F59E9E" opacity={0.14} />
+      {!a.beard ? (
+        <g fill="#F59E9E" opacity={0.14}>
+          <circle cx="88" cy="146" r="9" />
+          <circle cx="162" cy="146" r="9" />
+        </g>
+      ) : null}
     </g>
   );
 };
@@ -176,6 +238,9 @@ const DEFAULTS: Required<Avatar> = {
   beard: null as unknown as "short",
   mustache: false,
   brows: "normal",
+  face: "round",
+  eye_shape: "round",
+  expression: "smile",
   headphones: false,
   outfit: "hoodie",
   outfit_color: null as unknown as string,
@@ -238,7 +303,7 @@ const Body: React.FC<Props & { level: number }> = ({ spec, accent, first, sceneS
           ) : null}
           <g transform={`rotate(${sway} 125 190)`}>
             <Hair a={a} layer="back" />
-            <Face a={a} level={level} blink={blink} brow={brow} />
+            <Face a={a} level={level} blink={blink} brow={brow} uid={`eye${sceneStartFrame}`} />
             <Hair a={a} layer="front" />
             {a.headphones ? (
               <g>

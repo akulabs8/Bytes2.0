@@ -4,12 +4,15 @@
     "skin": "#A8714F",
     "hair": "sweep",
     "hair_color": "#151111",
-    "eyes": "#2B1A12",
+    "eyes": "#3A2418",
     "brows": "thick",
     "beard": "short",
     "mustache": true,
     "headphones": true,
     "outfit": "zip_hoodie",
-    "outfit_color": "#B8B8B4"
+    "outfit_color": "#B8B8B4",
+    "face": "oval",
+    "eye_shape": "almond",
+    "expression": "smirk"
   }
 }

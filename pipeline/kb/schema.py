@@ -383,6 +383,9 @@ class Avatar(BaseModel):
     beard: Optional[Literal["stubble", "short", "full"]] = None
     mustache: bool = False
     brows: Literal["normal", "thick"] = "normal"
+    face: Literal["round", "oval"] = "round"
+    eye_shape: Literal["round", "almond"] = "round"
+    expression: Literal["smile", "smirk"] = "smile"
     headphones: bool = False
     outfit: Literal["tee", "hoodie", "zip_hoodie", "shirt", "kurta"] = "hoodie"
     outfit_color: Optional[str] = Field(default=None, description="Defaults to the reel accent")
