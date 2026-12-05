@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "title": "How Apple's Swift rewrite beat the C it replaced",
+  "source": {
+    "label": "Swift.org",
+    "url": "https://www.swift.org/blog/migrating-truetype-hinting-to-swift/"
+  },
+  "theme": {
+    "accent": "#0A84FF"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Font files can carry tiny programs, and Apple's interpreter for them was written in C. Risky. So Apple rewrote it in Swift... and it got faster.",
+      "data": {
+        "headline": "Rewriting C in Swift, and getting faster",
+        "kicker": "Swift at Apple"
+      },
+      "source_quotes": [
+        "TrueType fonts may contain programs the hinting engine runs through a bytecode interpreter",
+        "we rewrote its hinting interpreter from C to memory-safe Swift for the Fall 2025 releases"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "timeline",
+      "narration": "TrueType shipped with System 7 in 1991. Then fonts landed in PDFs in 1994, and on the web by 2008, so the interpreter faced untrusted fonts from anywhere. For Fall 2025, it moved to Swift.",
+      "data": {
+        "events": [
+          {
+            "time": "1991",
+            "label": "Ships with System 7",
+            "cue": "1991"
+          },
+          {
+            "time": "1994",
+            "label": "Embedded in PDFs",
+            "cue": "1994"
+          },
+          {
+            "time": "2008",
+            "label": "Embedded in web pages",
+            "cue": "2008"
+          },
+          {
+            "time": "Fall 2025",
+            "label": "Rewritten in Swift",
+            "cue": "Swift"
+          }
+        ]
+      },
+      "source_quotes": [
+        "released it with the launch of System 7 in 1991",
+        "TrueType became embeddable in PDF files in 1994 and in web pages in 2008",
+        "TrueType could now be exposed to untrusted fonts from anywhere on the internet"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Glyphs had to stay pixel-identical. So: unit tests with 99.7 percent coverage. Then a fuzzer shrank ten million PDFs to forty-two hundred, and 27 million glyphs were rendered and compared against C.",
+      "data": {
+        "stages": [
+          {
+            "label": "Unit tests",
+            "detail": "99.7% coverage, both versions",
+            "icon": "check",
+            "cue": "tests"
+          },
+          {
+            "label": "Fuzz the corpus",
+            "detail": "10M PDFs down to 4,200",
+            "icon": "search",
+            "cue": "fuzzer"
+          },
+          {
+            "label": "Render glyphs",
+            "detail": "27M glyphs, four transforms each",
+            "icon": "image",
+            "cue": "rendered"
+          },
+          {
+            "label": "Compare bitmaps",
+            "detail": "must match the C interpreter",
+            "icon": "code",
+            "cue": "compared"
+          }
+        ]
+      },
+      "source_quotes": [
+        "providing exhaustive (99.7%) code coverage for both",
+        "we used a fuzzer to minimize a corpus of 10 million PDF files down to 4,200 without any loss of code coverage",
+        "27 million glyphs that we rendered using four different transformations each, comparing the resulting bitmaps"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "code_spotlight",
+      "narration": "Then speed. Popping values off the interpreter's stack returned a fresh array, so every pop allocated. The fix: the caller passes a closure that borrows a Span of those elements. No heap, no copies.",
+      "data": {
+        "language": "swift",
+        "filename": "Stack.swift",
+        "code": "func pop(count n: Int) -> [Element] {\n  defer { items.removeLast(n) }\n  return Array(items.suffix(n))\n}\nfunc pop<R>(count n: Int,\n  _ op: (borrowing Span<Element>) -> R\n) -> R {\n  defer { items.removeLast(n) }\n  let top = items.span\n    .extracting(last: n)\n  return op(top)\n}",
+        "highlights": [
+          {
+            "startLine": 1,
+            "endLine": 4,
+            "cue": "array",
+            "note": "allocates a new array"
+          },
+          {
+            "startLine": 6,
+            "endLine": 6,
+            "cue": "borrows",
+            "note": "borrow the elements in place"
+          },
+          {
+            "startLine": 9,
+            "endLine": 11,
+            "cue": "heap",
+            "note": "no heap allocation, no copy"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The obvious implementation of this operation has to allocate space for the elements it returns",
+        "the caller passes a block that can operate on a slice of stack elements before they are removed",
+        "the interface structurally eliminated any need for heap allocations or element copying"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "The result? It's memory-safe, renders the same pixels, and runs thirteen percent faster than the old C on average. And no bugs have been reported since it was switched on.",
+      "data": {
+        "value": "13%",
+        "label": "faster than the C interpreter, on average",
+        "bars": []
+      },
+      "source_quotes": [
+        "On average, the Swift interpreter runs 13% faster than the C interpreter it replaced.",
+        "there have been no bugs reported against it since it was enabled"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So here's the lesson. Safe doesn't have to mean slow. Noncopyable types, Span, and a mountain of tests let Swift beat the C it replaced.",
+      "data": {
+        "takeaway": "Safe doesn't mean slow: noncopyable types, Span and exhaustive tests let Swift beat the C it replaced.",
+        "next": null
+      },
+      "source_quotes": [
+        "Code using noncopyable types, value types, and `Span` is both safe and fast by default"
+      ]
+    }
+  ]
+}

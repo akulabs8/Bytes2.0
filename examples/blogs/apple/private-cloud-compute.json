@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "title": "How Apple runs cloud AI it can't read",
+  "source": {
+    "label": "Apple Security Research",
+    "url": "https://security.apple.com/blog/private-cloud-compute/"
+  },
+  "theme": {
+    "accent": "#0A84FF"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A big cloud model has to read your request unencrypted. So how do you stop the operator, even Apple, from seeing it? Apple's answer: Private Cloud Compute.",
+      "data": {
+        "headline": "Cloud AI that even Apple can't read",
+        "kicker": "Apple Security Research"
+      },
+      "source_quotes": [
+        "it requires unencrypted access to the user's request and accompanying personal data",
+        "isn’t accessible to anyone other than the user — not even to Apple"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "Normal cloud security has three gaps. You can't verify a no-logging promise. You can't confirm which software is running. And admins get privileged access during outages.",
+      "data": {
+        "layers": [
+          {
+            "label": "Unverifiable logs",
+            "note": "no way to check promises",
+            "cue": "verify"
+          },
+          {
+            "label": "Opaque software",
+            "note": "can't confirm what's running",
+            "cue": "software"
+          },
+          {
+            "label": "Privileged access",
+            "note": "admins shell in during outages",
+            "cue": "admins"
+          }
+        ]
+      },
+      "source_quotes": [
+        "there is generally no way for security researchers to verify this promise",
+        "confirm that the service it’s connecting to is running an unmodified version of the software",
+        "these administrators can generally make use of highly privileged access to the service, such as via SSH"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "So PCC nodes drop the usual admin tools. No remote shell, no general-purpose logging. Only audited metrics leave the node. And every reboot wipes the data volume, since its keys are never saved.",
+      "data": {
+        "top": {
+          "title": "Typical server",
+          "badge": "bottleneck",
+          "points": [
+            "SSH during outages",
+            "General-purpose logging"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "PCC node",
+          "badge": "optimized",
+          "points": [
+            "No remote shell",
+            "Only audited metrics leave",
+            "Wiped on every reboot"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "we intentionally did not include remote shell or interactive debugging mechanisms on the PCC node",
+        "only pre-specified, structured, and audited logs and metrics can leave the node",
+        "The Secure Enclave randomizes the data volume’s encryption keys on every reboot"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "architecture",
+      "narration": "Now follow a request. Your device encrypts it to a few specific nodes. A third-party relay hides your IP. And the load balancer never learns who you are, so it can't target you.",
+      "data": {
+        "components": [
+          {
+            "id": "d",
+            "label": "iPhone",
+            "icon": "phone",
+            "group": null
+          },
+          {
+            "id": "r",
+            "label": "OHTTP relay",
+            "icon": "network",
+            "group": null
+          },
+          {
+            "id": "lb",
+            "label": "Load balancer",
+            "icon": "gateway",
+            "group": null
+          },
+          {
+            "id": "n1",
+            "label": "PCC node",
+            "icon": "server",
+            "group": "Trust boundary"
+          },
+          {
+            "id": "n2",
+            "label": "PCC node",
+            "icon": "server",
+            "group": "Trust boundary"
+          }
+        ],
+        "links": [
+          {
+            "from": "d",
+            "to": "r",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "r",
+            "to": "lb",
+            "label": "no IP",
+            "dashed": false
+          },
+          {
+            "from": "lb",
+            "to": "n1",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "lb",
+            "to": "n2",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "d",
+              "n1",
+              "n2"
+            ],
+            "cue": "encrypts",
+            "caption": "Encrypted to chosen nodes"
+          },
+          {
+            "focus": [
+              "r"
+            ],
+            "cue": "relay",
+            "caption": "Third party hides your IP"
+          },
+          {
+            "focus": [
+              "lb"
+            ],
+            "cue": "balancer",
+            "caption": "Routes without identity"
+          },
+          {
+            "focus": [
+              "n1",
+              "n2"
+            ],
+            "cue": "target",
+            "caption": "No way to target one user"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The PCC client on the user’s device then encrypts this request directly to the public keys of the PCC nodes",
+        "PCC requests go through an OHTTP relay — operated by a third party — which hides the device’s source IP address",
+        "as the load balancer has no identifying information about the user or device for which it’s choosing nodes, it cannot bias the set"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "Why trust the software? Apple publishes every production build to a public, append-only log. Each node attests to what it runs, and your device only sends its key if that matches the log.",
+      "data": {
+        "stages": [
+          {
+            "label": "Publish build",
+            "detail": "every production image goes public",
+            "icon": "file",
+            "cue": "publishes"
+          },
+          {
+            "label": "Log it",
+            "detail": "append-only, tamper-proof",
+            "icon": "book",
+            "cue": "log"
+          },
+          {
+            "label": "Node attests",
+            "detail": "proves which code it runs",
+            "icon": "server",
+            "cue": "attests"
+          },
+          {
+            "label": "Device checks",
+            "detail": "measurement must match the log",
+            "icon": "phone",
+            "cue": "matches"
+          }
+        ]
+      },
+      "source_quotes": [
+        "every production build of PCC publicly available for security research",
+        "Publishing the measurements of all code running on PCC in an append-only and cryptographically tamper-proof transparency log.",
+        "wrap its request payload key only to the public keys of those PCC nodes whose attested measurements match"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So here's the shift. Don't ask users to trust your promises. Make them enforceable in hardware and software, and let anyone check the code that's actually running.",
+      "data": {
+        "takeaway": "Don't ask for trust: make cloud privacy promises enforceable, and let researchers verify the exact code that runs.",
+        "next": null
+      },
+      "source_quotes": [
+        "Security and privacy guarantees are strongest when they are entirely technically enforceable",
+        "security researchers *must be able to verify* the security and privacy guarantees of Private Cloud Compute"
+      ]
+    }
+  ]
+}

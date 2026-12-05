@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "title": "How Apple built memory safety into the chip",
+  "source": {
+    "label": "Apple Security Research",
+    "url": "https://security.apple.com/blog/memory-integrity-enforcement/"
+  },
+  "theme": {
+    "accent": "#0A84FF"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "The known spyware chains against iPhone share one weakness: memory corruption bugs. So Apple spent five years building a defense into the silicon itself. It's called Memory Integrity Enforcement.",
+      "data": {
+        "headline": "Memory safety, built into the chip",
+        "kicker": "Apple Security Research"
+      },
+      "source_quotes": [
+        "Known mercenary spyware chains used against iOS share a common denominator with those targeting Windows and Android: they exploit memory safety vulnerabilities",
+        "an unprecedented design and engineering effort, spanning half a decade"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "It stacks three layers. Secure allocators place memory by type. EMTE, the chip's tag checker, runs synchronously. And tag confidentiality keeps those tags secret, even from speculative attacks.",
+      "data": {
+        "layers": [
+          {
+            "label": "Secure allocators",
+            "note": "place memory by type",
+            "cue": "allocators"
+          },
+          {
+            "label": "EMTE, synchronous",
+            "note": "hardware checks every tag",
+            "cue": "EMTE"
+          },
+          {
+            "label": "Tag confidentiality",
+            "note": "tags stay secret",
+            "cue": "confidentiality"
+          }
+        ]
+      },
+      "source_quotes": [
+        "all of which use type information to decide how to organize memory allocations",
+        "Enhanced Memory Tagging Extension (EMTE) in synchronous mode",
+        "to guard the confidentiality of EMTE tags — including against side-channel and speculative-execution attacks"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Here's the trick. Neighboring blocks get different tags. Overflow into the next block, and the tags don't match, so the hardware blocks it. Freed memory gets retagged, so a stale pointer is blocked too.",
+      "data": {
+        "actors": [
+          {
+            "id": "a",
+            "label": "Allocator",
+            "icon": "storage"
+          },
+          {
+            "id": "p",
+            "label": "Pointer",
+            "icon": "code"
+          },
+          {
+            "id": "h",
+            "label": "Tag checker",
+            "icon": "cpu"
+          }
+        ],
+        "messages": [
+          {
+            "from": "a",
+            "to": "p",
+            "label": "distinct tags",
+            "cue": "neighboring"
+          },
+          {
+            "from": "p",
+            "to": "h",
+            "label": "overflowing access",
+            "cue": "Overflow"
+          },
+          {
+            "from": "h",
+            "to": "p",
+            "label": "blocked",
+            "cue": "blocks",
+            "dashed": true
+          },
+          {
+            "from": "a",
+            "to": "p",
+            "label": "retag on reuse",
+            "cue": "retagged"
+          },
+          {
+            "from": "p",
+            "to": "h",
+            "label": "stale tag",
+            "cue": "stale"
+          },
+          {
+            "from": "h",
+            "to": "p",
+            "label": "blocked",
+            "cue": "blocked",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "the allocator is responsible for using different tags for neighboring allocations",
+        "The allocator is also responsible for retagging memory as it gets reused for other purposes"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Why not Arm's original MTE? Its async mode left a race window, and it skipped untagged memory like globals. Apple's version is always synchronous, and untagged memory needs the right tag.",
+      "data": {
+        "top": {
+          "title": "Original MTE",
+          "badge": "bottleneck",
+          "points": [
+            "Async mode leaves a race window",
+            "Globals go unchecked"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "MIE with EMTE",
+          "badge": "optimized",
+          "points": [
+            "Strictly synchronous, always on",
+            "Untagged access needs a tag"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "In the latter mode, memory corruption doesn’t immediately raise an exception, leaving a race window open for attackers",
+        "access to non-tagged memory, such as global variables, is not checked by the hardware",
+        "accessing non-tagged memory from a tagged memory region requires knowing that region’s tag"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "Did it hold up? Apple's offensive team attacked it from 2020 to 2025, ending on prototype chips. Rebuilding real exploit chains around it? They couldn't manage a single one.",
+      "data": {
+        "value": "5 years",
+        "label": "of in-house attacks before launch",
+        "bars": []
+      },
+      "source_quotes": [
+        "From 2020 to 2025, they continuously analyzed and attacked the system",
+        "and eventually on new hardware prototypes",
+        "Even with substantial effort, we could not rebuild any of these chains to work around MIE."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So: allocators keep types apart, and tags guard each block inside a type bucket. Attackers hit that wall early, and one broken step can sink the whole chain.",
+      "data": {
+        "takeaway": "Typed allocators keep memory apart, hardware tags guard each block, so exploits hit a wall early.",
+        "next": null
+      },
+      "source_quotes": [
+        "use EMTE to protect only smaller individual allocations within a type bucket, which software allocators can’t defend on their own",
+        "This leads to fragile chains where breaking just one step is often enough to invalidate the entire exploit strategy"
+      ]
+    }
+  ]
+}

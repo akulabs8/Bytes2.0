@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "title": "How Apple's kernel defuses use-after-free bugs",
+  "source": {
+    "label": "Apple Security Research",
+    "url": "https://security.apple.com/blog/towards-the-next-generation-of-xnu-memory-safety/"
+  },
+  "theme": {
+    "accent": "#0A84FF"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Most kernel memory exploits lean on one trick: making the same bytes mean two types. Apple's kernel allocator, kalloc type, is built to make that trick unreliable.",
+      "data": {
+        "headline": "How Apple's kernel defuses use-after-free bugs",
+        "kicker": "Apple Security Research"
+      },
+      "source_quotes": [
+        "Almost all attacks hinge at some point on establishing a type confusion",
+        "design an allocator that makes exploiting most memory corruption vulnerabilities inherently unreliable"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "Here's the classic recipe. Spray objects. Free one, leaving a dangling pointer. Free the rest so the chunk empties. Squeeze memory until the page is reclaimed. Refill that address with another type.",
+      "data": {
+        "stages": [
+          {
+            "label": "Spray objects",
+            "detail": "many of the buggy type",
+            "icon": "container",
+            "cue": "Spray"
+          },
+          {
+            "label": "Trigger the UAF",
+            "detail": "a dangling pointer survives",
+            "icon": "alert",
+            "cue": "dangling"
+          },
+          {
+            "label": "Empty the chunk",
+            "detail": "free all the neighbors",
+            "icon": "storage",
+            "cue": "empties"
+          },
+          {
+            "label": "Memory pressure",
+            "detail": "zone GC returns the page",
+            "icon": "cpu",
+            "cue": "Squeeze"
+          },
+          {
+            "label": "Reallocate",
+            "detail": "new type, same address",
+            "icon": "database",
+            "cue": "refill"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Trigger the UAF vulnerability to free one of those objects while there’s still a dangling reference to it.",
+        "Create memory pressure, so that the zone GC returns the virtual page containing the dangling object to the system.",
+        "Allocate a large number of objects of some other type to reclaim the address of the dangling object"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Why does that pay off? Picture an iovec, whose first field is a pointer, over a timespec, whose first field is just a number. Set the number, and you've aimed the pointer anywhere in the kernel.",
+      "data": {
+        "top": {
+          "title": "Read as iovec",
+          "badge": "bottleneck",
+          "points": [
+            "First field is a pointer",
+            "Kernel reads through it"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Read as timespec",
+          "badge": "neutral",
+          "points": [
+            "Same bytes are plain data",
+            "Attacker sets them freely"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "the first pointer-sized region of this memory location as both a pointer (`iovec.iov_base`) and a data field (`timespec.tv_sec`)",
+        "the attacker gains the capability to access any memory location in the kernel address space"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "timeline",
+      "narration": "Apple closed this off in steps. iOS 14 stopped zones reusing each other's addresses and gave pure data its own heap. 14.5 moved allocator metadata out of freed memory. iOS 15 added kalloc type.",
+      "data": {
+        "events": [
+          {
+            "time": "iOS 14",
+            "label": "No address reuse across zones",
+            "cue": "reusing"
+          },
+          {
+            "time": "iOS 14",
+            "label": "Pure data gets its own heap",
+            "cue": "data"
+          },
+          {
+            "time": "iOS 14.5",
+            "label": "Freelist becomes external bitmap",
+            "cue": "metadata"
+          },
+          {
+            "time": "iOS 15",
+            "label": "Type-segregated zones arrive",
+            "cue": "kalloc"
+          }
+        ]
+      },
+      "source_quotes": [
+        "preventing virtual address reuse across zones and separating pure-data allocations from the rest",
+        "we replaced this freelist with an external bitmap that stores the allocation state of each element",
+        "to provide type-based segregation for general purpose allocations within each size class"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "code_spotlight",
+      "narration": "How does it sort types? The compiler gives each a signature, marking every 8 bytes as pointer or data. An iovec is one, two. At boot, they're spread randomly across 200 zones.",
+      "data": {
+        "language": "c",
+        "filename": "signature",
+        "code": "struct iovec {\n  char  *iov_base; // pointer -> 1\n  size_t iov_len;  // data    -> 2\n};\n\n// __builtin_xnu_type_signature(\n//   struct iovec) == \"12\"",
+        "highlights": [
+          {
+            "startLine": 2,
+            "endLine": 2,
+            "cue": "pointer",
+            "note": "pointer granule is 1"
+          },
+          {
+            "startLine": 3,
+            "endLine": 3,
+            "cue": "data",
+            "note": "data granule is 2"
+          },
+          {
+            "startLine": 6,
+            "endLine": 7,
+            "cue": "two",
+            "note": "signature reads \"12\""
+          }
+        ]
+      },
+      "source_quotes": [
+        "would have a signature of \"12,\" meaning the first 8 bytes hold a pointer and the second 8 bytes hold a data value",
+        "we decided on a budget of 200 zones total",
+        "we evenly and randomly distribute the unique signature groups"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So here's the idea. Keep each address within one bucket of types, and a dangling pointer has few useful types to confuse. Stop the exploit early.",
+      "data": {
+        "takeaway": "Keep each address within one bucket of types, and a use-after-free runs out of useful type confusions.",
+        "next": null
+      },
+      "source_quotes": [
+        "It’s best to mitigate these attacks as early in the chain as possible",
+        "drastically reducing the number of UAF reallocation candidates for any given type"
+      ]
+    }
+  ]
+}

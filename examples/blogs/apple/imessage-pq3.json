@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "title": "Why iMessage keeps rotating post-quantum keys",
+  "source": {
+    "label": "Apple Security Research",
+    "url": "https://security.apple.com/blog/imessage-pq3/"
+  },
+  "theme": {
+    "accent": "#0A84FF"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "What if someone's saving your encrypted messages for a quantum computer that doesn't exist yet? That's why Apple rebuilt iMessage's cryptography from scratch. It's called PQ3.",
+      "data": {
+        "headline": "Why iMessage keeps rotating quantum-safe keys",
+        "kicker": "Apple Security Research"
+      },
+      "source_quotes": [
+        "we rebuilt the iMessage cryptographic protocol from the ground up"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "timeline",
+      "narration": "The attack's simple. Collect encrypted traffic now, since storage is cheap. Keep it for years. Once a big enough quantum computer shows up, decrypt the archive. It's called harvest now, decrypt later.",
+      "data": {
+        "events": [
+          {
+            "time": "Today",
+            "label": "Collect encrypted traffic",
+            "cue": "Collect"
+          },
+          {
+            "time": "Years",
+            "label": "Keep it on cheap storage",
+            "cue": "Keep"
+          },
+          {
+            "time": "Someday",
+            "label": "A quantum computer arrives",
+            "cue": "quantum"
+          },
+          {
+            "time": "Then",
+            "label": "Decrypt the archive",
+            "cue": "decrypt"
+          }
+        ]
+      },
+      "source_quotes": [
+        "such attackers can collect large amounts of today’s encrypted data and file it all away for future reference",
+        "they can retain it until they acquire a quantum computer that can decrypt it in the future"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "Apple ranks messengers by level. Zero: no default end-to-end encryption. One: encrypted, not quantum-safe. Two adds post-quantum keys at setup. Three keeps using them as the chat goes on.",
+      "data": {
+        "layers": [
+          {
+            "label": "Level 0",
+            "note": "no default end-to-end encryption",
+            "cue": "zero"
+          },
+          {
+            "label": "Level 1",
+            "note": "encrypted, not quantum-safe",
+            "cue": "one"
+          },
+          {
+            "label": "Level 2",
+            "note": "post-quantum keys at setup",
+            "cue": "two"
+          },
+          {
+            "label": "Level 3 · PQ3",
+            "note": "post-quantum setup and rekeying",
+            "cue": "three"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Most existing messaging apps fall either into Level 0 — no end-to-end encryption by default and no quantum security",
+        "At Level 2, the application of post-quantum cryptography is limited to the initial key establishment",
+        "post-quantum cryptography is used to secure both the initial key establishment and the ongoing message exchange"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "How does the first message work? Each device registers a Kyber key with Apple's directory. A sender fetches the receiver's keys and encrypts quantum-safely right away, even if they're offline.",
+      "data": {
+        "actors": [
+          {
+            "id": "r",
+            "label": "Receiver",
+            "icon": "phone"
+          },
+          {
+            "id": "i",
+            "label": "Apple IDS",
+            "icon": "server"
+          },
+          {
+            "id": "s",
+            "label": "Sender",
+            "icon": "phone"
+          }
+        ],
+        "messages": [
+          {
+            "from": "r",
+            "to": "i",
+            "label": "Kyber public key",
+            "cue": "registers"
+          },
+          {
+            "from": "s",
+            "to": "i",
+            "label": "look up receiver",
+            "cue": "fetches"
+          },
+          {
+            "from": "i",
+            "to": "s",
+            "label": "receiver's keys",
+            "cue": "keys",
+            "dashed": true
+          },
+          {
+            "from": "s",
+            "to": "r",
+            "label": "PQ-keyed message",
+            "cue": "offline"
+          }
+        ]
+      },
+      "source_quotes": [
+        "we chose to use Kyber post-quantum public keys",
+        "registered with Apple’s Identity Directory Service (IDS)",
+        "generate post-quantum encryption keys for the very first message, even if the receiver is offline"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Then the keys keep changing. A fresh elliptic curve key rides along with every reply. The Kyber key is much bigger, so it rotates periodically. It's hybrid, so attackers must break both.",
+      "data": {
+        "top": {
+          "title": "Elliptic curve key",
+          "badge": "neutral",
+          "points": [
+            "Sent with every reply",
+            "Classical ECDH"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Post-quantum key",
+          "badge": "optimized",
+          "points": [
+            "Sent periodically",
+            "Much larger on the wire",
+            "Heals after key compromise"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "A new public key based on Elliptic Curve Diffie-Hellman (ECDH) is transmitted inline with every response.",
+        "we designed the quantum-secure rekeying to happen periodically rather than with every message",
+        "defeating PQ3 security requires defeating both the existing, classical ECC cryptography and the new post-quantum primitives"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So here's the lesson. A quantum-safe handshake isn't enough on its own. Keep rotating post-quantum keys, and one stolen key only exposes a slice of the conversation.",
+      "data": {
+        "takeaway": "Don't stop at a quantum-safe handshake: keep rotating post-quantum keys so one stolen key exposes only a slice.",
+        "next": null
+      },
+      "source_quotes": [
+        "the post-quantum keys need to change on an ongoing basis",
+        "limiting how many past and future messages can be decrypted with a single compromised key"
+      ]
+    }
+  ]
+}
