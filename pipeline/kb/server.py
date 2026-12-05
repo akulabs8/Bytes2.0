@@ -117,7 +117,7 @@ def _run_verify(job: Job) -> None:
 
 
 def _pipeline(job: Job, req: CreateJob) -> None:
-    from .narrate import narrate_scene, narrate_scenes, pick_voice
+    from .narrate import keep_presenter, narrate_scene, narrate_scenes, pick_voice
 
     try:
         theme = Theme(accent=req.accent or None, watermark=req.watermark or None)
@@ -171,6 +171,7 @@ def _pipeline(job: Job, req: CreateJob) -> None:
             job.say("verify", "No source attached; checked animation cues only")
 
         sb.voice = pick_voice(sb)
+        keep_presenter(sb)
         job.say("narrate", f"Recording the voiceover ({sb.voice})…")
         if sb.voice.startswith("chatterbox"):
             narrate_scenes(sb.scenes, job.dir, sb.voice)  # one batch: the model loads once

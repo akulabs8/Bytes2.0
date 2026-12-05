@@ -101,10 +101,30 @@ def test_presenter_voice_is_used(tmp_path, monkeypatch):
     sb = _sb("consistent-hashing/storyboard.json")
     sb.voice = None
     sb.presenter = Presenter(voice="chatterbox:me")
-    assert pick_voice(sb) != "chatterbox:me"  # no sample on this machine: fall back to the pool
+    assert pick_voice(sb) != "chatterbox:me"  # no sample on this machine: not in the pool
     (tmp_path / "me.wav").write_bytes(b"")
-    assert pick_voice(sb) == "chatterbox:me"
+    seen = set()
+    for i in range(40):  # with a sample, the presenter's voice joins the rotation
+        sb.title, sb.voice = f"Reel {i}", None
+        seen.add(pick_voice(sb))
+    assert "chatterbox:me" in seen and len(seen) > 1
     assert pick_voice(sb, "kokoro:af_heart") == "kokoro:af_heart"
+
+
+def test_presenter_only_with_own_voice():
+    from kb.narrate import keep_presenter
+    from kb.schema import Presenter
+
+    sb = _sb("consistent-hashing/storyboard.json")
+    sb.presenter, sb.voice = Presenter(voice="chatterbox:me"), "kokoro:af_heart"
+    keep_presenter(sb)
+    assert sb.presenter is None
+    sb.presenter, sb.voice = Presenter(voice="chatterbox:me"), "chatterbox:me"
+    keep_presenter(sb)
+    assert sb.presenter is not None
+    sb.presenter, sb.voice = Presenter(), "kokoro:af_heart"  # no own voice: shown with any voice
+    keep_presenter(sb)
+    assert sb.presenter is not None
 
 
 def test_stage_presenter_copies_photo(tmp_path):

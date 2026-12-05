@@ -79,15 +79,15 @@ def available(spec: str) -> bool:
 
 def pick_voice(sb: Storyboard, override: str | None = None) -> str:
     """The reel's voice: explicit choice first, else a stable pick from the pool."""
-    want = override or sb.voice
-    if not want and sb.presenter and sb.presenter.voice and available(sb.presenter.voice):
-        want = sb.presenter.voice  # the presenter speaks in their own voice
-    want = want or os.environ.get("KB_VOICE")
+    want = override or sb.voice or os.environ.get("KB_VOICE")
     if want:
         return normalize(want)
     if os.environ.get("KB_TTS") == "piper":
         return f"piper:{DEFAULT_VOICE}"
-    pool = [v for v in VOICE_POOL if available(v)] or [f"piper:{DEFAULT_VOICE}"]
+    pool = [v for v in VOICE_POOL if available(v)]
+    if sb.presenter and sb.presenter.voice and available(sb.presenter.voice):
+        pool.insert(0, normalize(sb.presenter.voice))  # the presenter's own voice joins the rotation
+    pool = pool or [f"piper:{DEFAULT_VOICE}"]
     key = sb.series.id if sb.series else sb.title
     return pool[zlib.crc32(key.encode()) % len(pool)]
 
@@ -265,8 +265,16 @@ def narrate_scene(scene, job_dir: Path, voice: str, pronunciations: dict[str, st
     narrate_scenes([scene], job_dir, voice, pronunciations)
 
 
+def keep_presenter(sb: Storyboard) -> None:
+    """A presenter with their own voice only appears in reels spoken in that voice."""
+    p = sb.presenter
+    if p and p.voice and sb.voice and normalize(p.voice) != normalize(sb.voice):
+        sb.presenter = None
+
+
 def narrate(sb: Storyboard, job_dir: Path, voice: str | None = None, pronunciations: dict[str, str] | None = None) -> Storyboard:
     """Voices every scene, fills scene.audio + scene.captions, and records the reel's voice."""
     sb.voice = pick_voice(sb, voice)
+    keep_presenter(sb)
     narrate_scenes(sb.scenes, job_dir, sb.voice, pronunciations)
     return sb
