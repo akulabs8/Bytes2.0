@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "title": "CRDTs: replicas that always merge",
+  "source": {
+    "label": "Wikipedia: Conflict-free replicated data type",
+    "url": "https://en.wikipedia.org/wiki/Conflict-free_replicated_data_type"
+  },
+  "theme": {
+    "accent": "#14B8A6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Two people edit the same data on different machines, at once, with no coordination. Whose change wins? A CRDT has the merge built in.",
+      "data": {
+        "headline": "Replicas that merge without conflicts",
+        "kicker": "Distributed data"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "A CRDT is a data structure copied across machines, with three promises. Any replica can update on its own. The type itself resolves conflicts. And every replica eventually converges.",
+      "data": {
+        "layers": [
+          {
+            "label": "Update anywhere",
+            "note": "No coordination needed",
+            "cue": "update"
+          },
+          {
+            "label": "Built-in merge",
+            "note": "The type resolves conflicts",
+            "cue": "resolves"
+          },
+          {
+            "label": "Always converge",
+            "note": "Replicas end up agreeing",
+            "cue": "converges"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The application can update any replica independently, concurrently and without coordinating with other replicas.",
+        "An algorithm (itself part of the data type) automatically resolves any inconsistencies that might occur.",
+        "they are guaranteed to eventually converge"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Most systems try to prevent concurrent updates. CRDTs go optimistic instead. Let every update through, and merge later. That works because these types can always merge cleanly.",
+      "data": {
+        "top": {
+          "title": "Prevent",
+          "badge": "neutral",
+          "points": [
+            "Block concurrent updates",
+            "Coordinate before writing"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Optimistic",
+          "badge": "optimized",
+          "points": [
+            "Let every update through",
+            "Merge replicas later"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "much of distributed computing focuses on the problem of how to prevent concurrent updates to replicated data",
+        "where all concurrent updates are allowed to go through",
+        "it is always possible to merge or resolve concurrent updates on different replicas of the data structure without conflicts"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "code_spotlight",
+      "narration": "The classic is a grow-only counter. Each node bumps only its own slot. The value is the sum. To merge, take the max per slot, so duplicates and reordering don't matter.",
+      "data": {
+        "language": "python",
+        "filename": "G-Counter",
+        "code": "increment()\n  let g = myId()\n  P[g] := P[g] + 1\nquery value()\n  let v = Σi P[i]\nmerge (X, Y)\n  Z.P[i] = max(X.P[i], Y.P[i])",
+        "highlights": [
+          {
+            "startLine": 1,
+            "endLine": 3,
+            "cue": "bumps",
+            "note": "Each node owns one slot"
+          },
+          {
+            "startLine": 4,
+            "endLine": 5,
+            "cue": "sum",
+            "note": "Value: add up all slots"
+          },
+          {
+            "startLine": 6,
+            "endLine": 7,
+            "cue": "max",
+            "note": "Merge: keep the bigger count"
+          }
+        ]
+      },
+      "source_quotes": [
+        "which it increments locally",
+        "The merge function is commutative, associative, and idempotent.",
+        "invariant under package re-ordering and duplication"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Two flavours. State-based ones ship their whole state. Simple, gossip is enough, but costly. Operation-based ones ship small operations, but each must arrive exactly once, in causal order.",
+      "data": {
+        "top": {
+          "title": "State-based",
+          "badge": "neutral",
+          "points": [
+            "Send full state, then merge",
+            "Gossip is enough",
+            "Can be costly"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Op-based",
+          "badge": "neutral",
+          "points": [
+            "Send small operations",
+            "No drops or duplicates",
+            "Delivered in causal order"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "their only requirement from the communication substrate is some kind of gossip protocol",
+        "operation-based CRDTs transmit only the update operations, which are typically small",
+        "that the operations are not dropped or duplicated when transmitted to the other replicas, and that they are delivered in causal order"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So a CRDT bakes the merge into the data type. Updates go anywhere, and replicas still agree. Redis and Riak ship them.",
+      "data": {
+        "takeaway": "Build the merge into the data type, and replicas can update freely yet always converge."
+      },
+      "source_quotes": [
+        "The NoSQL distributed databases Redis, Riak and Cosmos DB have CRDT data types."
+      ]
+    }
+  ]
+}

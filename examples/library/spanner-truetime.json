@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "title": "Spanner's TrueTime: waiting out clock uncertainty",
+  "source": {
+    "label": "Spanner paper (Corbett et al., OSDI 2012)",
+    "url": "https://research.google.com/archive/spanner-osdi2012.pdf"
+  },
+  "theme": {
+    "accent": "#14B8A6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Server clocks never quite agree. Google's Spanner doesn't pretend they do. It asks how wrong the clock might be, then waits.",
+      "data": {
+        "headline": "Spanner waits out clock uncertainty",
+        "kicker": "Distributed databases"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "code_spotlight",
+      "narration": "Most clock APIs return one number and hide the error. TrueTime returns an interval, guaranteed to hold the real time. Helpers ask if a moment has surely passed, or not arrived.",
+      "data": {
+        "language": "python",
+        "filename": "TrueTime API",
+        "code": "TT.now()     -> [earliest, latest]\nTT.after(t)  -> t has surely passed\nTT.before(t) -> t has not arrived",
+        "highlights": [
+          {
+            "startLine": 1,
+            "endLine": 1,
+            "cue": "interval",
+            "note": "Time as a bounded interval"
+          },
+          {
+            "startLine": 2,
+            "endLine": 2,
+            "cue": "passed",
+            "note": "Definitely in the past"
+          },
+          {
+            "startLine": 3,
+            "endLine": 3,
+            "cue": "arrived",
+            "note": "Definitely still ahead"
+          }
+        ]
+      },
+      "source_quotes": [
+        "standard time interfaces that give clients no notion of uncertainty",
+        "The TT.now() method returns a TTinterval that is guaranteed to contain the absolute time during which TT.now() was invoked."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "Behind it, each datacenter runs time masters. Some use GPS. Others, the Armageddon masters, use atomic clocks, which fail differently. Each machine's daemon polls several masters and rejects liars.",
+      "data": {
+        "components": [
+          {
+            "id": "gps",
+            "label": "GPS masters",
+            "icon": "globe",
+            "group": "Time masters"
+          },
+          {
+            "id": "atom",
+            "label": "Atomic clocks",
+            "icon": "clock",
+            "group": "Time masters"
+          },
+          {
+            "id": "d",
+            "label": "Time daemon",
+            "icon": "cpu"
+          }
+        ],
+        "links": [
+          {
+            "from": "d",
+            "to": "gps",
+            "label": "poll"
+          },
+          {
+            "from": "d",
+            "to": "atom",
+            "label": "poll"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "gps"
+            ],
+            "cue": "GPS",
+            "caption": "GPS receivers"
+          },
+          {
+            "focus": [
+              "atom"
+            ],
+            "cue": "atomic",
+            "caption": "Armageddon masters"
+          },
+          {
+            "focus": [
+              "d",
+              "gps",
+              "atom"
+            ],
+            "cue": "polls",
+            "caption": "Poll many masters"
+          },
+          {
+            "focus": [
+              "d"
+            ],
+            "cue": "liars",
+            "caption": "Reject the liars"
+          }
+        ]
+      },
+      "source_quotes": [
+        "TrueTime uses two forms of time reference because they have different failure modes.",
+        "The remaining masters (which we refer to as Armageddon masters) are equipped with atomic clocks.",
+        "to detect and reject liars"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "How wide is the interval? The uncertainty, epsilon, rises like a sawtooth from about one to seven milliseconds between polls. Usually it's around four.",
+      "data": {
+        "value": "~4 ms",
+        "label": "Typical clock uncertainty (epsilon)",
+        "bars": [
+          {
+            "label": "Low",
+            "value": 1,
+            "display": "1 ms"
+          },
+          {
+            "label": "Typical",
+            "value": 4,
+            "display": "4 ms"
+          },
+          {
+            "label": "High",
+            "value": 7,
+            "display": "7 ms"
+          }
+        ]
+      },
+      "source_quotes": [
+        "typically a sawtooth function of time, varying from about 1 to 7 ms over each poll interval",
+        "4 ms most of the time"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "On commit, the leader picks a timestamp at the latest edge of now. It waits until that time has surely passed. Only then can anyone see the data. That's commit wait.",
+      "data": {
+        "events": [
+          {
+            "time": "Step 1",
+            "label": "Commit request arrives",
+            "cue": "commit"
+          },
+          {
+            "time": "Step 2",
+            "label": "Pick s = latest",
+            "cue": "picks"
+          },
+          {
+            "time": "Step 3",
+            "label": "Wait until s passed",
+            "cue": "waits"
+          },
+          {
+            "time": "Step 4",
+            "label": "Data becomes visible",
+            "cue": "see"
+          }
+        ]
+      },
+      "source_quotes": [
+        "assigns a commit timestamp si no less than the value of TT.now().latest",
+        "clients cannot see any data committed by Ti until TT.after(si) is true.",
+        "the expected wait is at least 2 ∗ϵ. This wait is typically overlapped with Paxos communication."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "The payoff: if one transaction commits before another starts, it always gets the smaller timestamp, worldwide. The price? A few milliseconds of waiting.",
+      "data": {
+        "takeaway": "Expose clock uncertainty, then wait it out: a few milliseconds buys globally ordered commit timestamps."
+      },
+      "source_quotes": [
+        "if a transaction T1 commits before another transaction T2 starts, then T1’s commit timestamp is smaller than T2’s.",
+        "commit wait is about 5ms"
+      ]
+    }
+  ]
+}

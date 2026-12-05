@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "title": "NoSQL: four other shapes for data",
+  "source": {
+    "label": "Wikipedia: NoSQL",
+    "url": "https://en.wikipedia.org/wiki/NoSQL"
+  },
+  "theme": {
+    "accent": "#14B8A6"
+  },
+  "series": {
+    "id": "sql-nosql",
+    "title": "SQL vs NoSQL",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Last time, tables linked by keys. Now NoSQL, which stores data in other shapes. Why bother, and what do you give up?",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "SQL vs NoSQL",
+        "heading": "NoSQL: four other shapes for data",
+        "recap": [
+          "Tables hold rows and columns",
+          "Keys link rows across tables"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "NoSQL means not only SQL. Each store is built around one structure. Key-value is a giant dictionary. Document stores hold things like JSON. Then there's wide-column and graph.",
+      "data": {
+        "layers": [
+          {
+            "label": "Key-value",
+            "note": "A giant dictionary",
+            "cue": "dictionary"
+          },
+          {
+            "label": "Document",
+            "note": "JSON, XML or BSON",
+            "cue": "JSON"
+          },
+          {
+            "label": "Wide-column",
+            "note": "Data held in wide columns",
+            "cue": "wide"
+          },
+          {
+            "label": "Graph",
+            "note": "Things linked by relations",
+            "cue": "graph"
+          }
+        ]
+      },
+      "source_quotes": [
+        "NoSQL databases use a single data structure—such as key–value pairs, wide columns, graphs, or documents—to hold information.",
+        "use the associative array (also called a map or dictionary) as their fundamental data model",
+        "Encodings in use include XML, YAML, and JSON and binary forms like BSON."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Documents feel like rows, but looser. In a table, every row has the same fields. In a collection, documents can have totally different fields. No fixed schema.",
+      "data": {
+        "top": {
+          "title": "Table",
+          "badge": "neutral",
+          "points": [
+            "Every row: same fields",
+            "Schema fixed up front"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Collection",
+          "badge": "optimized",
+          "points": [
+            "Fields can differ per document",
+            "No fixed schema needed"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "every record in a table has the same sequence of fields, while documents in a collection may have fields that are completely different",
+        "this non-relational design does not require a fixed schema"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "architecture",
+      "narration": "The catch? Most NoSQL stores can't join, so you design around it. A blog might keep comments inside the post document, so one read gets everything.",
+      "data": {
+        "components": [
+          {
+            "id": "app",
+            "label": "Blog app",
+            "icon": "browser"
+          },
+          {
+            "id": "post",
+            "label": "Post",
+            "icon": "file",
+            "group": "One document"
+          },
+          {
+            "id": "com",
+            "label": "Comments",
+            "icon": "file",
+            "group": "One document"
+          }
+        ],
+        "links": [
+          {
+            "from": "app",
+            "to": "post",
+            "label": "one read"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "post",
+              "com"
+            ],
+            "cue": "inside",
+            "caption": "Comments live in the post"
+          },
+          {
+            "focus": [
+              "app",
+              "post",
+              "com"
+            ],
+            "cue": "read",
+            "caption": "One read, all data"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Since most NoSQL databases lack ability for joins in queries, the database schema generally needs to be designed differently.",
+        "one might choose to store comments within the blog post document, so that with a single retrieval one gets all the comments"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "sequence",
+      "narration": "The other trade is consistency. Many pick speed and availability instead. A write to one node spreads to the rest, usually in milliseconds. Read elsewhere too soon, and it's stale.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Client",
+            "icon": "user"
+          },
+          {
+            "id": "a",
+            "label": "Node A",
+            "icon": "server"
+          },
+          {
+            "id": "b",
+            "label": "Node B",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "a",
+            "label": "write",
+            "cue": "write"
+          },
+          {
+            "from": "a",
+            "to": "b",
+            "label": "replicate later",
+            "cue": "spreads",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "b",
+            "label": "read",
+            "cue": "read"
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": "stale value",
+            "cue": "stale",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "many NoSQL systems prioritize speed and availability over strict consistency",
+        "updates reach all nodes eventually, typically within milliseconds, but may cause brief delays in accessing the latest data, known as stale reads"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So, SQL or NoSQL? Tables and joins for rich questions. NoSQL for simple designs that scale out across many machines.",
+      "data": {
+        "takeaway": "Relational gives joins and strict structure; NoSQL trades them for flexible shapes and scaling across machines."
+      },
+      "source_quotes": [
+        "NoSQL databases are popular in big data and real-time web applications due to their simple design, ability to scale across clusters of machines"
+      ]
+    }
+  ]
+}

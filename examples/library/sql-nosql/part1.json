@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "title": "The relational model: tables, keys and joins",
+  "source": {
+    "label": "Wikipedia: Relational database",
+    "url": "https://en.wikipedia.org/wiki/Relational_database"
+  },
+  "theme": {
+    "accent": "#14B8A6"
+  },
+  "series": {
+    "id": "sql-nosql",
+    "title": "SQL vs NoSQL",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Before you pick SQL or NoSQL, know what relational really means. It's an idea from 1970, and still the dominant kind of database.",
+      "data": {
+        "headline": "Tables, keys and joins: the relational idea",
+        "kicker": "Data models"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "timeline",
+      "narration": "It began with Edgar Codd at IBM, in 1970. IBM started a prototype, System R, in 1974. Oracle shipped in 1979, and others followed.",
+      "data": {
+        "events": [
+          {
+            "time": "1970",
+            "label": "Codd defines the relational model",
+            "cue": "1970"
+          },
+          {
+            "time": "1974",
+            "label": "IBM starts System R",
+            "cue": "1974"
+          },
+          {
+            "time": "1979",
+            "label": "Oracle is released",
+            "cue": "1979"
+          },
+          {
+            "time": "Later",
+            "label": "Ingres, Db2 and more",
+            "cue": "others"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The concept of relational database was defined by E. F. Codd at IBM in 1970.",
+        "In 1974, IBM began developing System R, a research project to develop a prototype RDBMS.",
+        "Oracle was released in 1979 by Relational Software, now Oracle Corporation."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "So what's a relation? Basically a table, one per kind of thing, like customers. Each row is one instance, say Lee. Each column is a value about it, like an address.",
+      "data": {
+        "layers": [
+          {
+            "label": "Table = relation",
+            "note": "One kind of thing",
+            "cue": "table"
+          },
+          {
+            "label": "Row = tuple",
+            "note": "One instance, like Lee",
+            "cue": "row"
+          },
+          {
+            "label": "Column = attribute",
+            "note": "A value, like address",
+            "cue": "column"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Generally, each table/relation represents one \"entity type\" (such as customer or product).",
+        "Rows are also called records or tuples.",
+        "Columns are also called attributes."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "architecture",
+      "narration": "How do tables connect? Every row gets a unique primary key. One class has many students, so each student row stores its class's key. That's a foreign key.",
+      "data": {
+        "components": [
+          {
+            "id": "cls",
+            "label": "Classes",
+            "icon": "database"
+          },
+          {
+            "id": "stu",
+            "label": "Students",
+            "icon": "database"
+          }
+        ],
+        "links": [
+          {
+            "from": "stu",
+            "to": "cls",
+            "label": "foreign key"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "cls"
+            ],
+            "cue": "primary",
+            "caption": "Each row: a unique key"
+          },
+          {
+            "focus": [
+              "stu"
+            ],
+            "cue": "students",
+            "caption": "Many students per class"
+          },
+          {
+            "focus": [
+              "stu",
+              "cls"
+            ],
+            "cue": "foreign",
+            "caption": "Stored key links the rows"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Each row in a table has its own unique key.",
+        "a class corresponds to multiple students",
+        "Rows in a table can be linked to rows in other tables by adding a column for the unique key of the linked row"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "Then you query with a few operators. Select picks rows. Project keeps just the columns you need. Join combines related tables. Most systems express all this in SQL.",
+      "data": {
+        "stages": [
+          {
+            "label": "Select",
+            "detail": "Pick the matching rows",
+            "icon": "search",
+            "cue": "Select"
+          },
+          {
+            "label": "Project",
+            "detail": "Keep only needed columns",
+            "icon": "file",
+            "cue": "Project"
+          },
+          {
+            "label": "Join",
+            "detail": "Combine related tables",
+            "icon": "network",
+            "cue": "Join"
+          },
+          {
+            "label": "SQL",
+            "detail": "The common query language",
+            "icon": "code",
+            "cue": "SQL"
+          }
+        ]
+      },
+      "source_quotes": [
+        "use operations such as select to identify tuples, project to identify attributes, and join to combine relations",
+        "As of 2009, most commercial relational DBMSs employ SQL as their query language."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So: tables for things, keys for links, joins for questions. Next time, what happens when you drop the tables?",
+      "data": {
+        "takeaway": "Relational means a table per kind of thing, keys linking rows, and operators like join to answer questions.",
+        "next": "Next: NoSQL and its other shapes"
+      },
+      "source_quotes": [
+        "Codd showed that data relationships of arbitrary complexity can be represented by a simple set of concepts.",
+        "A relational database has become the predominant type of database."
+      ]
+    }
+  ]
+}

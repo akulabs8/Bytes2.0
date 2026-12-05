@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "title": "Database indexes: fast reads, paid for in writes",
+  "source": {
+    "label": "Wikipedia: Database index",
+    "url": "https://en.wikipedia.org/wiki/Database_index"
+  },
+  "theme": {
+    "accent": "#14B8A6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Same table, same database. Why is one query slow and another instant? Usually, an index. Here's what it is, and what it costs.",
+      "data": {
+        "headline": "Why an index makes queries fast",
+        "kicker": "Databases"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Say you want everyone named Smith. Without an index, the database checks every row, a full table scan. With one, it walks a B-tree straight to Smith.",
+      "data": {
+        "top": {
+          "title": "Full scan",
+          "badge": "bottleneck",
+          "points": [
+            "Checks every row",
+            "Linear time, O(N)"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Index",
+          "badge": "optimized",
+          "points": [
+            "Walks a B-tree",
+            "Often logarithmic lookups"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "this is known as a full table scan",
+        "With an index the database simply follows the index data structure (typically a B-tree) until the Smith entry has been found",
+        "Many index designs exhibit logarithmic (O(log(N))) lookup performance"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "So what is it? A copy of a few columns, built for searching, with a pointer back to each full row. Your lookup hits the index, then follows the pointer.",
+      "data": {
+        "components": [
+          {
+            "id": "q",
+            "label": "Query",
+            "icon": "search"
+          },
+          {
+            "id": "idx",
+            "label": "Index",
+            "icon": "book"
+          },
+          {
+            "id": "tbl",
+            "label": "Table",
+            "icon": "database"
+          }
+        ],
+        "links": [
+          {
+            "from": "q",
+            "to": "idx",
+            "label": "lookup"
+          },
+          {
+            "from": "idx",
+            "to": "tbl",
+            "label": "row pointer"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "idx"
+            ],
+            "cue": "copy",
+            "caption": "Copy of chosen columns"
+          },
+          {
+            "focus": [
+              "q",
+              "idx"
+            ],
+            "cue": "lookup",
+            "caption": "Search the index"
+          },
+          {
+            "focus": [
+              "idx",
+              "tbl"
+            ],
+            "cue": "follows",
+            "caption": "Jump to the full row"
+          }
+        ]
+      },
+      "source_quotes": [
+        "An index is a copy of selected columns of data, from a table, that is designed to enable very efficient search.",
+        "An index normally includes a \"key\" or direct link to the original row of data from which it was copied"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "With several columns, order matters. Picture a phone book sorted by city, then last name, then first name. One city? Easy. Every Smith? You'd search each city's section.",
+      "data": {
+        "layers": [
+          {
+            "label": "1. City",
+            "note": "Easy: sorted first",
+            "cue": "city"
+          },
+          {
+            "label": "2. Last name",
+            "note": "Only within one city",
+            "cue": "last"
+          },
+          {
+            "label": "3. First name",
+            "note": "Only after both",
+            "cue": "first"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The order that the index definition defines the columns in is important.",
+        "in a phone book organized by city first, then by last name, and then by first name",
+        "it would be very tedious to find all the phone numbers for a particular last name"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "code_spotlight",
+      "narration": "One gotcha. Search for emails ending in a domain, wildcard up front, and the index can't help. The trick? Index the reversed address, so the wildcard moves to the end.",
+      "data": {
+        "language": "sql",
+        "filename": null,
+        "code": "-- slow: wildcard first\nWHERE email_address\n  LIKE '%@wikipedia.org'\n\n-- fix: index the reverse\nWHERE reverse(email_address)\n  LIKE reverse('%@wikipedia.org')",
+        "highlights": [
+          {
+            "startLine": 2,
+            "endLine": 3,
+            "cue": "wildcard",
+            "note": "Leading wildcard: no index"
+          },
+          {
+            "startLine": 6,
+            "endLine": 7,
+            "cue": "reversed",
+            "note": "Wildcard moves to the end"
+          }
+        ]
+      },
+      "source_quotes": [
+        "With a wildcard at the beginning of the search-term, the database software is unable to use the underlying index data structure",
+        "This puts the wild-card at the right-most part of the query"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "The catch? Every index costs storage, and every write must update it. So index what you actually search, in the order you search it.",
+      "data": {
+        "takeaway": "An index is a search-friendly copy with pointers: faster reads, paid for with extra writes and storage."
+      },
+      "source_quotes": [
+        "improves the speed of data retrieval operations on a database table at the cost of additional writes and storage space"
+      ]
+    }
+  ]
+}

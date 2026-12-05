@@ -137,6 +137,12 @@ PRONUNCIATIONS: dict[str, str] = {
     "tls": "T L S",
     "html5": "H T M L five",
     "onmessage": "on message",
+    "codd": "cod",
+    "crdt": "C R D T",
+    "crdts": "C R D Ts",
+    "riak": "ree ack",
+    "bson": "bee son",
+    "truetime": "true time",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

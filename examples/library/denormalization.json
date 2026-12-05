@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "title": "Denormalization: copying data to read faster",
+  "source": {
+    "label": "Wikipedia: Denormalization",
+    "url": "https://en.wikipedia.org/wiki/Denormalization"
+  },
+  "theme": {
+    "accent": "#14B8A6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your schema is perfectly normalized. But every read needs join after join, and it crawls. Sometimes the fix is copying data on purpose.",
+      "data": {
+        "headline": "Copying data on purpose to read faster",
+        "kicker": "Data modeling"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "A normalized design keeps related facts in separate tables. To read them together, you join them. Join enough tables, and the query can get painfully slow.",
+      "data": {
+        "components": [
+          {
+            "id": "q",
+            "label": "Query",
+            "icon": "search"
+          },
+          {
+            "id": "c",
+            "label": "Customers",
+            "icon": "database",
+            "group": "Separate tables"
+          },
+          {
+            "id": "o",
+            "label": "Orders",
+            "icon": "database",
+            "group": "Separate tables"
+          },
+          {
+            "id": "p",
+            "label": "Products",
+            "icon": "database",
+            "group": "Separate tables"
+          }
+        ],
+        "links": [
+          {
+            "from": "q",
+            "to": "c",
+            "label": "join"
+          },
+          {
+            "from": "q",
+            "to": "o",
+            "label": "join"
+          },
+          {
+            "from": "q",
+            "to": "p",
+            "label": "join"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "c",
+              "o",
+              "p"
+            ],
+            "cue": "separate",
+            "caption": "Related facts, split apart"
+          },
+          {
+            "focus": [
+              "q",
+              "c",
+              "o",
+              "p"
+            ],
+            "cue": "join",
+            "caption": "Every read joins them"
+          },
+          {
+            "focus": [
+              "q"
+            ],
+            "cue": "slow",
+            "caption": "Many joins: slow"
+          }
+        ]
+      },
+      "source_quotes": [
+        "If many relations are joined, it may be prohibitively slow."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Denormalizing adds redundant copies, two ways. Let the database keep them, say with a materialized view, and it keeps them consistent. Or reshape tables yourself, and syncing is your job.",
+      "data": {
+        "top": {
+          "title": "Database keeps it",
+          "badge": "optimized",
+          "points": [
+            "Materialized or indexed views",
+            "DBMS keeps copies consistent"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "You redesign",
+          "badge": "bottleneck",
+          "points": [
+            "Denormalize the table design",
+            "Keeping copies synced: yours"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "materialized views (Oracle, PostgreSQL)",
+        "it is now the database designer's responsibility"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "What does it look like? Store a count of child rows on the parent. Copy a column you always join for. Or go bigger, with star schemas and OLAP cubes.",
+      "data": {
+        "layers": [
+          {
+            "label": "Stored counts",
+            "note": "Child count on the parent",
+            "cue": "count"
+          },
+          {
+            "label": "Copied columns",
+            "note": "Skip a frequent join",
+            "cue": "copy"
+          },
+          {
+            "label": "Star schemas",
+            "note": "Fact and dimension tables",
+            "cue": "star"
+          },
+          {
+            "label": "OLAP cubes",
+            "note": "Prebuilt summaries",
+            "cue": "OLAP"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Star schemas, which are also known as fact-dimension models",
+        "Prebuilt summarization or OLAP cubes"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "The bill arrives on writes. Every insert, update, or delete has to keep each copy in sync. Under heavy writes, a denormalized schema can actually lose to the normalized one.",
+      "data": {
+        "stages": [
+          {
+            "label": "Write arrives",
+            "detail": "Insert, update or delete",
+            "icon": "file",
+            "cue": "insert"
+          },
+          {
+            "label": "Sync every copy",
+            "detail": "Constraints keep copies aligned",
+            "icon": "tool",
+            "cue": "sync"
+          },
+          {
+            "label": "Slower writes",
+            "detail": "Can lose under heavy load",
+            "icon": "alert",
+            "cue": "lose"
+          }
+        ]
+      },
+      "source_quotes": [
+        "speeding up reads (SELECT in SQL) while slowing down writes"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So here's the rule of thumb. Normalize first, then denormalize only where reads hurt. You're trading slower writes and sync work for faster reads.",
+      "data": {
+        "takeaway": "Normalize first, then add redundant copies only where reads hurt, and accept slower writes to keep them in sync."
+      },
+      "source_quotes": [
+        "denormalization should only take place after a satisfactory level of normalization"
+      ]
+    }
+  ]
+}
