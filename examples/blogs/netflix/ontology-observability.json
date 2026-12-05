@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "title": "How Netflix turned incident chaos into a knowledge graph",
+  "source": {
+    "label": "Netflix TechBlog",
+    "url": "https://netflixtechblog.com/ontology-driven-observability-building-an-end-to-end-knowledge-graph-at-netflix-scale-421392cf5adf"
+  },
+  "theme": {
+    "accent": "#F43F5E"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Netflix's home screen suddenly renders a second and a half slower. An alert fires. Finding the cause took four hours... and almost none of it was hard computation.",
+      "data": {
+        "headline": "Netflix's four-hour hunt for a slow screen",
+        "kicker": "Netflix Engineering"
+      },
+      "source_quotes": [
+        "starts taking about 1.5 seconds longer to render",
+        "In our chosen example, four hours. Very little of it went into computing anything difficult."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Where did the time go? Each tool knows its own slice. Atlas has metrics, Radar has alerts, Spinnaker knows what shipped. But names don't match, so a human carried the mapping.",
+      "data": {
+        "components": [
+          {
+            "id": "a",
+            "label": "Atlas",
+            "icon": "chart",
+            "group": null
+          },
+          {
+            "id": "r",
+            "label": "Radar",
+            "icon": "bell",
+            "group": null
+          },
+          {
+            "id": "s",
+            "label": "Spinnaker",
+            "icon": "cloud",
+            "group": null
+          },
+          {
+            "id": "i",
+            "label": "incident.io",
+            "icon": "alert",
+            "group": null
+          },
+          {
+            "id": "p",
+            "label": "PagerDuty",
+            "icon": "user",
+            "group": null
+          },
+          {
+            "id": "k",
+            "label": "Slack history",
+            "icon": "book",
+            "group": null
+          }
+        ],
+        "links": [],
+        "steps": [
+          {
+            "focus": [
+              "a"
+            ],
+            "cue": "Atlas",
+            "caption": "Metrics and time series"
+          },
+          {
+            "focus": [
+              "r"
+            ],
+            "cue": "Radar",
+            "caption": "Alert thresholds"
+          },
+          {
+            "focus": [
+              "s"
+            ],
+            "cue": "Spinnaker",
+            "caption": "What shipped, and when"
+          },
+          {
+            "focus": [
+              "a",
+              "r",
+              "s",
+              "i",
+              "p",
+              "k"
+            ],
+            "cue": "mapping",
+            "caption": "No shared vocabulary"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Each of our systems is internally coherent and externally isolated.",
+        "A thing that is an *application* in one system is a *service* in a second and a *cluster* in a third",
+        "Joining across them requires a human carrying the mapping in their head"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "flow_diagram",
+      "narration": "The fix is an ontology: a shared, typed vocabulary. Each fact is a triple. This incident affects the API gateway, which is owned by a team. So which incidents hit that team? One query.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "i",
+            "label": "INC-5377",
+            "kind": "key"
+          },
+          {
+            "id": "a",
+            "label": "api-gateway",
+            "kind": "service"
+          },
+          {
+            "id": "t",
+            "label": "Team Bedrock",
+            "kind": "client"
+          }
+        ],
+        "edges": [
+          {
+            "from": "i",
+            "to": "a",
+            "label": "affects"
+          },
+          {
+            "from": "a",
+            "to": "t",
+            "label": "ownedBy"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "i",
+              "a"
+            ],
+            "cue": "affects",
+            "label": "affects"
+          },
+          {
+            "path": [
+              "a",
+              "t"
+            ],
+            "cue": "owned",
+            "label": "ownedBy"
+          },
+          {
+            "path": [
+              "i",
+              "a",
+              "t"
+            ],
+            "cue": "query",
+            "label": "one query"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Its unit is the **triple**, one fact expressed as subject, predicate, object.",
+        "INC-5377 ops:affects api-gateway .",
+        "is a single query in place of looking up incidents, Spinnaker and Radar."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "Inputs are noisy, and LLMs aren't predictable. So enrichers turn chat and telemetry into typed triples. The model can say anything, but can't emit a fact that breaks the schema. The graph stays deterministic.",
+      "data": {
+        "stages": [
+          {
+            "label": "Noisy input",
+            "detail": "chat, logs, telemetry",
+            "icon": "file",
+            "cue": "noisy"
+          },
+          {
+            "label": "Enrichers",
+            "detail": "LLMs and fuzzy matching",
+            "icon": "llm",
+            "cue": "enrichers"
+          },
+          {
+            "label": "Typed triples",
+            "detail": "must fit the type system",
+            "icon": "check",
+            "cue": "typed"
+          },
+          {
+            "label": "Knowledge graph",
+            "detail": "same answer every query",
+            "icon": "graph",
+            "cue": "deterministic"
+          }
+        ]
+      },
+      "source_quotes": [
+        "an LLM could say anything, but it cannot emit a triple that violates the type system.",
+        "Each one of them takes noisy input and emits typed triples",
+        "a deterministic graph that answers a SPARQL query the same way every time."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "And it compounds. Each cycle observes, enriches, infers, and adapts patterns into detection rules. What one incident teaches, the next one gets for free.",
+      "data": {
+        "layers": [
+          {
+            "label": "Observe",
+            "note": "collect the signals",
+            "cue": "observes"
+          },
+          {
+            "label": "Enrich",
+            "note": "add typed triples",
+            "cue": "enriches"
+          },
+          {
+            "label": "Infer",
+            "note": "find hidden patterns",
+            "cue": "infers"
+          },
+          {
+            "label": "Adapt",
+            "note": "patterns become detection rules",
+            "cue": "adapts"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Observe collects the signals. Enrich adds typed triples. Infer finds patterns invisible in the raw data.",
+        "Adapt feeds knowledge back, so that established patterns become detection rules.",
+        "A causal chain discovered in one incident becomes a known pattern for the next"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "An engineer still weighs the evidence and writes the fix. But the hour or two spent assembling context? The graph has already done that part.",
+      "data": {
+        "takeaway": "Observability at scale is a data modelling problem: give every tool one shared, typed vocabulary."
+      },
+      "source_quotes": [
+        "The hard part of end-to-end observability is probably better understood as a data modelling problem.",
+        "The hour or two that used to go into assembling context"
+      ]
+    }
+  ]
+}

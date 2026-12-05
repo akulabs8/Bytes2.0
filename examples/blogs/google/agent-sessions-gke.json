@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "title": "Why AI agent sessions break your Kubernetes bill",
+  "source": {
+    "label": "Google Developers Blog",
+    "url": "https://developers.googleblog.com/agents-are-sessions-not-requests-size-gke-node-pools-for-ai-agent-sessions/"
+  },
+  "theme": {
+    "accent": "#4285F4"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Run coding agents on a shared Kubernetes cluster, and here's the catch. Each session stays open all day, but barely works. Who pays for the idle time?",
+      "data": {
+        "headline": "Your coding agent mostly waits. You pay anyway.",
+        "kicker": "Google Developers"
+      },
+      "source_quotes": [
+        "Each of those agent sessions stays open all day but works only part of it"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "A web request lasts milliseconds and keeps nothing. An agent session keeps its memory and files all workday. At two prompts an hour, it's busy just twenty-two percent of it.",
+      "data": {
+        "top": {
+          "title": "Web request",
+          "badge": "neutral",
+          "points": [
+            "Lasts milliseconds",
+            "Keeps no state",
+            "Scale Pods by traffic"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Agent session",
+          "badge": "bottleneck",
+          "points": [
+            "Open the whole workday",
+            "Keeps memory and files",
+            "Busy about 22% of it"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "A web request lasts milliseconds.",
+        "the agent works 22% of the day and waits for nearly 78% of it"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "The usual fixes? One Pod per session keeps state, but holds a machine all day. Scale to zero frees the node, but the process and memory vanish. You want to park it.",
+      "data": {
+        "layers": [
+          {
+            "label": "One Pod per session",
+            "note": "keeps state, holds the node",
+            "cue": "Pod"
+          },
+          {
+            "label": "Scale to zero",
+            "note": "frees node, loses process memory",
+            "cue": "zero"
+          },
+          {
+            "label": "Park the sandbox",
+            "note": "session stays, machine is freed",
+            "cue": "park"
+          }
+        ]
+      },
+      "source_quotes": [
+        "its Pod holds 1 vCPU and 1 GiB all day",
+        "the process and its memory do not"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "Enter Agent Substrate. After an idle timeout, your harness calls suspend. The sandbox snapshots to object storage, freeing its worker. The next prompt restores it on a warm worker.",
+      "data": {
+        "actors": [
+          {
+            "id": "h",
+            "label": "Harness",
+            "icon": "tool"
+          },
+          {
+            "id": "a",
+            "label": "Actor",
+            "icon": "container"
+          },
+          {
+            "id": "s",
+            "label": "Object store",
+            "icon": "storage"
+          },
+          {
+            "id": "w",
+            "label": "Warm worker",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "h",
+            "to": "a",
+            "label": "SuspendActor",
+            "cue": "suspend"
+          },
+          {
+            "from": "a",
+            "to": "s",
+            "label": "snapshot",
+            "cue": "snapshots"
+          },
+          {
+            "from": "s",
+            "to": "w",
+            "label": "restore on prompt",
+            "cue": "restores",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "SuspendActor snapshots an idle actor to object storage and frees its worker"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "In their cost model, a hundred agents drop from thirty-four nodes to sixteen. Nearly forty percent off. But at four prompts an hour, the saving shrinks to four percent.",
+      "data": {
+        "value": "~40%",
+        "label": "node bill saved at 2 prompts an hour",
+        "bars": [
+          {
+            "label": "One Pod each",
+            "value": 34,
+            "display": "34 nodes"
+          },
+          {
+            "label": "Parked pool",
+            "value": 16,
+            "display": "16 nodes"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the same 100 agents need 16 nodes instead of 34",
+        "Parking saves nearly 40% of the node bill.",
+        "the saving is 4%"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So remember: agents are sessions, not requests. Size your pool for sessions that are working, not ones sitting open. And measure your prompt rate.",
+      "data": {
+        "takeaway": "Agents are sessions, not requests: size the pool for sessions that are working, not sessions that are open."
+      },
+      "source_quotes": [
+        "Agents are sessions, not requests",
+        "so measure your prompt rate first"
+      ]
+    }
+  ]
+}

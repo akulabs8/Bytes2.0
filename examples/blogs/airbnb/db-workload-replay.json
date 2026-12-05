@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "title": "How Airbnb tests databases with real traffic",
+  "source": {
+    "label": "Airbnb Engineering",
+    "url": "https://medium.com/airbnb-engineering/beyond-synthetic-testing-capturing-and-replaying-real-database-workloads-at-airbnb-cea7ee9b1ab2"
+  },
+  "theme": {
+    "accent": "#FF5A5F"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Airbnb runs hundreds of MySQL clusters, serving millions of queries a second. So before an upgrade, how do you know nothing breaks? Airbnb replays the real thing.",
+      "data": {
+        "headline": "Test your database with real production traffic",
+        "kicker": "Airbnb Engineering"
+      },
+      "source_quotes": [
+        "a fleet of hundreds of clusters supporting thousands of use cases at millions of queries per second (QPS)"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "The old setup logged queries inside each app, per language. Nobody clearly owned it, and it lost transaction context. The fix? Capture at the proxy every query already passes.",
+      "data": {
+        "top": {
+          "title": "Client-side logs",
+          "badge": "bottleneck",
+          "points": [
+            "One logger per language",
+            "Unclear ownership",
+            "Missing transaction context"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Proxy capture",
+          "badge": "optimized",
+          "points": [
+            "One capture point",
+            "No application changes",
+            "Full SQL per transaction"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Each language binding used its own logging framework to emit query traces to Kafka",
+        "it lacked enough information to convey a complete picture of each transaction",
+        "a single, client-agnostic capture point that needs no application changes"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "That proxy is ProxySQL. Logging switches on for one cluster. A sidecar mover ships files to object storage. A processor splits them per cluster, restores transaction order, and cuts five-minute files.",
+      "data": {
+        "stages": [
+          {
+            "label": "ProxySQL logs",
+            "detail": "one cluster, local disk",
+            "icon": "gateway",
+            "cue": "Logging"
+          },
+          {
+            "label": "Log Mover",
+            "detail": "ships files to object storage",
+            "icon": "storage",
+            "cue": "mover"
+          },
+          {
+            "label": "Log Processor",
+            "detail": "per cluster, transactions in order",
+            "icon": "cpu",
+            "cue": "processor"
+          },
+          {
+            "label": "Replay files",
+            "detail": "five-minute windows",
+            "icon": "file",
+            "cue": "five"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Log Mover sidecar that monitors these log files and transfers them to cloud object storage",
+        "we reassemble each transaction’s statements in their original order",
+        "holding a five-minute window of queries from one database cluster and ProxySQL pod"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "Then, timing. A scheduler makes one task per file and stamps a whole batch with the same start time. Workers pull tasks off a queue, wait, then fire queries in the original rhythm.",
+      "data": {
+        "actors": [
+          {
+            "id": "s",
+            "label": "Scheduler",
+            "icon": "clock"
+          },
+          {
+            "id": "q",
+            "label": "Queue",
+            "icon": "queue"
+          },
+          {
+            "id": "w",
+            "label": "Workers",
+            "icon": "server"
+          },
+          {
+            "id": "d",
+            "label": "Target DB",
+            "icon": "database"
+          }
+        ],
+        "messages": [
+          {
+            "from": "s",
+            "to": "q",
+            "label": "task per file",
+            "cue": "task"
+          },
+          {
+            "from": "s",
+            "to": "q",
+            "label": "same start time",
+            "cue": "stamps"
+          },
+          {
+            "from": "w",
+            "to": "q",
+            "label": "pull task",
+            "cue": "pull"
+          },
+          {
+            "from": "w",
+            "to": "d",
+            "label": "queries, in rhythm",
+            "cue": "fire"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The task scheduler breaks a job into batches of tasks, one task per log file.",
+        "the task scheduler assigns every task in a batch the same “expected start time”",
+        "This reproduces the concurrency and pacing of the original workload"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "And it pays off. On one big cluster, replaying eighty percent more writes pushed commit latency from about six milliseconds to thirty-four. They found the ceiling before real users did.",
+      "data": {
+        "value": "~500%",
+        "label": "jump in commit latency at 80% more writes",
+        "bars": [
+          {
+            "label": "Normal load",
+            "value": 6,
+            "display": "6 ms"
+          },
+          {
+            "label": "+80% writes",
+            "value": 34,
+            "display": "34 ms"
+          }
+        ]
+      },
+      "source_quotes": [
+        "replaying 80% more write traffic pushed average commit latency up by almost 500% from about 6 ms to 34 ms"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "That's how Airbnb upgraded every MySQL cluster to 8.0 with no major incident. Benchmarks test the workload you imagine. Replay tests the one you've got.",
+      "data": {
+        "takeaway": "Benchmarks test the workload you imagine; replaying real traffic tests the one you actually run."
+      },
+      "source_quotes": [
+        "carried our MySQL fleet from 5.7 to 8.0 without a major production incident"
+      ]
+    }
+  ]
+}

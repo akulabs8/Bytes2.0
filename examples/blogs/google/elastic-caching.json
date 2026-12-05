@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "title": "Why Google's cache rents memory instead of owning it",
+  "source": {
+    "label": "Google Research Blog",
+    "url": "https://research.google/blog/optimizing-cloud-economics-with-linear-elastic-caching/"
+  },
+  "theme": {
+    "accent": "#4285F4"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "RAM isn't cheap. Some serverless clouds charge up to three dollars a day per gigabyte. So why size a cache for peak, then pay for it all day?",
+      "data": {
+        "headline": "Your cache should rent memory, not own it",
+        "kicker": "Google Research"
+      },
+      "source_quotes": [
+        "charge up to $3 per day for just 1 GiB of memory"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "A normal cache gets fixed RAM, and LRU evicts once it's full. Too small, it's slow. Too big, you pay for idle memory. Google's twist? Bill memory by size times time.",
+      "data": {
+        "top": {
+          "title": "Fixed-size cache",
+          "badge": "bottleneck",
+          "points": [
+            "Memory reserved up front",
+            "LRU evicts when full",
+            "Peak sizing wastes money"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Elastic cache",
+          "badge": "optimized",
+          "points": [
+            "Size follows the workload",
+            "Cost = size × time held"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "cache management has been treated as a fixed-resource problem",
+        "cost is linear in both the size of the cached data and the duration"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "Think ski rental. A page can rent: stay in RAM and keep paying. Or buy: get evicted, and eat a miss if it's needed again. The textbook rule? Rent until you've paid the price.",
+      "data": {
+        "layers": [
+          {
+            "label": "Rent the space",
+            "note": "stay in RAM, pay continuously",
+            "cue": "rent"
+          },
+          {
+            "label": "Buy the miss",
+            "note": "evict now, pay I/O later",
+            "cue": "buy"
+          },
+          {
+            "label": "Break-even rule",
+            "note": "rent until cost equals price",
+            "cue": "textbook"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Keep the data in RAM and pay a continuous cost for the memory it occupies.",
+        "rent until the accumulated cost equals the purchase price"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "But real workloads are predictable. So on each request, a tiny decision tree sets a time to live. Idle pages leave when it expires. If the cache fills, LRU steps in.",
+      "data": {
+        "stages": [
+          {
+            "label": "Page request",
+            "detail": "size, miss cost, operation type",
+            "icon": "search",
+            "cue": "request"
+          },
+          {
+            "label": "Decision tree",
+            "detail": "predicts a TTL per page",
+            "icon": "graph",
+            "cue": "tree"
+          },
+          {
+            "label": "TTL expires",
+            "detail": "untouched page is evicted",
+            "icon": "clock",
+            "cue": "expires"
+          },
+          {
+            "label": "Cache full",
+            "detail": "LRU still manages space",
+            "icon": "cache",
+            "cue": "LRU"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a shallow decision tree that can be translated into a few lines of C++ code",
+        "If a page isn’t accessed again before its TTL expires, it is automatically evicted."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "In Spanner's production servers, memory fell fifteen and a half percent. Misses rose five and a half, mostly on cheap data. Total cost dropped about five percent.",
+      "data": {
+        "value": "-15.5%",
+        "label": "memory used in Spanner production",
+        "bars": [
+          {
+            "label": "Memory",
+            "value": 15.5,
+            "display": "-15.5%"
+          },
+          {
+            "label": "Cache misses",
+            "value": 5.5,
+            "display": "+5.5%"
+          },
+          {
+            "label": "Total cost",
+            "value": 5,
+            "display": "~-5%"
+          },
+          {
+            "label": "I/O impact",
+            "value": 0.5,
+            "display": "0.5%"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Memory usage: Reduced by 15.5%.",
+        "Cache misses: Increased by only 5.5%.",
+        "Total cost of ownership (TCO): Reduced by approximately 5%."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "The lesson? Don't size caches for peak load. Make each page pay for the memory it holds, and let cheap misses happen.",
+      "data": {
+        "takeaway": "Don't size a cache for peak load: charge each page for memory over time, and let cheap misses happen."
+      },
+      "source_quotes": [
+        "moving away from static peak-load provisioning"
+      ]
+    }
+  ]
+}

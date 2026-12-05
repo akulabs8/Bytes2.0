@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "title": "How Airbnb made search personalization near real time",
+  "source": {
+    "label": "Airbnb Engineering",
+    "url": "https://medium.com/airbnb-engineering/the-guest-journey-updated-in-real-time-extending-airbnbs-sequence-recommender-with-chronon-8f1582578553"
+  },
+  "theme": {
+    "accent": "#FF5A5F"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Airbnb personalizes search with an embedding of your trip-planning history. But it could be nearly two days old. So what you browsed this afternoon? Not in there yet.",
+      "data": {
+        "headline": "From two days stale to seconds fresh",
+        "kicker": "Airbnb Engineering"
+      },
+      "source_quotes": [
+        "in practice, up to nearly two days of staleness"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "The old design: each night, a batch job ran a Transformer encoder over yesterday's activity and stored embeddings. Search just read them. Fast, but only as fresh as the last batch.",
+      "data": {
+        "components": [
+          {
+            "id": "j",
+            "label": "Nightly batch",
+            "icon": "clock",
+            "group": "Offline"
+          },
+          {
+            "id": "e",
+            "label": "Encoder",
+            "icon": "llm",
+            "group": "Offline"
+          },
+          {
+            "id": "s",
+            "label": "Embeddings",
+            "icon": "database",
+            "group": null
+          },
+          {
+            "id": "r",
+            "label": "Ranking model",
+            "icon": "search",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "j",
+            "to": "e",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "e",
+            "to": "s",
+            "label": "write",
+            "dashed": false
+          },
+          {
+            "from": "r",
+            "to": "s",
+            "label": "read",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "j",
+              "e"
+            ],
+            "cue": "night",
+            "caption": "Encoder runs once a night"
+          },
+          {
+            "focus": [
+              "s"
+            ],
+            "cue": "stored",
+            "caption": "Embeddings in a fast store"
+          },
+          {
+            "focus": [
+              "r",
+              "s"
+            ],
+            "cue": "Search",
+            "caption": "Ranking reads at search time"
+          },
+          {
+            "focus": [
+              "j"
+            ],
+            "cue": "batch",
+            "caption": "Fresh only as of last run"
+          }
+        ]
+      },
+      "source_quotes": [
+        "each night, it would process the previous day’s guest activity",
+        "an embedding was only ever as fresh as the last completed batch run"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "Just running the batch more often wouldn't fix it. The schedule and the job's own lag both added delay. The encoder expected daily snapshots. And activity arrives on separate streams.",
+      "data": {
+        "layers": [
+          {
+            "label": "Daily schedule",
+            "note": "runs once a day",
+            "cue": "schedule"
+          },
+          {
+            "label": "Processing lag",
+            "note": "pushes staleness toward two days",
+            "cue": "lag"
+          },
+          {
+            "label": "Snapshot encoder",
+            "note": "built for a full day",
+            "cue": "snapshots"
+          },
+          {
+            "label": "Separate streams",
+            "note": "must merge with long-term history",
+            "cue": "streams"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the batch schedule itself, which only ran once a day, and processing lag within that job",
+        "built to run as a scheduled inference job over a full day’s snapshot",
+        "guest activity signals — page views, searches, and other interactions — arrive as independent event streams"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "So they extended Chronon, Airbnb's open-source feature platform. A streaming job merges each page view with your history. Push Mode signals at once, and Model Transform runs the same encoder, writing to the same store.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "v",
+            "label": "Page view",
+            "kind": "client"
+          },
+          {
+            "id": "j",
+            "label": "Stream merge",
+            "kind": "service"
+          },
+          {
+            "id": "p",
+            "label": "Push Mode",
+            "kind": "queue"
+          },
+          {
+            "id": "m",
+            "label": "Encoder",
+            "kind": "service"
+          },
+          {
+            "id": "s",
+            "label": "Same store",
+            "kind": "database"
+          }
+        ],
+        "edges": [
+          {
+            "from": "v",
+            "to": "j",
+            "label": null
+          },
+          {
+            "from": "j",
+            "to": "p",
+            "label": null
+          },
+          {
+            "from": "p",
+            "to": "m",
+            "label": null
+          },
+          {
+            "from": "m",
+            "to": "s",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "v",
+              "j"
+            ],
+            "cue": "merges",
+            "label": "event"
+          },
+          {
+            "path": [
+              "j",
+              "p"
+            ],
+            "cue": "signals",
+            "label": "ready"
+          },
+          {
+            "path": [
+              "p",
+              "m",
+              "s"
+            ],
+            "cue": "encoder",
+            "label": "embedding"
+          }
+        ]
+      },
+      "source_quotes": [
+        "publish a lightweight notification as soon as it commits a new feature value",
+        "NRT Model Transform lets Chronon call an already-deployed model",
+        "The embedding is written to the same low-latency store the batch job uses"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "The payoff? Updates often land ten to thirty seconds after you act. Ranking quality rose 1.67 percent offline, and uncancelled bookings rose about a third of a percent.",
+      "data": {
+        "value": "10–30 s",
+        "label": "typical lag from activity to fresh embedding",
+        "bars": []
+      },
+      "source_quotes": [
+        "updates often land within 10 to 30 seconds of the underlying activity",
+        "a +1.67% improvement in Normalized Discounted Cumulative Gain (NDCG) over the daily-batch baseline",
+        "approximately one-third of a percent increase in uncancelled bookings"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "The lesson? Freshness isn't polish. It's ranking quality. React to each event, run the model in the stream, and serve the answer right away.",
+      "data": {
+        "takeaway": "Freshness is ranking quality: react to each event, run the model in-stream, and serve the result at once."
+      },
+      "source_quotes": [
+        "freshness itself is a meaningful source of ranking quality"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "title": "How Netflix built its metrics layer on DataJunction",
+  "source": {
+    "label": "Netflix TechBlog",
+    "url": "https://netflixtechblog.com/datajunction-as-netflixs-answer-to-the-missing-piece-of-the-modern-data-stack-92af926b40a5"
+  },
+  "theme": {
+    "accent": "#F43F5E"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "At Netflix, adding one metric to the experimentation platform could take weeks. Not because the math was hard. You needed tribal knowledge and complex workflows just to define it.",
+      "data": {
+        "headline": "Why one new metric took Netflix weeks",
+        "kicker": "Netflix Engineering"
+      },
+      "source_quotes": [
+        "onboarding a single new metric could take weeks",
+        "Creating new metrics not only required tribal knowledge of experimentation data artifacts"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "They weighed three semantic layers. Mando, an internal framework. Minerva, from Airbnb. And DataJunction, which had what the others lacked: a solid engine for parsing SQL in and generating SQL out.",
+      "data": {
+        "layers": [
+          {
+            "label": "Mando",
+            "note": "internal framework",
+            "cue": "Mando"
+          },
+          {
+            "label": "Minerva",
+            "note": "Airbnb's open-source semantic layer",
+            "cue": "Minerva"
+          },
+          {
+            "label": "DataJunction",
+            "note": "parses and generates SQL",
+            "cue": "DataJunction"
+          }
+        ]
+      },
+      "source_quotes": [
+        "we evaluated Mando (an internal framework), Minerva (an open source semantic layer from AirBnB), and DataJunction",
+        "a solid SQL parsing and SQL generation engine"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "Here's the shape. Metric definitions are parsed into one connected graph. When a client asks, DJ generates the SQL, or returns the data itself, through an API. API first; the UI came later.",
+      "data": {
+        "components": [
+          {
+            "id": "d",
+            "label": "Data tables",
+            "icon": "database",
+            "group": null
+          },
+          {
+            "id": "p",
+            "label": "SQL parser",
+            "icon": "code",
+            "group": "DataJunction"
+          },
+          {
+            "id": "g",
+            "label": "Semantic graph",
+            "icon": "graph",
+            "group": "DataJunction"
+          },
+          {
+            "id": "s",
+            "label": "SQL generator",
+            "icon": "code",
+            "group": "DataJunction"
+          },
+          {
+            "id": "a",
+            "label": "API",
+            "icon": "gateway",
+            "group": "Clients"
+          },
+          {
+            "id": "u",
+            "label": "Dashboards",
+            "icon": "chart",
+            "group": "Clients"
+          }
+        ],
+        "links": [
+          {
+            "from": "d",
+            "to": "p",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "p",
+            "to": "g",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "g",
+            "to": "s",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "a",
+            "label": "SQL or data",
+            "dashed": false
+          },
+          {
+            "from": "a",
+            "to": "u",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "p"
+            ],
+            "cue": "parsed",
+            "caption": "Definitions come in as SQL"
+          },
+          {
+            "focus": [
+              "g"
+            ],
+            "cue": "graph",
+            "caption": "One connected graph"
+          },
+          {
+            "focus": [
+              "s"
+            ],
+            "cue": "generates",
+            "caption": "SQL with metadata, or data"
+          },
+          {
+            "focus": [
+              "a",
+              "u"
+            ],
+            "cue": "API",
+            "caption": "API first, UI later"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the only open-source solution that stored all its definitions in a connected graph",
+        "SQL w/ metadata or directly with data depending on the client request",
+        "API First, UI and Other Interfaces Later"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "That was deliberate. For over two years, DJ was a side project. Semantic layers sprawl like an octopus, so they built just the core, and left the rest for later.",
+      "data": {
+        "top": {
+          "title": "Build everything",
+          "badge": "bottleneck",
+          "points": [
+            "UI, caching, visualization, integrations",
+            "Too much for a small team"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Core first",
+          "badge": "optimized",
+          "points": [
+            "SQL in, SQL out",
+            "Add the rest without rebuilding"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "we developed it as a side project for over two years",
+        "A complete semantic layer system can seem like an octopus",
+        "everything else can be added later"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "sequence",
+      "narration": "Clients read metrics through cubes, which can be materialized in Druid. And dashboard metrics link back to their DJ definitions, so you can inspect, tweak, and rerun them.",
+      "data": {
+        "actors": [
+          {
+            "id": "a",
+            "label": "Analyst",
+            "icon": "user"
+          },
+          {
+            "id": "b",
+            "label": "Dashboard",
+            "icon": "chart"
+          },
+          {
+            "id": "j",
+            "label": "DataJunction",
+            "icon": "graph"
+          },
+          {
+            "id": "z",
+            "label": "Druid",
+            "icon": "database"
+          }
+        ],
+        "messages": [
+          {
+            "from": "j",
+            "to": "z",
+            "label": "Materialize cube",
+            "cue": "materialized",
+            "dashed": false
+          },
+          {
+            "from": "a",
+            "to": "b",
+            "label": "View a metric",
+            "cue": "dashboard",
+            "dashed": false
+          },
+          {
+            "from": "b",
+            "to": "j",
+            "label": "Link to definition",
+            "cue": "link",
+            "dashed": true
+          },
+          {
+            "from": "a",
+            "to": "j",
+            "label": "Tweak and rerun",
+            "cue": "tweak",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "we also made it easy to materialize these cubes directly in our Druid clusters",
+        "the ability to link any DJ-originating metric definition back to the DJ ecosystem"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So the lesson? Define each metric once, in a graph that speaks SQL. Then every tool can share it, explore it, and trace it back.",
+      "data": {
+        "takeaway": "Define each metric once in a SQL-aware semantic graph, and every tool can share, explore and trace it."
+      },
+      "source_quotes": [
+        "a central hub for defining metrics and dimensions that can easily be shared and explored"
+      ]
+    }
+  ]
+}

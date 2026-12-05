@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "title": "Scheduling batch jobs when your cluster keeps shrinking",
+  "source": {
+    "label": "Google Research Blog",
+    "url": "https://research.google/blog/scheduling-in-a-changing-world-maximizing-throughput-with-time-varying-capacity/"
+  },
+  "theme": {
+    "accent": "#4285F4"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Most schedulers assume capacity is fixed. It isn't. Machines fail, go into maintenance, or get grabbed by urgent work. So when should a batch job start?",
+      "data": {
+        "headline": "Scheduling jobs when your cluster keeps shrinking",
+        "kicker": "Google Research"
+      },
+      "source_quotes": [
+        "Resources fluctuate constantly due to hardware failure, maintenance cycles, or power limitations."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "timeline",
+      "narration": "These jobs can't pause. Start a long one, and if urgent work claims the machines, all progress is lost. Wait for a safer window, and you might miss the deadline.",
+      "data": {
+        "events": [
+          {
+            "time": "Now",
+            "label": "Long batch job starts",
+            "cue": "Start"
+          },
+          {
+            "time": "Then",
+            "label": "Priority work claims capacity",
+            "cue": "claims"
+          },
+          {
+            "time": "Result",
+            "label": "Job killed, progress lost",
+            "cue": "lost"
+          },
+          {
+            "time": "Or",
+            "label": "Wait, and risk the deadline",
+            "cue": "deadline"
+          }
+        ]
+      },
+      "source_quotes": [
+        "If a job is interrupted because capacity drops, all progress is lost.",
+        "Or do we wait for a safer window, potentially missing the deadline?"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "The model's simple. Each job has a release time, a hard deadline, a running time, and a weight. Your goal? Finish the jobs worth the most in total.",
+      "data": {
+        "layers": [
+          {
+            "label": "Release time",
+            "note": "when it can start",
+            "cue": "release"
+          },
+          {
+            "label": "Deadline",
+            "note": "when it must finish",
+            "cue": "deadline"
+          },
+          {
+            "label": "Processing time",
+            "note": "runs without a break",
+            "cue": "running"
+          },
+          {
+            "label": "Weight",
+            "note": "value if it completes",
+            "cue": "weight"
+          }
+        ]
+      },
+      "source_quotes": [
+        "each characterized by four key attributes",
+        "Our objective is to maximize the throughput, i.e., the total weight of all completed jobs."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "If you know what's coming, go greedy: always schedule the job that would finish earliest. Even worst case, you get at least half the optimal job count.",
+      "data": {
+        "value": "1/2",
+        "label": "of the optimal job count, guaranteed",
+        "bars": []
+      },
+      "source_quotes": [
+        "iteratively schedules the job that would finish earliest",
+        "guaranteed to schedule at least half of the optimal number of jobs"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "Online, one long job can block many short ones. So with a shared deadline, each new job tries four moves: add it to a gap, replace a much bigger job, interrupt the running one, or discard it.",
+      "data": {
+        "stages": [
+          {
+            "label": "Add",
+            "detail": "place it in an empty gap",
+            "icon": "check",
+            "cue": "Add"
+          },
+          {
+            "label": "Replace",
+            "detail": "swap out a much larger job",
+            "icon": "tool",
+            "cue": "Replace"
+          },
+          {
+            "label": "Interrupt",
+            "detail": "if shorter than remaining work",
+            "icon": "alert",
+            "cue": "Interrupt"
+          },
+          {
+            "label": "Discard",
+            "detail": "drop the new job",
+            "icon": "file",
+            "cue": "discard"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a single bad decision of scheduling a long job can ruin the possibility of scheduling many future smaller jobs",
+        "Replace another future job from the tentative schedule if the new job is significantly smaller"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "That's the first constant-factor guarantee online. The lesson? When capacity shifts, favor jobs that finish soon. One long bet can cost many short wins.",
+      "data": {
+        "takeaway": "When capacity shifts under you, favor jobs that finish soon: one long bet can cost many short wins."
+      },
+      "source_quotes": [
+        "gives the first constant competitive ratio for this problem"
+      ]
+    }
+  ]
+}

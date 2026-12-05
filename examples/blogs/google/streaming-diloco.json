@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "title": "How Google trains one model across distant datacenters",
+  "source": {
+    "label": "Google Developers Blog",
+    "url": "https://developers.googleblog.com/distributed-llm-training-across-metros-streaming-diloco-in-maxtext/"
+  },
+  "theme": {
+    "accent": "#4285F4"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Big models usually train on one tightly wired cluster. But one slice can only grow so far. So why not train across datacenters, over a slow wide-area link?",
+      "data": {
+        "headline": "Training one model across distant datacenters",
+        "kicker": "Google Developers"
+      },
+      "source_quotes": [
+        "physical and cost constraints make scaling a single slice increasingly difficult"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "stat",
+      "narration": "Here's the catch. Plain data parallel syncs gradients every step. For a thirty-two billion parameter model, that's about sixty-five gigabytes. On a ten gigabit link? Over fifty seconds of waiting.",
+      "data": {
+        "value": "65.5 GB",
+        "label": "of gradients exchanged every step",
+        "bars": []
+      },
+      "source_quotes": [
+        "Data Parallel exchanges ~65.5 GB (∼524 Gb) of gradients at every single step.",
+        "transferring 65.5 GB would take over 50 seconds"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "DiLoCo changes the rhythm. Each learner trains alone for dozens of steps. Then they measure how far their weights moved, average it, and an outer optimizer updates the shared model.",
+      "data": {
+        "stages": [
+          {
+            "label": "Inner loop",
+            "detail": "H local steps, no cross-talk",
+            "icon": "cpu",
+            "cue": "alone"
+          },
+          {
+            "label": "Weight delta",
+            "detail": "local minus global weights",
+            "icon": "graph",
+            "cue": "moved"
+          },
+          {
+            "label": "All-reduce",
+            "detail": "average deltas across learners",
+            "icon": "network",
+            "cue": "average"
+          },
+          {
+            "label": "Outer step",
+            "detail": "Nesterov momentum updates model",
+            "icon": "check",
+            "cue": "outer"
+          }
+        ]
+      },
+      "source_quotes": [
+        "allows each learner to perform many local optimization steps independently before communicating across groups",
+        "The learners average these deltas across the network via a distributed all-reduce"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "That's sixty-five times less traffic. But vanilla DiLoCo ships the whole model at once, so every sixty-fifth step stalls. Streaming splits the model into fragments, and syncs one per step.",
+      "data": {
+        "top": {
+          "title": "Vanilla DiLoCo",
+          "badge": "bottleneck",
+          "points": [
+            "Whole model every H steps",
+            "Periodic sync stall"
+          ],
+          "metrics": [
+            {
+              "label": "Per sync",
+              "value": "~65.5 GB"
+            }
+          ]
+        },
+        "bottom": {
+          "title": "Streaming DiLoCo",
+          "badge": "optimized",
+          "points": [
+            "One fragment per step",
+            "Small, steady transfers"
+          ],
+          "metrics": [
+            {
+              "label": "Per step",
+              "value": "~1.0 GB"
+            },
+            {
+              "label": "Bandwidth",
+              "value": "~1.3 Gbps"
+            }
+          ]
+        }
+      },
+      "source_quotes": [
+        "still stalls on every 65th step while transferring the full ∼65.5 GB payload at once",
+        "exchanges just 1/65th of the model (∼1.0 GB) per step"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "On two TPU slices capped at ten gigabits, data parallel crawled to fifty-five seconds a step. Streaming held under six, almost ten times faster, and the loss matched.",
+      "data": {
+        "value": "9.57×",
+        "label": "faster than data parallel at 10 Gbit/s",
+        "bars": [
+          {
+            "label": "Data parallel",
+            "value": 55.11,
+            "display": "55.11 s"
+          },
+          {
+            "label": "Vanilla",
+            "value": 7.55,
+            "display": "7.55 s"
+          },
+          {
+            "label": "Streaming",
+            "value": 5.76,
+            "display": "5.76 s"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Streaming DiLoCo (P = 65, H = 65) maintains a flat 5.76 s/step—delivering a 9.57× speedup over DP",
+        "matches the synchronous Data Parallel baseline loss with no degradation in model quality"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So you don't need one giant fabric. Sync less often, send a small slice each step, and a congested link keeps your chips busy.",
+      "data": {
+        "takeaway": "Sync less often and in small fragments, and a slow link between datacenters stops stalling training."
+      },
+      "source_quotes": [
+        "decouples large-scale LLM pre-training from the requirement of a single, monolithic, high-bandwidth fabric"
+      ]
+    }
+  ]
+}

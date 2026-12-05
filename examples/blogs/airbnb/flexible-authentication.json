@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "title": "How Airbnb let the server run login",
+  "source": {
+    "label": "Airbnb Engineering",
+    "url": "https://medium.com/airbnb-engineering/flexible-authentication-reimagining-authentication-for-millions-of-users-at-airbnb-3a8a4c917137"
+  },
+  "theme": {
+    "accent": "#FF5A5F"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "You book a trip in January, then skip the app until summer. At Airbnb, that's normal, and a failed login can cost a booking. So they rebuilt login.",
+      "data": {
+        "headline": "Why Airbnb lets the server pick your login",
+        "kicker": "Airbnb Engineering"
+      },
+      "source_quotes": [
+        "A guest books a trip in January and may not open the app again until summer.",
+        "a failed login means a lost booking"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "First, you identify yourself any way you like: email, phone, or social. Then the server's policy engine picks the challenge you're likeliest to pass, maybe a WhatsApp code in Brazil. The app just renders it.",
+      "data": {
+        "actors": [
+          {
+            "id": "u",
+            "label": "You",
+            "icon": "user"
+          },
+          {
+            "id": "a",
+            "label": "App",
+            "icon": "phone"
+          },
+          {
+            "id": "s",
+            "label": "Server",
+            "icon": "server"
+          },
+          {
+            "id": "p",
+            "label": "Policy",
+            "icon": "shield"
+          }
+        ],
+        "messages": [
+          {
+            "from": "u",
+            "to": "a",
+            "label": "email or phone",
+            "cue": "identify",
+            "dashed": false
+          },
+          {
+            "from": "a",
+            "to": "s",
+            "label": "who you are",
+            "cue": "social",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "p",
+            "label": "best challenge?",
+            "cue": "policy",
+            "dashed": false
+          },
+          {
+            "from": "p",
+            "to": "s",
+            "label": "WhatsApp code",
+            "cue": "WhatsApp",
+            "dashed": true
+          },
+          {
+            "from": "s",
+            "to": "a",
+            "label": "screen to render",
+            "cue": "renders",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "the person tells us who they are, using whatever method they want",
+        "a configurable policy engine picks the challenge that is most likely to succeed",
+        "the client never decides which challenge to present"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "Can't get that code? No dead ends now. Every screen has an escape, with ranked fallbacks based on what you've used before, what's on your account, and what your platform supports.",
+      "data": {
+        "layers": [
+          {
+            "label": "Always an escape",
+            "note": "try another way, on every screen",
+            "cue": "escape"
+          },
+          {
+            "label": "Used before",
+            "note": "methods that worked for you",
+            "cue": "used"
+          },
+          {
+            "label": "On your account",
+            "note": "registered methods only",
+            "cue": "account"
+          },
+          {
+            "label": "Your platform",
+            "note": "what this device supports",
+            "cue": "platform"
+          }
+        ]
+      },
+      "source_quotes": [
+        "every authentication screen must offer an escape",
+        "a ranked list of alternatives",
+        "what the person has successfully used before, what methods are registered on their account, and what’s available on their platform"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Under the hood, each step became a screen the server defines. The client's just a thin renderer. That cut code by sixty percent, and most experiments stopped waiting weeks for app review.",
+      "data": {
+        "top": {
+          "title": "Client-side logic",
+          "badge": "bottleneck",
+          "points": [
+            "Flow logic in every app",
+            "Weeks of app review"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Server-driven",
+          "badge": "optimized",
+          "points": [
+            "Client is a thin renderer",
+            "Ideas tested in days"
+          ],
+          "metrics": [
+            {
+              "label": "Code",
+              "value": "-60%"
+            },
+            {
+              "label": "Web bundle",
+              "value": "-100KB"
+            }
+          ]
+        }
+      },
+      "source_quotes": [
+        "a screen defined entirely by server response",
+        "drove a 60% reduction in code and a 100KB reduction in the web client bundle",
+        "the turnaround between an idea and a measured result collapsed from weeks to days"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "And people felt it. Successful sign-ins rose 2.6 percent. Duplicate accounts fell 27 percent. And fewer SMS codes cut those costs by about 11 percent.",
+      "data": {
+        "value": "-27%",
+        "label": "duplicate accounts",
+        "bars": [
+          {
+            "label": "Sign-ins",
+            "value": 2.6,
+            "display": "+2.6%"
+          },
+          {
+            "label": "Duplicates",
+            "value": 27,
+            "display": "-27%"
+          },
+          {
+            "label": "OTP costs",
+            "value": 11,
+            "display": "~-11%"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the share of visitors who successfully authenticated has risen by 2.6%",
+        "the rate of duplicate accounts has fallen by 27%",
+        "cutting OTP costs by roughly 11%"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "The lesson? When context decides the right experience, take that call away from the client. Then the server can adapt per region and per experiment, with no new app release.",
+      "data": {
+        "takeaway": "When context decides the right experience, let the server make the call, and you can iterate in days, not weeks."
+      },
+      "source_quotes": [
+        "moving the decision boundary off the client"
+      ]
+    }
+  ]
+}

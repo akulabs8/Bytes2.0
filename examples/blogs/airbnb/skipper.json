@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "title": "Skipper: the workflow engine inside your service",
+  "source": {
+    "label": "Airbnb Engineering",
+    "url": "https://medium.com/airbnb-engineering/skipper-airbnbs-embedded-workflow-engine-is-now-open-source-78dd354f472b"
+  },
+  "theme": {
+    "accent": "#FF5A5F"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your server restarts halfway through a five-step process. What already ran? What needs a retry? Airbnb's answer is Skipper, a workflow engine inside your own service. Now it's open source.",
+      "data": {
+        "headline": "A workflow engine that lives inside your service",
+        "kicker": "Airbnb Engineering"
+      },
+      "source_quotes": [
+        "When a server restarts, it must know what has already happened"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Most engines lean on a central orchestration service. But Airbnb wanted each service to own its workflows, in its own deployment and database, with no extra shared dependency.",
+      "data": {
+        "top": {
+          "title": "Central service",
+          "badge": "neutral",
+          "points": [
+            "One shared platform",
+            "Coordinator between steps"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Embedded Skipper",
+          "badge": "optimized",
+          "points": [
+            "Runs in your service",
+            "Uses your own database",
+            "No shared orchestrator"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "A common approach relies on a central orchestration service",
+        "each service owned its workflows within its existing deployment and database"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "So every replica runs the workflow runtime and a scheduler, sharing one database. Schedulers poll for runnable tasks and claim them with leases. If a replica dies, another recovers the work.",
+      "data": {
+        "components": [
+          {
+            "id": "a",
+            "label": "Replica A",
+            "icon": "server",
+            "group": "Your service"
+          },
+          {
+            "id": "b",
+            "label": "Replica B",
+            "icon": "server",
+            "group": "Your service"
+          },
+          {
+            "id": "db",
+            "label": "Workflow state",
+            "icon": "database",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "db",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "b",
+            "to": "db",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "a",
+              "b"
+            ],
+            "cue": "replica",
+            "caption": "Runtime + scheduler in each"
+          },
+          {
+            "focus": [
+              "db"
+            ],
+            "cue": "database",
+            "caption": "One shared state store"
+          },
+          {
+            "focus": [
+              "a",
+              "db"
+            ],
+            "cue": "leases",
+            "caption": "Leases claim tasks"
+          },
+          {
+            "focus": [
+              "b"
+            ],
+            "cue": "recovers",
+            "caption": "Survivor takes over"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the service’s replicas also run the workflow runtime and scheduler",
+        "The scheduler polls for runnable tasks and uses leases to coordinate ownership.",
+        "If a replica fails, another can recover the work"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "code_spotlight",
+      "narration": "Here's a listing that might need review. waitUntil parks the workflow for up to a day, without holding a thread. Then two actions: publish, and notify the host. A signal delivers the decision.",
+      "data": {
+        "language": "kotlin",
+        "filename": "PublishListing.kt",
+        "code": "class PublishListing : Workflow() {\n  suspend fun publish(req: Request) {\n    if (req.requiresReview) waitUntil(\n      { approved != null }, ofDays(1))\n    listing.publish(req.listingId)\n    listing.notifyHost(req.listingId)\n  }\n  @SignalMethod\n  fun recordReview(ok: Boolean) {\n    approved = ok\n  }\n}",
+        "highlights": [
+          {
+            "startLine": 3,
+            "endLine": 4,
+            "cue": "waitUntil",
+            "note": "Sleeps up to a day, no thread"
+          },
+          {
+            "startLine": 5,
+            "endLine": 6,
+            "cue": "actions",
+            "note": "Side effects, results recorded"
+          },
+          {
+            "startLine": 8,
+            "endLine": 10,
+            "cue": "signal",
+            "note": "Delivers the review decision"
+          }
+        ]
+      },
+      "source_quotes": [
+        "waitUntil hibernates the workflow without holding a thread.",
+        "The recordReview signal lets an API handler or queue consumer supply the review decision."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Recovery is replay. Skipper reruns the workflow method from the top, and finished actions return saved results. So keep workflow code deterministic. And effects can repeat, so make actions idempotent.",
+      "data": {
+        "layers": [
+          {
+            "label": "Rerun from the top",
+            "note": "the workflow method replays",
+            "cue": "top"
+          },
+          {
+            "label": "Saved results",
+            "note": "checkpointed actions return them",
+            "cue": "saved"
+          },
+          {
+            "label": "Deterministic code",
+            "note": "clocks, randomness, I/O in actions",
+            "cue": "deterministic"
+          },
+          {
+            "label": "At-least-once",
+            "note": "make every action idempotent",
+            "cue": "idempotent"
+          }
+        ]
+      },
+      "source_quotes": [
+        "it re-executes the workflow method from the top",
+        "This requires deterministic workflow code",
+        "so side effects remain at least once"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So who's it for? Java or Kotlin teams running their own multi-step processes, who are tired of hand-rolling retry jobs and polling loops.",
+      "data": {
+        "takeaway": "Skipper fits Java or Kotlin services that own a multi-step process and want durable execution without a separate orchestrator."
+      },
+      "source_quotes": [
+        "maintaining custom retry jobs, state tables, and polling loops for each new process"
+      ]
+    }
+  ]
+}

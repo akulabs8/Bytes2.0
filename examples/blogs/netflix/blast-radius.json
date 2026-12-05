@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "title": "How Netflix measures the blast radius of a library change",
+  "source": {
+    "label": "Netflix TechBlog",
+    "url": "https://netflixtechblog.com/beyond-api-compatibility-building-a-tool-to-measure-the-blast-radius-of-library-changes-9474f2fd4f90"
+  },
+  "theme": {
+    "accent": "#F43F5E"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "You own a shared Java library at Netflix, and you want to delete an old method. Tests pass, the checker flags it. But who still calls it?",
+      "data": {
+        "headline": "Who breaks if you delete this method?",
+        "kicker": "Netflix Engineering"
+      },
+      "source_quotes": [
+        "The library’s tests pass, and a compatibility checker flags the removal.",
+        "What they often cannot see is who still depends on the symbols that changed."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "code_spotlight",
+      "narration": "Take this change. The old get-legacy-value method goes away; the new one takes options. Quasar indexes definitions and references across Netflix repos, so it finds every caller of that exact symbol.",
+      "data": {
+        "language": "java",
+        "filename": "Client.java",
+        "code": "public interface Client {\n- Result getLegacyValue(Request req);\n+ Result getValue(Request req,\n+                 Options opts);\n}",
+        "highlights": [
+          {
+            "startLine": 2,
+            "endLine": 2,
+            "cue": "legacy",
+            "note": "removed: who still calls it?"
+          },
+          {
+            "startLine": 3,
+            "endLine": 4,
+            "cue": "options",
+            "note": "the replacement"
+          }
+        ]
+      },
+      "source_quotes": [
+        "We built **Quasar** to index symbol definitions and references across Netflix repositories.",
+        "Which repositories use the exact symbols that changed?"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Here's the flow. Each CI build uploads a SCIP index, stored as Parquet in S3. On a pull request, Quasar diffs base and head, then counts callers with Athena.",
+      "data": {
+        "stages": [
+          {
+            "label": "CI build",
+            "detail": "indexers emit SCIP",
+            "icon": "tool",
+            "cue": "build"
+          },
+          {
+            "label": "Store in S3",
+            "detail": "definitions and references, Parquet",
+            "icon": "storage",
+            "cue": "Parquet"
+          },
+          {
+            "label": "Diff the PR",
+            "detail": "base versus head commit",
+            "icon": "code",
+            "cue": "diffs"
+          },
+          {
+            "label": "Count consumers",
+            "detail": "Athena query finds callers",
+            "icon": "search",
+            "cue": "Athena"
+          }
+        ]
+      },
+      "source_quotes": [
+        "On each enrolled CI build, language-specific indexers submit SCIP indexes to Quasar’s ingestion service.",
+        "It writes API definitions and consumer references as Parquet in Amazon S3",
+        "Quasar compares indexed base and head definitions and counts direct consumer references with Amazon Athena."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "In Netflix's illustrative report, 137 repos still use it. Most sit on one version, with a long tail behind. Now you can plan a migration, instead of waiting for breakage.",
+      "data": {
+        "value": "137",
+        "label": "repos calling the removed method (example)",
+        "bars": [
+          {
+            "label": "v4.2.1",
+            "value": 86,
+            "display": "86"
+          },
+          {
+            "label": "v4.1.7",
+            "value": 38,
+            "display": "38"
+          },
+          {
+            "label": "v3.9.4",
+            "value": 13,
+            "display": "13"
+          }
+        ]
+      },
+      "source_quotes": [
+        "in this example, 137 indexed repositories refer to the removed method",
+        "The version distribution reveals a dominant cohort on 4.2.1 and a smaller long tail still on 3.9.4."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "One catch. Zero callers found isn't proof it's safe. Reflection, dynamic loading or a stale index can hide consumers. So Quasar also reports how good its evidence is.",
+      "data": {
+        "top": {
+          "title": "No usage found",
+          "badge": "bottleneck",
+          "points": [
+            "Reflection can hide callers",
+            "Indexes may be stale",
+            "Not proof it's safe"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Evidence report",
+          "badge": "optimized",
+          "points": [
+            "Which commits were indexed",
+            "How fresh consumer indexes are",
+            "Whether results were truncated"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "“No references observed” means only that Quasar found none in the indexed population.",
+        "Reflection, configuration, dynamic loading, stale branches, or incomplete indexing can hide consumers."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Quasar is internal, but the idea travels. A compatibility check tells you what broke. A usage index tells you who it breaks. You want both before you ship.",
+      "data": {
+        "takeaway": "A compatibility check tells you what broke; a usage index tells you who it breaks. Check both before release."
+      },
+      "source_quotes": [
+        "A removed method can break the API contract even when Quasar finds no callers.",
+        "Quasar is internal to Netflix, but the pattern is portable"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "title": "How Google checks out Android in eight seconds",
+  "source": {
+    "label": "Google Developers Blog",
+    "url": "https://developers.googleblog.com/accelerating-development-for-massive-git-repositories/"
+  },
+  "theme": {
+    "accent": "#4285F4"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Android's source spans over a thousand Git repos. Checking it out used to take about thirty-six minutes. Google got that under eight seconds. How?",
+      "data": {
+        "headline": "Checking out Android in eight seconds",
+        "kicker": "Google Developers"
+      },
+      "source_quotes": [
+        "Reduced checkout times from ~36 minutes to under 8 seconds."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "stat",
+      "narration": "The pain? Every new workspace, branch, or agent session starts cold. Yet even after you edit a core library, nearly all of your build matches what CI already built.",
+      "data": {
+        "value": "97%",
+        "label": "of the build graph identical to CI",
+        "bars": []
+      },
+      "source_quotes": [
+        "every new workspace, branch switch, or ephemeral agent session starts cold",
+        "97% of the build graph is identical to the CI build"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "So they built ABFS. On the server, Git objects land in one content-addressed store. On your machine, a cache and a kernel filesystem fetch only the files a build touches.",
+      "data": {
+        "components": [
+          {
+            "id": "p",
+            "label": "Git-pushers",
+            "icon": "tool",
+            "group": "Server side"
+          },
+          {
+            "id": "s",
+            "label": "CAS Server",
+            "icon": "database",
+            "group": "Server side"
+          },
+          {
+            "id": "c",
+            "label": "Cacheman (LRU)",
+            "icon": "cache",
+            "group": "Developer host"
+          },
+          {
+            "id": "f",
+            "label": "CASFS module",
+            "icon": "storage",
+            "group": "Developer host"
+          },
+          {
+            "id": "b",
+            "label": "Build tools",
+            "icon": "code",
+            "group": "Developer host"
+          }
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "s",
+            "label": "Git objects"
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "on demand",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "f"
+          },
+          {
+            "from": "f",
+            "to": "b"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "p",
+              "s"
+            ],
+            "cue": "server",
+            "caption": "Ingest Git into one CAS"
+          },
+          {
+            "focus": [
+              "c",
+              "f"
+            ],
+            "cue": "machine",
+            "caption": "Cache + kernel filesystem"
+          },
+          {
+            "focus": [
+              "f",
+              "b"
+            ],
+            "cue": "touches",
+            "caption": "Fetch only what builds read"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Git-pushers continuously ingest new Git objects from Gerrit or other Git hosts",
+        "ABFS streams files on demand only when a build actually touches them"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "code_spotlight",
+      "narration": "Here's the trick. Give a file its Git hash, and only metadata arrives. List it, and you'll see its size. The bytes download the first time something reads it.",
+      "data": {
+        "language": "bash",
+        "filename": null,
+        "code": "$ touch hello\n$ abfs hash --set cc628ccd... hello\n# metadata only\n$ ls -l hello\n-rw-r----- 1 user ... 6 ... hello\n$ cat hello\nworld\n# lazy-loaded on first read",
+        "highlights": [
+          {
+            "startLine": 2,
+            "endLine": 3,
+            "cue": "hash",
+            "note": "Metadata only, no bytes yet"
+          },
+          {
+            "startLine": 4,
+            "endLine": 5,
+            "cue": "size",
+            "note": "Name and size already visible"
+          },
+          {
+            "startLine": 6,
+            "endLine": 8,
+            "cue": "reads",
+            "note": "Content fetched on first read"
+          }
+        ]
+      },
+      "source_quotes": [
+        "name and size are available; content is not downloaded yet",
+        "content is lazy-loaded on first read"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "Builds reuse CI work too. Ninja-go hashes each step's command and inputs, then pulls a cached result. First, it checks every file the step really read. Any mismatch? It reruns.",
+      "data": {
+        "stages": [
+          {
+            "label": "Hash the step",
+            "detail": "command, env, declared inputs",
+            "icon": "code",
+            "cue": "hashes"
+          },
+          {
+            "label": "Fetch candidate",
+            "detail": "from CI or developer builds",
+            "icon": "cloud",
+            "cue": "cached"
+          },
+          {
+            "label": "Verify reads",
+            "detail": "recorded read patch vs disk",
+            "icon": "shield",
+            "cue": "checks"
+          },
+          {
+            "label": "Apply or rerun",
+            "detail": "stale result is rejected",
+            "icon": "check",
+            "cue": "reruns"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Ninja-go hashes a step’s command, environment, and declared input hashes to fetch candidate results",
+        "ABFS rejects the stale candidate and reruns the step with tapping enabled"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Full builds fell from about eighty minutes to just over two. The lesson? Address files by content, fetch lazily, and check reads before trusting a cache.",
+      "data": {
+        "takeaway": "Address files by content, fetch them lazily, and trust cached builds only after checking what they read."
+      },
+      "source_quotes": [
+        "Reduced full build times from ~80 minutes to just over 2 minutes."
+      ]
+    }
+  ]
+}

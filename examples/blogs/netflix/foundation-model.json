@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "title": "Three ways Netflix plugs in its foundation model",
+  "source": {
+    "label": "Netflix TechBlog",
+    "url": "https://netflixtechblog.com/integrating-netflixs-foundation-model-into-personalization-applications-cf176b5860eb"
+  },
+  "theme": {
+    "accent": "#F43F5E"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Netflix trained one big foundation model to learn what members like, instead of many separate ones. Training it is well documented. But wiring it into real production systems? That's where advice runs thin.",
+      "data": {
+        "headline": "Three ways to plug in a giant model",
+        "kicker": "Netflix Engineering"
+      },
+      "source_quotes": [
+        "we decided to centralize member preference learning and have one powerful model",
+        "there remains a significant gap in practical guidance"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "Option one: embeddings. The model's retrained from scratch each month, then fine-tuned every day on fresh data. A batch job computes profile and title vectors, maps them into one stable space, and publishes them to a store.",
+      "data": {
+        "stages": [
+          {
+            "label": "Monthly pretrain",
+            "detail": "trained from scratch",
+            "icon": "cpu",
+            "cue": "month"
+          },
+          {
+            "label": "Daily fine-tune",
+            "detail": "latest data, new titles",
+            "icon": "clock",
+            "cue": "day"
+          },
+          {
+            "label": "Batch inference",
+            "detail": "profile and item embeddings",
+            "icon": "server",
+            "cue": "batch"
+          },
+          {
+            "label": "Stabilize",
+            "detail": "map into one space",
+            "icon": "graph",
+            "cue": "maps"
+          },
+          {
+            "label": "Embedding Store",
+            "detail": "versioned, timestamped features",
+            "icon": "storage",
+            "cue": "store"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the Foundation Model is pre-trained from scratch every month",
+        "the monthly pre-trained model is fine-tuned everyday based on the latest data",
+        "map the embeddings generated everyday into the same embedding space"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Embeddings are cheap and easy, but they can go stale before they're used. Option two: drop the model's decoder stack inside your own model, as a subgraph. Always fresh, and tunable. But heavier to train and serve.",
+      "data": {
+        "top": {
+          "title": "Embeddings",
+          "badge": "neutral",
+          "points": [
+            "Low cost, easy to adopt",
+            "Can go stale"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Subgraph",
+          "badge": "optimized",
+          "points": [
+            "No staleness, fine-tunable",
+            "Bigger model, slower inference",
+            "Extra feature generation"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "The time gap between embedding computation and downstream model inference can lead to staleness",
+        "the Foundation Model decoder stack is a subgraph of the application model’s full model graph",
+        "also increases the application model size and inference time"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "Option three: fine-tune the model on your product's own data and serve it directly. Tune every weight, freeze some layers, or add a new output head. New apps skip months of feature work. The cost? More models to maintain.",
+      "data": {
+        "layers": [
+          {
+            "label": "Full fine-tune",
+            "note": "update every parameter",
+            "cue": "every"
+          },
+          {
+            "label": "Freeze layers",
+            "note": "tune only part",
+            "cue": "freeze"
+          },
+          {
+            "label": "New output head",
+            "note": "different objective per product",
+            "cue": "head"
+          },
+          {
+            "label": "Trade-off",
+            "note": "more models and pipelines",
+            "cue": "maintain"
+          }
+        ]
+      },
+      "source_quotes": [
+        "application teams can choose to do full parameter fine-tuning or freeze some layers",
+        "Instead of coming up with a new model stack and spending months on feature engineering",
+        "this approach can lead to more models and pipelines to maintain"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "takeaway_card",
+      "narration": "So where do you start? Netflix's default is embeddings. The subgraph is saved for high-impact cases, where the metric gains are worth the extra cost and complexity.",
+      "data": {
+        "takeaway": "Start with embeddings; go deeper with a subgraph or fine-tuning only when the wins justify the cost."
+      },
+      "source_quotes": [
+        "the default starting point for leveraging the Foundation Model is through its profile and item embeddings",
+        "we would reserve this approach for high impact use cases"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "title": "How Netflix made AI failure diagnosis reliable",
+  "source": {
+    "label": "Netflix TechBlog",
+    "url": "https://netflixtechblog.com/making-failure-diagnosis-reliable-with-pensive-ai-6b0811a1c015"
+  },
+  "theme": {
+    "accent": "#F43F5E"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Netflix runs millions of data and ML jobs a day. On peak days, about a hundred thousand fail. So how do you let AI explain them, without trusting it blindly?",
+      "data": {
+        "headline": "Why Netflix's AI picks line numbers, not text",
+        "kicker": "Netflix Engineering"
+      },
+      "source_quotes": [
+        "data and machine learning practitioners run millions of workloads each day",
+        "On peak days, roughly 100,000 workloads fail."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "stat",
+      "narration": "Their first tool, Pensive, used regex and hand-written rules. Great for known patterns. But of roughly seven million classifications, about half landed in unknown.",
+      "data": {
+        "value": "~50%",
+        "label": "of failures the rules couldn't classify",
+        "bars": []
+      },
+      "source_quotes": [
+        "used regular expressions and hand-authored Java rules to extract and classify errors",
+        "Pensive processed roughly seven million job-failure classifications, yet about half fell into the unknown bucket"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Here's the clever bit. The model never retypes the error. Pensive numbers each log line, the model answers with two integers, start and end, and Pensive cuts that span from its own copy.",
+      "data": {
+        "stages": [
+          {
+            "label": "Number the lines",
+            "detail": "each log line gets an index",
+            "icon": "file",
+            "cue": "numbers"
+          },
+          {
+            "label": "Model picks span",
+            "detail": "returns only start and end",
+            "icon": "llm",
+            "cue": "integers"
+          },
+          {
+            "label": "Slice the log",
+            "detail": "real text, not generated",
+            "icon": "check",
+            "cue": "cuts"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Producing output tokens is much slower than reading input tokens.",
+        "the model always returns two integers (start and end line number)",
+        "The displayed content comes directly from the original log, reducing hallucinations."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "Deep debugging can take a minute, so it runs only on demand. It's keyed by the failed attempt, not by who asked. The first request generates it. Everyone else gets a cache read.",
+      "data": {
+        "actors": [
+          {
+            "id": "u",
+            "label": "Engineer",
+            "icon": "user"
+          },
+          {
+            "id": "p",
+            "label": "Pensive AI",
+            "icon": "service"
+          },
+          {
+            "id": "c",
+            "label": "Cache",
+            "icon": "cache"
+          },
+          {
+            "id": "m",
+            "label": "LLM",
+            "icon": "llm"
+          }
+        ],
+        "messages": [
+          {
+            "from": "u",
+            "to": "p",
+            "label": "Debug this attempt",
+            "cue": "demand",
+            "dashed": false
+          },
+          {
+            "from": "p",
+            "to": "c",
+            "label": "Look up attempt",
+            "cue": "keyed",
+            "dashed": false
+          },
+          {
+            "from": "p",
+            "to": "m",
+            "label": "Generate once",
+            "cue": "generates",
+            "dashed": false
+          },
+          {
+            "from": "c",
+            "to": "u",
+            "label": "Cached diagnosis",
+            "cue": "read",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "We run full AI-based debugging on demand instead of automatically",
+        "We cache each debugging response by step attempt.",
+        "A second request becomes a key-value read instead of another AI inference call."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "How do they know it's good? Old rules double as labels. Archived logs make evals repeatable. LLM judges score each answer. And every pull request must clear those bars.",
+      "data": {
+        "layers": [
+          {
+            "label": "Rules as labels",
+            "note": "legacy rules give reference spans",
+            "cue": "rules"
+          },
+          {
+            "label": "Archived logs",
+            "note": "same input every run",
+            "cue": "archived"
+          },
+          {
+            "label": "LLM judges",
+            "note": "precision and inclusion scores",
+            "cue": "judges"
+          },
+          {
+            "label": "Merge gate",
+            "note": "thresholds checked on every PR",
+            "cue": "pull"
+          }
+        ]
+      },
+      "source_quotes": [
+        "legacy Pensive’s hand-written rules provide reference labels for failures they recognize",
+        "Production Pensive AI requests archive fetched logs to S3 object storage asynchronously",
+        "Precision and inclusion thresholds gate the merge."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "AI extraction now covers every failure, even the old unknowns. The lesson? Reliability isn't in the model. It's in the system around it.",
+      "data": {
+        "takeaway": "Reliable AI comes from the system around the model: bounded outputs, caching, repeatable evals and release gates."
+      },
+      "source_quotes": [
+        "AI error extraction now covers 100% of failures, including the failures that legacy Pensive classified as unknown.",
+        "Reliability comes from the system around the AI model calls"
+      ]
+    }
+  ]
+}
