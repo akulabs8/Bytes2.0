@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "title": "RAID levels: striping, mirroring, parity",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Standard_RAID_levels"
+  },
+  "theme": {
+    "accent": "#6366F1"
+  },
+  "series": {
+    "id": "durability",
+    "title": "Never Lose a Byte",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A disk dies. Is your data gone? RAID builds one big, reliable store out of plain drives, using three tricks: striping, mirroring, and parity.",
+      "data": {
+        "headline": "A disk just died. Now what?",
+        "kicker": "RAID levels"
+      },
+      "source_quotes": [
+        "employ the techniques of striping, mirroring, or parity to create large reliable data stores"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "RAID zero stripes data across disks, so transfers can run n times faster. But one dead drive takes the whole array down. RAID one mirrors instead: every disk holds a full copy.",
+      "data": {
+        "top": {
+          "title": "RAID 0: stripe",
+          "badge": "bottleneck",
+          "points": [
+            "Up to n× faster",
+            "No redundancy at all",
+            "One failure kills everything"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "RAID 1: mirror",
+          "badge": "optimized",
+          "points": [
+            "Full copy on each disk",
+            "Runs while one survives",
+            "Writes at single-disk speed"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "the failure of one drive will cause the entire array to fail",
+        "The array will continue to operate so long as at least one member drive is operational."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "RAID five is the middle ground. Blocks get striped, and an XOR parity block is spread across all drives. Lose one disk? Its data gets rebuilt from the rest.",
+      "data": {
+        "components": [
+          {"id": "d0", "label": "Disk 0", "icon": "storage", "group": "RAID 5 array"},
+          {"id": "d1", "label": "Disk 1", "icon": "storage", "group": "RAID 5 array"},
+          {"id": "d2", "label": "Disk 2", "icon": "storage", "group": "RAID 5 array"},
+          {"id": "r", "label": "Rebuilt data", "icon": "check", "group": null}
+        ],
+        "links": [
+          {"from": "d0", "to": "r", "label": "data", "dashed": false},
+          {"from": "d1", "to": "r", "label": "parity", "dashed": false},
+          {"from": "d2", "to": "r", "label": "failed", "dashed": true}
+        ],
+        "steps": [
+          {"focus": ["d0", "d1", "d2"], "cue": "striped", "caption": "Stripe blocks across disks"},
+          {"focus": ["d0", "d1", "d2"], "cue": "parity", "caption": "Parity spread on every disk"},
+          {"focus": ["d0", "d1", "r"], "cue": "rebuilt", "caption": "Recompute the lost disk"}
+        ]
+      },
+      "source_quotes": [
+        "Typically the P block is calculated as the parity (XORing) of the data, the same as RAID 5.",
+        "Upon failure of a single drive, subsequent reads can be calculated from the distributed parity such that no data is lost."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "Parity isn't free. Take three 250 gig drives with one drive's worth of parity: 750 raw, but only 500 you can use.",
+      "data": {
+        "value": "67%",
+        "label": "usable space, three drives with parity",
+        "bars": [
+          {"label": "Raw", "value": 750, "display": "750 GB"},
+          {"label": "Usable", "value": 500, "display": "500 GB"}
+        ]
+      },
+      "source_quotes": [
+        "the array has a total capacity of 750 GB but the capacity that is usable for data storage is only 500 GB"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "RAID six adds a second parity block and survives two failed drives. Still, no level helps against fire, a user's mistake, or malware.",
+      "data": {
+        "layers": [
+          {"label": "RAID 6: two parities", "note": "survives two drive failures", "cue": "second"},
+          {"label": "Fire or flood", "note": "RAID can't help", "cue": "fire"},
+          {"label": "User error", "note": "RAID can't help", "cue": "mistake"},
+          {"label": "Malware", "note": "RAID can't help", "cue": "malware"}
+        ]
+      },
+      "source_quotes": [
+        "RAID 6 extends RAID 5 by adding a second parity block",
+        "user error, software malfunction, or malware infection"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So stripe for speed, mirror or add parity to survive a dead disk, and keep real backups anyway. RAID never replaces them.",
+      "data": {
+        "takeaway": "Striping buys speed, mirroring and parity buy survival, and RAID still never replaces a backup.",
+        "next": "Erasure coding: spread pieces across servers"
+      },
+      "source_quotes": [
+        "For valuable data, RAID is only one building block of a larger data loss prevention and recovery scheme"
+      ]
+    }
+  ]
+}

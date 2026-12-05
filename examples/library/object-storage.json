@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "title": "Object storage: blobs, IDs and metadata",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Object_storage"
+  },
+  "theme": {
+    "accent": "#6366F1"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Photos, videos, songs. Where do trillions of them actually live? Not in folders. They live in object storage.",
+      "data": {
+        "headline": "Where trillions of files actually live",
+        "kicker": "Object storage"
+      },
+      "source_quotes": [
+        "storing objects like videos and photos on Facebook, songs on Spotify"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "There are three ways to store bytes. A file system gives you a tree of folders. Block storage deals in raw blocks on disk. Object storage keeps whole blobs, each with metadata and a unique ID.",
+      "data": {
+        "layers": [
+          {"label": "File storage", "note": "a hierarchy of folders", "cue": "file"},
+          {"label": "Block storage", "note": "blocks in sectors and tracks", "cue": "Block"},
+          {"label": "Object storage", "note": "blobs with metadata and ID", "cue": "Object"}
+        ]
+      },
+      "source_quotes": [
+        "file systems, which manage data as a file hierarchy, and block storage, which manages data as blocks within sectors and tracks",
+        "Each object is typically associated with a variable amount of metadata, and a globally unique identifier."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "Look inside one object. There's the data, just bytes. Next to it sits metadata your app defines. And an ID that's unique in its bucket, so names never collide.",
+      "data": {
+        "components": [
+          {"id": "d", "label": "Data bytes", "icon": "file", "group": "One object"},
+          {"id": "m", "label": "Metadata", "icon": "search", "group": "One object"},
+          {"id": "i", "label": "Unique ID", "icon": "lock", "group": "One object"},
+          {"id": "b", "label": "Bucket", "icon": "storage", "group": null}
+        ],
+        "links": [
+          {"from": "i", "to": "b", "label": "unique in", "dashed": false}
+        ],
+        "steps": [
+          {"focus": ["d"], "cue": "data", "caption": "Uninterpreted bytes"},
+          {"focus": ["m"], "cue": "metadata", "caption": "Custom attributes"},
+          {"focus": ["i", "b"], "cue": "bucket", "caption": "No name collisions"}
+        ]
+      },
+      "source_quotes": [
+        "Each object has both data (an uninterpreted sequence of bytes) and metadata (an extensible set of attributes describing the object)",
+        "Object storage adds a unique identifier within a bucket, or across the entire system, to support much larger namespaces and eliminate name collisions."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "How do apps use it? Mostly over REST, with ordinary HTTP calls to create, read, or delete. You don't build volumes or pick RAID levels.",
+      "data": {
+        "actors": [
+          {"id": "a", "label": "Your app", "icon": "code"},
+          {"id": "s", "label": "Object store", "icon": "cloud"}
+        ],
+        "messages": [
+          {"from": "a", "to": "s", "label": "Create object", "cue": "create", "dashed": false},
+          {"from": "a", "to": "s", "label": "Read object", "cue": "read", "dashed": false},
+          {"from": "s", "to": "a", "label": "Bytes + metadata", "cue": null, "dashed": true},
+          {"from": "a", "to": "s", "label": "Delete object", "cue": "delete", "dashed": false}
+        ]
+      },
+      "source_quotes": [
+        "Most API implementations are REST-based, allowing the use of many standard HTTP calls.",
+        "Administrators do not have to perform lower-level storage functions like constructing and managing logical volumes"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "And it scales. Amazon S3 passed two trillion objects in 2013. A year later, Azure claimed more than twenty trillion.",
+      "data": {
+        "value": "20T+",
+        "label": "objects in Azure, April 2014",
+        "bars": [
+          {"label": "S3, Apr 2013", "value": 2, "display": "2T"},
+          {"label": "Azure, 2013", "value": 8.5, "display": "8.5T"},
+          {"label": "Azure, 2014", "value": 20, "display": "20T"}
+        ]
+      },
+      "source_quotes": [
+        "Amazon S3 has grown to massive scale, citing over 2-trillion objects stored in April 2013",
+        "By April 2014, Azure claimed over 20-trillion objects stored."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "The catch? There's no file locking, so it's not meant for transactional data. It shines for huge piles of write-once blobs.",
+      "data": {
+        "takeaway": "Object storage keeps blobs with an ID and custom metadata behind a simple API: great for media, wrong for transactions.",
+        "next": null
+      },
+      "source_quotes": [
+        "it is not intended for transactional data",
+        "massive amounts of unstructured data in which data is written once and read once (or many times)"
+      ]
+    }
+  ]
+}

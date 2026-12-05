@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "title": "Count–min sketch: counting a stream in a tiny grid",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Count%E2%80%93min_sketch"
+  },
+  "theme": {
+    "accent": "#6366F1"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Counting how often each event shows up in a huge stream? A hash table works, but it's big. This uses far less space, and only ever overcounts.",
+      "data": {
+        "headline": "Count a whole stream in a tiny grid",
+        "kicker": "Count–min sketch"
+      },
+      "source_quotes": [
+        "uses only sub-linear space, at the expense of overcounting some events"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "It's a grid of d rows and w columns, and each row gets its own hash function. You fix both sizes up front. They set your memory and your error odds.",
+      "data": {
+        "components": [
+          {
+            "id": "r1",
+            "label": "Row 1: hash 1",
+            "icon": "code",
+            "group": "d rows × w columns"
+          },
+          {
+            "id": "r2",
+            "label": "Row 2: hash 2",
+            "icon": "code",
+            "group": "d rows × w columns"
+          },
+          {
+            "id": "r3",
+            "label": "Row d: hash d",
+            "icon": "code",
+            "group": "d rows × w columns"
+          }
+        ],
+        "links": [],
+        "steps": [
+          {
+            "focus": [
+              "r1",
+              "r2",
+              "r3"
+            ],
+            "cue": "grid",
+            "caption": "d rows of w counters"
+          },
+          {
+            "focus": [
+              "r1"
+            ],
+            "cue": "hash",
+            "caption": "One hash function per row"
+          },
+          {
+            "focus": [
+              "r1",
+              "r2",
+              "r3"
+            ],
+            "cue": "memory",
+            "caption": "Size sets space and error"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a two-dimensional array of w columns and d rows",
+        "Associated with each of the d rows is a separate hash function"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Updating is simple. An event arrives. You hash it once for each row. Each hash points at a column, and you add one to that cell.",
+      "data": {
+        "stages": [
+          {
+            "label": "Event arrives",
+            "detail": "one at a time",
+            "icon": "bell",
+            "cue": "arrives"
+          },
+          {
+            "label": "Hash per row",
+            "detail": "d hash functions",
+            "icon": "code",
+            "cue": "hash"
+          },
+          {
+            "label": "Pick a column",
+            "detail": "one cell per row",
+            "icon": "search",
+            "cue": "column"
+          },
+          {
+            "label": "Add one",
+            "detail": "increment that cell",
+            "icon": "check",
+            "cue": "one"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Then increment the value in row j, column k by one."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "To read a count, check that event's cell in every row and take the smallest. Collisions only add, so it can run high, but never low.",
+      "data": {
+        "layers": [
+          {
+            "label": "Check every row",
+            "note": "the event's cell in each",
+            "cue": "check"
+          },
+          {
+            "label": "Take the minimum",
+            "note": "least value wins",
+            "cue": "smallest"
+          },
+          {
+            "label": "Never too low",
+            "note": "may overestimate, never under",
+            "cue": "never"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The estimated count is given by the least value in the table for i",
+        "they may overestimate, but never underestimate the true count"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "flow_diagram",
+      "narration": "Here's the bonus. Sketch two streams separately, add them cell by cell, and you get exactly what one sketch of both gives. So they merge across machines.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Sketch A",
+            "kind": "database"
+          },
+          {
+            "id": "b",
+            "label": "Sketch B",
+            "kind": "database"
+          },
+          {
+            "id": "s",
+            "label": "Add cells",
+            "kind": "service"
+          },
+          {
+            "id": "m",
+            "label": "Merged",
+            "kind": "key"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "s",
+            "label": null
+          },
+          {
+            "from": "b",
+            "to": "s",
+            "label": null
+          },
+          {
+            "from": "s",
+            "to": "m",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "a",
+              "s"
+            ],
+            "cue": "streams",
+            "label": "stream A"
+          },
+          {
+            "path": [
+              "b",
+              "s"
+            ],
+            "cue": "separately",
+            "label": "stream B"
+          },
+          {
+            "path": [
+              "s",
+              "m"
+            ],
+            "cue": "add",
+            "label": "sum"
+          }
+        ]
+      },
+      "source_quotes": [
+        "summing the sketches yields the same result as concatenating the streams",
+        "appropriate for use in distributed settings"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So when exact counts cost too much, hash into a small grid, take the minimum, and live with a little overcounting.",
+      "data": {
+        "takeaway": "A count–min sketch hashes events into a small grid and reports the minimum: never too low, cheap, and mergeable.",
+        "next": null
+      },
+      "source_quotes": [
+        "count the frequency of the different types of events in the stream"
+      ]
+    }
+  ]
+}

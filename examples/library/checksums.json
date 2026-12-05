@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "title": "Checksums and CRCs: catching corrupt bits",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cyclic_redundancy_check"
+  },
+  "theme": {
+    "accent": "#6366F1"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "One flipped bit can quietly corrupt a file. How does a disk or network card notice? A tiny check value.",
+      "data": {
+        "headline": "How your disk catches a flipped bit",
+        "kicker": "Checksums & CRC"
+      },
+      "source_quotes": [
+        "an error-detecting code commonly used in digital networks and storage devices to detect accidental changes to digital data"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "Here's the loop. Before a block is sent or stored, the device computes a short check value and attaches it. On read, it recomputes. Mismatch? It rereads or asks again.",
+      "data": {
+        "stages": [
+          {
+            "label": "Compute check",
+            "detail": "short, fixed length",
+            "icon": "code",
+            "cue": "computes"
+          },
+          {
+            "label": "Attach to block",
+            "detail": "data + CRC = codeword",
+            "icon": "file",
+            "cue": "attaches"
+          },
+          {
+            "label": "Recheck on read",
+            "detail": "same calculation again",
+            "icon": "search",
+            "cue": "recomputes"
+          },
+          {
+            "label": "Mismatch? Retry",
+            "detail": "reread or resend",
+            "icon": "alert",
+            "cue": "mismatch"
+          }
+        ]
+      },
+      "source_quotes": [
+        "for each block of data to be sent or stored and appends it to the data, forming a codeword",
+        "If the CRC values do not match, then the block contains a data error.",
+        "such as rereading the block or requesting that it be sent again"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "code_spotlight",
+      "narration": "The math is binary division using XOR, and the leftover remainder is the CRC. This fourteen-bit message gives one, zero, zero. Run the check with that value appended, and it passes.",
+      "data": {
+        "language": "python",
+        "filename": null,
+        "code": ">>> crc_remainder('11010011101100',\n...               '1011', '0')\n'100'\n>>> crc_check('11010011101100',\n...           '1011', '100')\nTrue",
+        "highlights": [
+          {
+            "startLine": 1,
+            "endLine": 3,
+            "cue": "remainder",
+            "note": "Remainder becomes the CRC"
+          },
+          {
+            "startLine": 4,
+            "endLine": 6,
+            "cue": "appended",
+            "note": "Check value appended: passes"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the quotient is discarded and the remainder becomes the result",
+        "The remainder should equal zero if there are no detectable errors."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "Why CRCs? Errors often come in bursts, runs of bad bits. An n-bit CRC catches any single burst up to n bits long. CRC-32 sits in Ethernet, SATA and Gzip.",
+      "data": {
+        "value": "32 bits",
+        "label": "any single burst CRC-32 always catches",
+        "bars": []
+      },
+      "source_quotes": [
+        "burst errors are common transmission errors in many communication channels, including magnetic and optical storage devices",
+        "will detect any single error burst not longer than n bits",
+        "ISO/IEC/IEEE 802-3 (Ethernet), ISO/IEC/IEEE 802-11 (Wi-Fi), SATA, MPEG-2, PKZIP, Gzip"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "One warning. CRCs catch accidents, not attackers. Someone can edit the data and simply recompute the CRC. Against tampering, use a MAC or a digital signature.",
+      "data": {
+        "top": {
+          "title": "Accidental noise",
+          "badge": "optimized",
+          "points": [
+            "Bursts and flipped bits",
+            "Caught fast and cheaply"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Tampering",
+          "badge": "bottleneck",
+          "points": [
+            "Attacker recomputes the CRC",
+            "Use MACs or signatures"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "an attacker can edit a message and recompute the CRC without the substitution being detected",
+        "must use cryptographic authentication mechanisms, such as message authentication codes or digital signatures"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So attach a check value, recompute on every read, and treat a mismatch as corruption. Just don't call it security.",
+      "data": {
+        "takeaway": "Attach a CRC to every block, recompute it on read, and treat any mismatch as corruption, but never as security.",
+        "next": null
+      },
+      "source_quotes": [
+        "they are not suitable for protecting against intentional alteration of data"
+      ]
+    }
+  ]
+}

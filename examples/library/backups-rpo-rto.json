@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "title": "RPO and RTO: how much loss, how much downtime",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/IT_disaster_recovery"
+  },
+  "theme": {
+    "accent": "#6366F1"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Disaster hits. Two questions decide how bad it gets. How much data can you lose? And how long can you stay down?",
+      "data": {
+        "headline": "Two numbers that decide every disaster",
+        "kicker": "RPO and RTO"
+      },
+      "source_quotes": [
+        "relies on the metrics (frequently used as key risk indicators) of recovery point/time objectives"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "RPO is the longest stretch of recent data you can afford to lose. RTO is your deadline for getting a process back. And the business sets both, not your backup schedule.",
+      "data": {
+        "top": {
+          "title": "RPO: lost data",
+          "badge": "neutral",
+          "points": [
+            "Max window of lost data",
+            "Measured in time"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "RTO: downtime",
+          "badge": "neutral",
+          "points": [
+            "Deadline to restore",
+            "Set by impact analysis"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "is the maximum acceptable interval during which transactional data is lost from an IT service",
+        "is the targeted duration of time and a service level within which a business process must be restored after a disruption",
+        "RPO is not determined by the existing backup regime. Instead BIA determines RPO for each service."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "timeline",
+      "narration": "Picture it on a clock. Your last good backup. Then the disaster. Then service is back. Everything before the crash that wasn't saved is lost data. Everything after is downtime.",
+      "data": {
+        "events": [
+          {"time": "Backup", "label": "last good copy", "cue": "backup"},
+          {"time": "Disaster", "label": "RPO window ends", "cue": "disaster"},
+          {"time": "Restored", "label": "RTO window ends", "cue": "back"}
+        ]
+      },
+      "source_quotes": [
+        "in terms of time lost from normal business process functioning and data lost or not backed up during that period"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "Restore from your last backup, and your RPO is simply the gap between backups. Need it in minutes? A daily off-site copy won't do. You'll need mirrors kept off-site continuously.",
+      "data": {
+        "actors": [
+          {"id": "b", "label": "Daily backup", "icon": "storage"},
+          {"id": "p", "label": "Primary", "icon": "server"},
+          {"id": "m", "label": "Mirror", "icon": "cloud"}
+        ],
+        "messages": [
+          {"from": "p", "to": "b", "label": "Once a day", "cue": "daily", "dashed": true},
+          {"from": "p", "to": "m", "label": "Continuous copy", "cue": "continuously", "dashed": false}
+        ]
+      },
+      "source_quotes": [
+        "if the BC plan is to restore up to the last available backup, then the RPO is the interval between such backups",
+        "off-site mirrored backups must be continuously maintained as a daily off-site backup will not suffice"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "So which strategy? Weigh what downtime costs against what the fix costs. Options run from tapes sent off-site, to disk copies, to replication, up to high availability.",
+      "data": {
+        "layers": [
+          {"label": "Tape, sent off-site", "note": null, "cue": "tapes"},
+          {"label": "Disk backups", "note": "copied off-site", "cue": "disk"},
+          {"label": "Off-site replication", "note": null, "cue": "replication"},
+          {"label": "High availability", "note": "data and systems replicated", "cue": "availability"}
+        ]
+      },
+      "source_quotes": [
+        "Different strategies make sense based on the cost of downtime compared to the cost of implementing a particular strategy.",
+        "backups to tape and sent off-site"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Pick your two numbers first, balancing them against business risk. Then build backups that meet them, and rehearse the recovery.",
+      "data": {
+        "takeaway": "Set RPO for tolerable data loss and RTO for tolerable downtime, then design and test backups to meet both.",
+        "next": null
+      },
+      "source_quotes": [
+        "RTO and the RPO must be balanced, taking business risk into account",
+        "The business continuity group conducts timed rehearsals (or actuals)"
+      ]
+    }
+  ]
+}

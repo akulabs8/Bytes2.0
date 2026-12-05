@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "title": "Erasure coding: any k of n pieces",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Erasure_code"
+  },
+  "theme": {
+    "accent": "#6366F1"
+  },
+  "series": {
+    "id": "durability",
+    "title": "Never Lose a Byte",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Last time, RAID kept data alive when a disk died. But what happens when the whole machine goes down?",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Never Lose a Byte",
+        "heading": "Spread the pieces across servers",
+        "recap": [
+          "Stripe, mirror, or add parity",
+          "RAID never replaces backups"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "RAID usually sits behind one host, and that host is a single point of failure. Erasure coding spreads its pieces over many hosts, so work carries on if any one stops.",
+      "data": {
+        "top": {
+          "title": "RAID",
+          "badge": "bottleneck",
+          "points": [
+            "Disks on one host",
+            "Host is a weak spot"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Erasure coding",
+          "badge": "optimized",
+          "points": [
+            "Pieces on many hosts",
+            "Any one host can stop"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "RAID is generally applied to an array attached to a single host computer (which is a single point of failure)",
+        "The erasure code allows operations to continue when any one of those hosts stops."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Here's the idea. Cut the data into k chunks. Encode r extra parity chunks. Scatter all of them. As long as any k survive, you get everything back.",
+      "data": {
+        "stages": [
+          {"label": "Split into k", "detail": "equal data chunks", "icon": "file", "cue": "chunks"},
+          {"label": "Add r parity", "detail": "Reed-Solomon math", "icon": "code", "cue": "parity"},
+          {"label": "Scatter k + r", "detail": "one stripe, many hosts", "icon": "network", "cue": "Scatter"},
+          {"label": "Recover from k", "detail": "any k chunks suffice", "icon": "check", "cue": "survive"}
+        ]
+      },
+      "source_quotes": [
+        "a given set of k data blocks, called \"chunks\", are encoded into (k + r) chunks",
+        "as long as at least k out of (k + r) chunks are available, one can recover the entire data"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "Facebook's HDFS used ten data blocks plus four parity. It survives four lost blocks at 1.4 times the storage. Plain replication needs five copies for that: five times.",
+      "data": {
+        "value": "1.4×",
+        "label": "storage to survive four failures",
+        "bars": [
+          {"label": "RS(10, 4)", "value": 1.4, "display": "1.4×"},
+          {"label": "Replication", "value": 5, "display": "5.0×"}
+        ]
+      },
+      "source_quotes": [
+        "This can tolerate up to 4 concurrent failures. The storage overhead here is 14/10 = 1.4×.",
+        "The storage overhead in that case will be 50/10 = 5.0×."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "That's why it's standard now. Hadoop, Linux's RAID six, Azure, and Backblaze all run Reed-Solomon variants. It began as a way to store cold data cheaply.",
+      "data": {
+        "layers": [
+          {"label": "Apache Hadoop", "note": null, "cue": "Hadoop"},
+          {"label": "Linux RAID-6", "note": null, "cue": "Linux"},
+          {"label": "Microsoft Azure", "note": null, "cue": "Azure"},
+          {"label": "Backblaze Vaults", "note": null, "cue": "Backblaze"}
+        ]
+      },
+      "source_quotes": [
+        "Reed-Solomon erasure coding are used by Apache Hadoop, the RAID-6 built into Linux, Microsoft Azure, Facebook cold storage, and Backblaze Vaults",
+        "Initially, erasure codes were used to reduce the cost of storing \"cold\" (rarely-accessed) data efficiently"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So instead of copying everything again and again, encode a few parity chunks. Any k pieces bring your data back.",
+      "data": {
+        "takeaway": "Encode k chunks plus r parity across hosts; any k survivors rebuild the data, far cheaper than full copies.",
+        "next": null
+      },
+      "source_quotes": [
+        "replication incurs significant overhead in terms of wasted bytes"
+      ]
+    }
+  ]
+}
