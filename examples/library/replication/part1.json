@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "title": "One leader, many copies, and the lag between them",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Replication_(computing)"
+  },
+  "theme": {
+    "accent": "#22C55E"
+  },
+  "series": {
+    "id": "replication",
+    "title": "Replication",
+    "part": 1,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Keep copies of your data on several machines, and one crash won't take you down. But how do the copies stay in sync? There are three answers. First: one leader.",
+      "data": {
+        "headline": "One leader, many copies, one catch",
+        "kicker": "System Design"
+      },
+      "source_quotes": [
+        "typically implemented through three main approaches: single-leader, multi-leader, and leaderless replication"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Here's the setup. One node is the leader, and every write goes to it. The leader logs each change and streams it out to the replicas. Reads can hit any replica, so read traffic spreads out.",
+      "data": {
+        "components": [
+          {
+            "id": "app",
+            "label": "App",
+            "icon": "user"
+          },
+          {
+            "id": "lead",
+            "label": "Leader",
+            "icon": "database"
+          },
+          {
+            "id": "r1",
+            "label": "Replica 1",
+            "icon": "database",
+            "group": "Replicas"
+          },
+          {
+            "id": "r2",
+            "label": "Replica 2",
+            "icon": "database",
+            "group": "Replicas"
+          }
+        ],
+        "links": [
+          {
+            "from": "app",
+            "to": "lead",
+            "label": "writes"
+          },
+          {
+            "from": "lead",
+            "to": "r1",
+            "label": "change log"
+          },
+          {
+            "from": "lead",
+            "to": "r2",
+            "label": "change log"
+          },
+          {
+            "from": "r1",
+            "to": "app",
+            "label": "reads",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "app",
+              "lead"
+            ],
+            "cue": "write",
+            "caption": "Every write hits the leader"
+          },
+          {
+            "focus": [
+              "lead",
+              "r1",
+              "r2"
+            ],
+            "cue": "streams",
+            "caption": "Changes stream to replicas"
+          },
+          {
+            "focus": [
+              "r1",
+              "r2"
+            ],
+            "cue": "Reads",
+            "caption": "Replicas serve the reads"
+          }
+        ]
+      },
+      "source_quotes": [
+        "one database instance is designated as the leader (primary), which handles all write operations",
+        "The leader logs these updates, which then propagate to replica nodes."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Next choice. Synchronous replication waits for the remote copy before a write counts. Zero data loss, but every write pays the round trip. Asynchronous finishes once the local disk has it. Faster, but a crash can lose the newest writes.",
+      "data": {
+        "top": {
+          "title": "Synchronous",
+          "badge": "neutral",
+          "points": [
+            "Waits for the remote ack",
+            "Zero data loss",
+            "Slower as distance grows"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Asynchronous",
+          "badge": "optimized",
+          "points": [
+            "Done when local disk acks",
+            "Much faster writes",
+            "Latest writes may be lost"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "synchronous replication needs to wait for the destination server's response in any write operation whereas asynchronous replication does not",
+        "Performance is greatly increased, but in case of a local storage failure, the remote storage is not guaranteed to have the current copy of data"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "Async has another catch: replication lag. You write to the leader and get an OK. Your next read lands on a replica the change hasn't reached yet. So you see the old value.",
+      "data": {
+        "actors": [
+          {
+            "id": "u",
+            "label": "You",
+            "icon": "user"
+          },
+          {
+            "id": "l",
+            "label": "Leader",
+            "icon": "database"
+          },
+          {
+            "id": "r",
+            "label": "Replica",
+            "icon": "database"
+          }
+        ],
+        "messages": [
+          {
+            "from": "u",
+            "to": "l",
+            "label": "write name = Bo",
+            "cue": "write"
+          },
+          {
+            "from": "l",
+            "to": "u",
+            "label": "OK",
+            "cue": "OK",
+            "dashed": true
+          },
+          {
+            "from": "u",
+            "to": "r",
+            "label": "read name",
+            "cue": "read"
+          },
+          {
+            "from": "r",
+            "to": "u",
+            "label": "old value",
+            "cue": "old",
+            "dashed": true
+          },
+          {
+            "from": "l",
+            "to": "r",
+            "label": "change (late)",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "they may serve stale data due to replication lag – the delay in propagating changes from the leader"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "takeaway_card",
+      "narration": "Part one in a sentence? One leader takes the writes, replicas share the reads, and async copies trail behind. So a read can come back stale.",
+      "data": {
+        "takeaway": "One leader takes the writes and replicas take the reads, but async copies trail behind, so reads can be stale.",
+        "next": "Many leaders, and the conflicts they create"
+      },
+      "source_quotes": [
+        "Replicas primarily serve read requests",
+        "Remote storage is updated with a small lag."
+      ]
+    }
+  ]
+}

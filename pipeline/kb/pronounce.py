@@ -94,6 +94,11 @@ PRONUNCIATIONS: dict[str, str] = {
     "bitly": "bit lee",
     "ipfs": "I P F S",
     "zfs": "Z F S",
+    "couchdb": "couch D B",
+    "mongodb": "mongo D B",
+    "fidge": "fij",
+    "resync": "ree sink",
+    "dynamo": "dye nuh mo",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

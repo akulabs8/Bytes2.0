@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "title": "Vector clocks: telling cause from coincidence",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Vector_clock"
+  },
+  "theme": {
+    "accent": "#22C55E"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Two servers each log an event. Which came first? Did one cause the other? A vector clock can tell, and sometimes the answer is neither.",
+      "data": {
+        "headline": "Which event came first? Ask the vector",
+        "kicker": "Distributed Systems"
+      },
+      "source_quotes": [
+        "used for determining the partial ordering of events in a distributed system and detecting causality violations"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "With n processes, each keeps n counters, one per process: its own, plus the highest it's heard for everyone else. Messages carry the list along.",
+      "data": {
+        "components": [
+          {
+            "id": "a",
+            "label": "Process A",
+            "icon": "server"
+          },
+          {
+            "id": "b",
+            "label": "Process B",
+            "icon": "server"
+          },
+          {
+            "id": "c",
+            "label": "Process C",
+            "icon": "server"
+          }
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "b",
+            "label": "msg + vector"
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": "msg + vector"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "a",
+              "b",
+              "c"
+            ],
+            "cue": "counters",
+            "caption": "One counter per process"
+          },
+          {
+            "focus": [
+              "a"
+            ],
+            "cue": "own",
+            "caption": "Own count + highest seen"
+          },
+          {
+            "focus": [
+              "a",
+              "b"
+            ],
+            "cue": "Messages",
+            "caption": "Vectors ride on messages"
+          }
+        ]
+      },
+      "source_quotes": [
+        "of n logical clocks, one clock per process",
+        "every process also keeps track of the largest value of each of the other processes' clocks"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "The rules are tiny. Everything starts at zero. A local event bumps your own counter. Sending bumps it too, and your vector rides along. On receive, bump, then take the max of each entry.",
+      "data": {
+        "stages": [
+          {
+            "label": "Start at zero",
+            "detail": "every counter begins at 0",
+            "icon": "clock",
+            "cue": "zero"
+          },
+          {
+            "label": "Local event",
+            "detail": "own counter plus one",
+            "icon": "cpu",
+            "cue": "event"
+          },
+          {
+            "label": "Send",
+            "detail": "plus one, attach vector",
+            "icon": "network",
+            "cue": "Sending"
+          },
+          {
+            "label": "Receive",
+            "detail": "plus one, element-wise max",
+            "icon": "check",
+            "cue": "receive"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Initially all clocks are zero.",
+        "it increments its own logical clock in the vector by one",
+        "taking the maximum of the value in its own vector clock and the value in the vector in the received pair"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "To compare, line up two vectors. If every entry of one is less than or equal to the other's, and one is smaller, it came first. If neither wins, there's no causal order.",
+      "data": {
+        "top": {
+          "title": "Happened before",
+          "badge": "optimized",
+          "points": [
+            "Every entry less or equal",
+            "At least one strictly smaller"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Concurrent",
+          "badge": "neutral",
+          "points": [
+            "Each vector wins somewhere",
+            "No causal order"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "at least one of those relationships is strictly smaller",
+        "Vector clocks allow for the partial causal ordering of events."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "Lamport's 1978 clocks were single numbers. Vectors were invented several times in the early eighties, and named in 1988 by Fidge and Mattern.",
+      "data": {
+        "events": [
+          {
+            "time": "1978",
+            "label": "Lamport's scalar clocks",
+            "cue": "1978"
+          },
+          {
+            "time": "1980s",
+            "label": "Vector time, reinvented repeatedly",
+            "cue": "eighties"
+          },
+          {
+            "time": "1988",
+            "label": "Fidge and Mattern name it",
+            "cue": "1988"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the logical clocks in that paper were scalars, not vectors",
+        "they (independently) established the name \"vector clock\""
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Remember: one counter per process, merged on every message. Compare two vectors, and you'll see cause and effect, or none at all.",
+      "data": {
+        "takeaway": "Keep one counter per process and merge on every message; comparing vectors reveals cause and effect, or true concurrency."
+      },
+      "source_quotes": [
+        "Vector clocks can reliably detect causality in distributed systems subject to crash failures."
+      ]
+    }
+  ]
+}

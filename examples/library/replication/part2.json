@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "title": "Many leaders, and the write conflicts they bring",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Replication_(computing)"
+  },
+  "theme": {
+    "accent": "#22C55E"
+  },
+  "series": {
+    "id": "replication",
+    "title": "Replication",
+    "part": 2,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Last time, one leader took every write. So what if any node could take writes? Faster, sure. But now two writes can collide.",
+      "data": {
+        "part": 2,
+        "total": 3,
+        "series_title": "Replication",
+        "heading": "Many leaders, and colliding writes",
+        "recap": [
+          "One leader takes every write",
+          "Async replicas can serve stale reads"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "With multi-leader, any node accepts a write, then passes it on to the others. It shines across data centers. Each region writes to a leader nearby, so nobody waits on the slow link in between.",
+      "data": {
+        "components": [
+          {
+            "id": "ua",
+            "label": "Users (EU)",
+            "icon": "user",
+            "group": "Region A"
+          },
+          {
+            "id": "la",
+            "label": "Leader A",
+            "icon": "database",
+            "group": "Region A"
+          },
+          {
+            "id": "ub",
+            "label": "Users (US)",
+            "icon": "user",
+            "group": "Region B"
+          },
+          {
+            "id": "lb",
+            "label": "Leader B",
+            "icon": "database",
+            "group": "Region B"
+          }
+        ],
+        "links": [
+          {
+            "from": "ua",
+            "to": "la",
+            "label": "local write"
+          },
+          {
+            "from": "ub",
+            "to": "lb",
+            "label": "local write"
+          },
+          {
+            "from": "la",
+            "to": "lb",
+            "label": "replicate",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "ua",
+              "la"
+            ],
+            "cue": "accepts",
+            "caption": "Any leader takes writes"
+          },
+          {
+            "focus": [
+              "la",
+              "lb"
+            ],
+            "cue": "passes",
+            "caption": "Changes flow between leaders"
+          },
+          {
+            "focus": [
+              "ub",
+              "lb"
+            ],
+            "cue": "nearby",
+            "caption": "Writes stay in-region"
+          }
+        ]
+      },
+      "source_quotes": [
+        "updates can be submitted to any database node, which then propagate to other servers",
+        "it enables local write processing while masking inter-data center network latency"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Here's the catch. Two people edit the same record at the same moment, one on each leader. Both writes succeed. Then the leaders sync, and each finds a different value. Who wins?",
+      "data": {
+        "actors": [
+          {
+            "id": "p1",
+            "label": "Person 1",
+            "icon": "user"
+          },
+          {
+            "id": "a",
+            "label": "Leader A",
+            "icon": "database"
+          },
+          {
+            "id": "b",
+            "label": "Leader B",
+            "icon": "database"
+          },
+          {
+            "id": "p2",
+            "label": "Person 2",
+            "icon": "user"
+          }
+        ],
+        "messages": [
+          {
+            "from": "p1",
+            "to": "a",
+            "label": "set title = X",
+            "cue": "edit"
+          },
+          {
+            "from": "p2",
+            "to": "b",
+            "label": "set title = Y",
+            "cue": "leader"
+          },
+          {
+            "from": "a",
+            "to": "b",
+            "label": "sync X",
+            "cue": "sync",
+            "dashed": true
+          },
+          {
+            "from": "b",
+            "to": "a",
+            "label": "sync Y: conflict",
+            "cue": "different",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "The most common challenge that exists in multi-master replication is transactional conflict prevention or resolution",
+        "if the same record is changed on two nodes simultaneously"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Two ways out. Eager, synchronous systems spot the clash before confirming the commit, and abort one transaction. Lazy, asynchronous ones let both commit, then sort it out when the nodes resync.",
+      "data": {
+        "top": {
+          "title": "Eager (sync)",
+          "badge": "neutral",
+          "points": [
+            "Spots clash before commit",
+            "Aborts one transaction",
+            "Prevents the conflict"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Lazy (async)",
+          "badge": "neutral",
+          "points": [
+            "Both transactions commit",
+            "Fixes it at resync",
+            "Resolves the conflict"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "an eager replication system would detect the conflict before confirming the commit and abort one of the transactions",
+        "A lazy replication system would allow both transactions to commit and run a conflict resolution during re-synchronization"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Resolving? You've got options. Last write wins. Custom logic that knows your application. Or merging the concurrent updates into one.",
+      "data": {
+        "layers": [
+          {
+            "label": "Last write wins",
+            "note": "simplest rule",
+            "cue": "Last"
+          },
+          {
+            "label": "App-specific logic",
+            "note": "your code decides",
+            "cue": "Custom"
+          },
+          {
+            "label": "Merge the updates",
+            "note": "combine concurrent changes",
+            "cue": "merging"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Conflict resolution methods can include techniques like last-write-wins, application-specific logic, or merging concurrent updates."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So, part two? Multi-leader lets every region write locally. The price is conflicts, and you have to prevent them or resolve them.",
+      "data": {
+        "takeaway": "Multi-leader lets every region write locally, but concurrent writes conflict, so you must prevent or resolve them.",
+        "next": "No leader at all: quorums"
+      },
+      "source_quotes": [
+        "it introduces substantially increased costs and complexity which may make it impractical in some situations"
+      ]
+    }
+  ]
+}

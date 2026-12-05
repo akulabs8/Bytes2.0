@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "title": "No leader at all: how quorums keep replicas honest",
+  "source": {
+    "label": "Dynamo paper (SOSP 2007)",
+    "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf"
+  },
+  "theme": {
+    "accent": "#22C55E"
+  },
+  "series": {
+    "id": "replication",
+    "title": "Replication",
+    "part": 3,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part three. So far, a leader always ran the writes. Amazon's Dynamo drops that: any of a key's replicas can coordinate. So how does it stay consistent?",
+      "data": {
+        "part": 3,
+        "total": 3,
+        "series_title": "Replication",
+        "heading": "No leader at all: quorums",
+        "recap": [
+          "Single leader: replicas can lag",
+          "Multi-leader: writes can conflict"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "Each key lives on N nodes. A write goes to a coordinator, which stores it and sends it to the others. Once W nodes have it, the write counts.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Client",
+            "icon": "user"
+          },
+          {
+            "id": "a",
+            "label": "Coordinator",
+            "icon": "server"
+          },
+          {
+            "id": "b",
+            "label": "Node B",
+            "icon": "database"
+          },
+          {
+            "id": "d",
+            "label": "Node C",
+            "icon": "database"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "a",
+            "label": "put(key)",
+            "cue": "write"
+          },
+          {
+            "from": "a",
+            "to": "b",
+            "label": "new version",
+            "cue": "sends"
+          },
+          {
+            "from": "a",
+            "to": "d",
+            "label": "new version"
+          },
+          {
+            "from": "b",
+            "to": "a",
+            "label": "ack",
+            "cue": "W",
+            "dashed": true
+          },
+          {
+            "from": "a",
+            "to": "c",
+            "label": "success",
+            "cue": "counts",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "the coordinator generates the vector clock for the new version and writes the new version locally",
+        "If at least W-1 nodes respond then the write is considered successful."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "Reads wait for R replies. Make R plus W bigger than N, and you get a quorum. Keep both below N for speed. A common setup? Three, two, two.",
+      "data": {
+        "value": "3, 2, 2",
+        "label": "a common N, R, W setting",
+        "bars": [
+          {
+            "label": "N replicas",
+            "value": 3,
+            "display": "3"
+          },
+          {
+            "label": "R to read",
+            "value": 2,
+            "display": "2"
+          },
+          {
+            "label": "W to write",
+            "value": 2,
+            "display": "2"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Setting R and W such that R + W > N yields a quorum-like system.",
+        "R and W are usually configured to be less than N, to provide better latency.",
+        "The common (N,R,W) configuration used by several instances of Dynamo is (3,2,2)."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "architecture",
+      "narration": "What if a replica is down? A sloppy quorum sends the write to the next healthy node, tagged with a hint naming the real owner. When it recovers, the data goes back.",
+      "data": {
+        "components": [
+          {
+            "id": "c",
+            "label": "Coordinator",
+            "icon": "server"
+          },
+          {
+            "id": "a",
+            "label": "Node A (down)",
+            "icon": "database"
+          },
+          {
+            "id": "d",
+            "label": "Node D",
+            "icon": "database"
+          }
+        ],
+        "links": [
+          {
+            "from": "c",
+            "to": "a",
+            "label": "unreachable",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "d",
+            "label": "write + hint"
+          },
+          {
+            "from": "d",
+            "to": "a",
+            "label": "hand back",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "c",
+              "a"
+            ],
+            "cue": "down",
+            "caption": "Owner A is down"
+          },
+          {
+            "focus": [
+              "c",
+              "d"
+            ],
+            "cue": "healthy",
+            "caption": "Next healthy node takes it"
+          },
+          {
+            "focus": [
+              "d",
+              "a"
+            ],
+            "cue": "back",
+            "caption": "Hint returns data to A"
+          }
+        ]
+      },
+      "source_quotes": [
+        "it does not enforce strict quorum membership and instead it uses a “sloppy quorum”",
+        "The replica sent to D will have a hint in its metadata that suggests which node was the intended recipient",
+        "Upon detecting that A has recovered, D will attempt to deliver the replica to A."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "Reads heal things too. The coordinator asks the replicas, waits for R answers, and replies. Any stale copies then get the latest version. That's read repair.",
+      "data": {
+        "stages": [
+          {
+            "label": "Ask replicas",
+            "detail": "request every version",
+            "icon": "network",
+            "cue": "asks"
+          },
+          {
+            "label": "Wait for R",
+            "detail": "R responses needed",
+            "icon": "clock",
+            "cue": "waits"
+          },
+          {
+            "label": "Reply",
+            "detail": "result goes to client",
+            "icon": "user",
+            "cue": "replies"
+          },
+          {
+            "label": "Repair stale",
+            "detail": "push latest version",
+            "icon": "tool",
+            "cue": "stale"
+          }
+        ]
+      },
+      "source_quotes": [
+        "waits for R responses before returning the result to the client",
+        "If stale versions were returned in any of the responses, the coordinator updates those nodes with the latest version."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "The series in one line? Leaderless replication writes to W nodes, reads from R, and keeps R plus W above N.",
+      "data": {
+        "takeaway": "Without a leader, write to W of N replicas, read from R, keep R + W > N, and repair on read."
+      },
+      "source_quotes": [
+        "This process is called read repair because it repairs replicas that have missed a recent update"
+      ]
+    }
+  ]
+}

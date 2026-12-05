@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "title": "Gossip protocols: spreading news like a rumor",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Gossip_protocol"
+  },
+  "theme": {
+    "accent": "#22C55E"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "No central server. No broadcast. Just machines chatting with random peers, over and over. That's a gossip protocol, and it spreads news ridiculously fast.",
+      "data": {
+        "headline": "How a rumor crosses a data center",
+        "kicker": "Distributed Systems"
+      },
+      "source_quotes": [
+        "a procedure or process of computer peer-to-peer communication that is based on the way epidemics spread"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "Picture an office. Dave tells Bob a rumor. At the next coffee break, Bob tells Alice while Dave tells Eve. Each round, the number who know roughly doubles.",
+      "data": {
+        "actors": [
+          {"id": "d", "label": "Dave", "icon": "user"},
+          {"id": "b", "label": "Bob", "icon": "user"},
+          {"id": "a", "label": "Alice", "icon": "user"},
+          {"id": "e", "label": "Eve", "icon": "user"}
+        ],
+        "messages": [
+          {"from": "d", "to": "b", "label": "rumor (round 1)", "cue": "tells"},
+          {"from": "b", "to": "a", "label": "rumor (round 2)", "cue": "Alice"},
+          {"from": "d", "to": "e", "label": "rumor (round 2)", "cue": "Eve"}
+        ]
+      },
+      "source_quotes": [
+        "At the next meeting, Bob tells Alice, while Dave repeats the idea to Eve.",
+        "the number of individuals who have heard the rumor roughly doubles"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "Machines follow a similar recipe. Talk in pairs, on a timer. Keep each exchange small and bounded. Pick peers at random. And never assume the network is reliable.",
+      "data": {
+        "layers": [
+          {"label": "Periodic pairs", "note": "two nodes at a time", "cue": "pairs"},
+          {"label": "Bounded messages", "note": "each exchange stays small", "cue": "bounded"},
+          {"label": "Random peers", "note": "randomness in peer selection", "cue": "random"},
+          {"label": "Unreliable network", "note": "lost messages are fine", "cue": "reliable"}
+        ]
+      },
+      "source_quotes": [
+        "The core of the protocol involves periodic, pairwise, inter-process interactions.",
+        "The information exchanged during these interactions is of bounded size.",
+        "Reliable communication is not assumed."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Gossip comes in two flavors. Dissemination spreads information, like events or slowly changing state. Aggregation computes one network-wide value, a max, a min, a count, from small pairwise swaps.",
+      "data": {
+        "top": {
+          "title": "Dissemination",
+          "badge": "neutral",
+          "points": ["Spreads events and state", "Bounded worst-case load"],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Aggregation",
+          "badge": "neutral",
+          "points": ["Network-wide max, min, count", "Fixed-size pairwise swaps"],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "These use gossip to spread information",
+        "These compute a network-wide aggregate by sampling information at the nodes in the network"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "How fast? Say you're searching 25,000 machines. About thirty rounds does it: fifteen to spread the query, fifteen to find the best match. At ten rounds a second, that's roughly three seconds.",
+      "data": {
+        "value": "~3 s",
+        "label": "to search 25,000 machines by gossip",
+        "bars": [
+          {"label": "Spread query", "value": 15, "display": "15 rounds"},
+          {"label": "Find best", "value": 15, "display": "15 rounds"}
+        ]
+      },
+      "source_quotes": [
+        "in a network with 25,000 machines, we can find the best match after about 30 rounds of gossip",
+        "could search a big data center in about three seconds"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So: random pairwise chats, repeated on a timer. The informed crowd roughly doubles each round, and everyone hears in logarithmic time.",
+      "data": {
+        "takeaway": "Gossip spreads news through random pairwise chats; the informed group roughly doubles each round, reaching everyone in logarithmic time."
+      },
+      "source_quotes": [
+        "within time logarithmic in the size of the system"
+      ]
+    }
+  ]
+}
