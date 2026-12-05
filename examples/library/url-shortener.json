@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "title": "How a short link finds its page",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/URL_shortening"
+  },
+  "theme": {
+    "accent": "#A855F7"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "You tap a link that's a few characters long and land on a page whose real address can run to hundreds of characters. How?",
+      "data": {
+        "headline": "How a short link finds home",
+        "kicker": "URL shortening"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "stat",
+      "narration": "These things are busy. Back in November 2009, Bitly's short links alone were opened two point one billion times in a single month.",
+      "data": {
+        "value": "2.1B",
+        "label": "Bitly link visits in November 2009",
+        "bars": []
+      },
+      "source_quotes": [
+        "In November 2009, the shortened links of the URL shortening service Bitly were accessed 2.1 billion times."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Under the hood, it's a lookup and a redirect. Your browser asks the short domain for a key. The service finds the long URL in its registry, then replies with a redirect, say a 301, and your browser heads there.",
+      "data": {
+        "actors": [
+          {
+            "id": "b",
+            "label": "Browser",
+            "icon": "browser"
+          },
+          {
+            "id": "s",
+            "label": "Shortener",
+            "icon": "service"
+          },
+          {
+            "id": "d",
+            "label": "Registry",
+            "icon": "database"
+          },
+          {
+            "id": "t",
+            "label": "Real page",
+            "icon": "globe"
+          }
+        ],
+        "messages": [
+          {
+            "from": "b",
+            "to": "s",
+            "label": "GET /key",
+            "cue": "asks",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "d",
+            "label": "look up key",
+            "cue": "finds",
+            "dashed": false
+          },
+          {
+            "from": "d",
+            "to": "s",
+            "label": "long URL",
+            "cue": null,
+            "dashed": true
+          },
+          {
+            "from": "s",
+            "to": "b",
+            "label": "301 redirect",
+            "cue": "redirect",
+            "dashed": true
+          },
+          {
+            "from": "b",
+            "to": "t",
+            "label": "GET long URL",
+            "cue": "heads",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "When a request is received for a shorthand link, the registry database is searched for an associated URL.",
+        "HTTP response status codes such as 301 (moved permanently), 302 (found), 307 (temporary redirect) or 308 (permanent redirect)"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "The key is the part after the domain, and it's usually case-sensitive. Use lowercase letters and digits, and each character is a base thirty-six digit. Count capitals as different, and you get base sixty-two.",
+      "data": {
+        "top": {
+          "title": "Base 36",
+          "badge": "neutral",
+          "points": [
+            "26 letters, 10 digits",
+            "Case not distinguished"
+          ],
+          "metrics": [
+            {
+              "label": "Symbols",
+              "value": "36"
+            }
+          ]
+        },
+        "bottom": {
+          "title": "Base 62",
+          "badge": "neutral",
+          "points": [
+            "Upper and lowercase differ",
+            "26 + 26 + 10"
+          ],
+          "metrics": [
+            {
+              "label": "Symbols",
+              "value": "62"
+            }
+          ]
+        }
+      },
+      "source_quotes": [
+        "every long URL is associated with a unique key, which is the part after its top-level domain name",
+        "Keys can be generated in base 36, assuming 26 letters and 10 numbers.",
+        "if uppercase and lowercase letters are differentiated, then each character can represent a single digit within a number of base 62"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "So where does the key come from? Run a hash function. Draw a random number, so nobody can guess the next one. Or let users pick a custom key.",
+      "data": {
+        "layers": [
+          {
+            "label": "Hash function",
+            "note": "derive the key",
+            "cue": "hash"
+          },
+          {
+            "label": "Random number",
+            "note": "keys aren't predictable",
+            "cue": "random"
+          },
+          {
+            "label": "Custom key",
+            "note": "chosen by the user",
+            "cue": "custom"
+          }
+        ]
+      },
+      "source_quotes": [
+        "In order to form the key, a hash function can be made, or a random number generated so that key sequence is not predictable.",
+        "Or users may propose their own custom keys."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Strip it down, and a short link is just a key in a lookup table, answered with a redirect.",
+      "data": {
+        "takeaway": "A short link is a unique key: look it up in a registry, then redirect the browser to the long URL.",
+        "next": null
+      },
+      "source_quotes": [
+        "This is achieved by using a redirect which links to the web page that has a long URL."
+      ]
+    }
+  ]
+}

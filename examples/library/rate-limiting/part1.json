@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "title": "Token bucket vs leaky bucket",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Token_bucket"
+  },
+  "theme": {
+    "accent": "#A855F7"
+  },
+  "series": {
+    "id": "rate-limiting",
+    "title": "Rate Limiting",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Every busy API needs a speed limit. Two classic tools for it are both buckets. One fills with tokens, the other leaks. So are they really different?",
+      "data": {
+        "headline": "Two buckets, one speed limit",
+        "kicker": "Rate Limiting"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "First, the token bucket. Tokens drip in at a steady rate, and once it's full, extras get thrown away. A packet must spend enough tokens to pass. Too few? It's non-conformant, and the bucket stays untouched.",
+      "data": {
+        "stages": [
+          {
+            "label": "Tokens drip in",
+            "detail": "added at a fixed rate",
+            "icon": "clock",
+            "cue": "drip"
+          },
+          {
+            "label": "Bucket full",
+            "detail": "extra tokens are discarded",
+            "icon": "storage",
+            "cue": "full"
+          },
+          {
+            "label": "Packet arrives",
+            "detail": "spends tokens to pass",
+            "icon": "network",
+            "cue": "packet"
+          },
+          {
+            "label": "Too few tokens",
+            "detail": "non-conformant, bucket unchanged",
+            "icon": "alert",
+            "cue": "conformant"
+          }
+        ]
+      },
+      "source_quotes": [
+        "If a token arrives when the bucket is full, it is discarded.",
+        "The packet does not conform if there are insufficient tokens in the bucket, and the contents of the bucket are not changed."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Now the leaky bucket. Confusingly, that name covers two algorithms. As a meter, it's just a counter: each packet adds to it, and it drains steadily. As a queue, the packets themselves wait inside and leave in arrival order.",
+      "data": {
+        "top": {
+          "title": "Meter version",
+          "badge": "neutral",
+          "points": [
+            "A counter beside the traffic",
+            "Packets add, it drains",
+            "Checks conformance only"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Queue version",
+          "badge": "neutral",
+          "points": [
+            "Packets wait inside",
+            "Leave at a fixed rate",
+            "Imposes conformance"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "In one version, the bucket is a counter or variable separate from the flow of traffic or schedule of events.",
+        "In the second version, the bucket is a queue in the flow of traffic."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "Here's the twist. The meter is the token bucket's mirror image. Leaking matches adding tokens. Pouring in water matches spending them. Same settings, and both pass exactly the same packets.",
+      "data": {
+        "layers": [
+          {
+            "label": "Refill = leak",
+            "note": "both run at a fixed rate",
+            "cue": "Leaking"
+          },
+          {
+            "label": "Spend = pour in",
+            "note": "once per conforming packet",
+            "cue": "water"
+          },
+          {
+            "label": "Same verdicts",
+            "note": "identical packets pass or fail",
+            "cue": "exactly"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The leaky bucket as a meter is exactly equivalent to (a mirror image of) the token bucket algorithm",
+        "given equivalent parameters, the two algorithms will see the same traffic as conforming or nonconforming"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "takeaway_card",
+      "narration": "So where's the real split? A token bucket lets bursts through, as deep as the bucket. The queue version only shapes traffic, and what comes out is smooth, with no jitter.",
+      "data": {
+        "takeaway": "Token bucket and leaky meter are mirror images; only the leaky queue smooths bursts out of its output.",
+        "next": "Fixed versus sliding window counters"
+      },
+      "source_quotes": [
+        "have a burstiness determined by the depth of the bucket",
+        "does not, in general, allow the output packet stream to be bursty, i.e., it is jitter free"
+      ]
+    }
+  ]
+}

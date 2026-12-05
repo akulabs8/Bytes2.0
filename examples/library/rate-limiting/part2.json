@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "title": "Fixed windows vs sliding windows",
+  "source": {
+    "label": "Cloudflare Blog",
+    "url": "https://blog.cloudflare.com/counting-things-a-lot-of-different-things/"
+  },
+  "theme": {
+    "accent": "#A855F7"
+  },
+  "series": {
+    "id": "rate-limiting",
+    "title": "Rate Limiting",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Last time, two buckets turned out to be mirror images. Now, a lighter trick: counting requests in time windows, Cloudflare style.",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Rate Limiting",
+        "heading": "Fixed windows, sliding windows",
+        "recap": [
+          "Token bucket allows bursts up to depth",
+          "Leaky queue smooths the output"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "The simplest counter resets every period. Cheap, but each reset lets spikes slip through. Logging every request's timestamp is accurate, but checking it means chewing through piles of data.",
+      "data": {
+        "top": {
+          "title": "Fixed window",
+          "badge": "bottleneck",
+          "points": [
+            "Counter resets each period",
+            "Spikes slip past resets"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Timestamp log",
+          "badge": "neutral",
+          "points": [
+            "Counts the true last period",
+            "Heavy memory and processing"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "simply increment a counter that we reset at the start of each sampling period",
+        "This is more accurate, but has huge processing and memory requirements"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "code_spotlight",
+      "narration": "Cloudflare's fix: keep last minute's count. Limit's fifty a minute. Fifteen seconds in, you've made eighteen, after forty-two last minute. Weight the old count by what's still in the window, add the new: forty-nine and a half.",
+      "data": {
+        "language": "text",
+        "filename": null,
+        "code": "rate = 42 * ((60-15)/60) + 18\n     = 42 * 0.75 + 18\n     = 49.5 requests",
+        "highlights": [
+          {
+            "startLine": 1,
+            "endLine": 1,
+            "cue": "Weight",
+            "note": "Old count times overlap share"
+          },
+          {
+            "startLine": 2,
+            "endLine": 2,
+            "cue": "add",
+            "note": "Plus this minute's 18"
+          },
+          {
+            "startLine": 3,
+            "endLine": 3,
+            "cue": "half",
+            "note": "Just under the limit of 50"
+          }
+        ]
+      },
+      "source_quotes": [
+        "I did 18 requests during the current minute, which started 15 seconds ago, and 42 requests during the entire previous minute",
+        "rate = 42 * ((60-15)/60) + 18"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "It's an estimate: it assumes last minute was steady. Good enough? Across four hundred million requests, a sliver were wrongly allowed or blocked, and the rate was off six percent on average.",
+      "data": {
+        "value": "0.003%",
+        "label": "of requests wrongly allowed or limited",
+        "bars": []
+      },
+      "source_quotes": [
+        "0.003% of requests have been wrongly allowed or rate limited",
+        "An average difference of 6% between real rate and the approximate rate",
+        "an analysis on 400 million requests from 270,000 distinct sources"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "And it's cheap. Two numbers per counter. One atomic increment to count. One read and quick math to check. And no separate burst setting to tune.",
+      "data": {
+        "layers": [
+          {
+            "label": "Two numbers",
+            "note": "per counter, tiny memory",
+            "cue": "numbers"
+          },
+          {
+            "label": "One INCR",
+            "note": "to count a request",
+            "cue": "increment"
+          },
+          {
+            "label": "One GET",
+            "note": "plus simple, fast math",
+            "cue": "read"
+          },
+          {
+            "label": "No burst knob",
+            "note": "just pick the period",
+            "cue": "burst"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Tiny memory usage: only two numbers per counter",
+        "Incrementing a counter can be done by sending a single `INCR` command",
+        "no average vs. burst traffic"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Fixed windows leak spikes at every reset. Blend in the previous window's count, and the spikes smooth out, for two numbers per counter.",
+      "data": {
+        "takeaway": "A sliding window blends the previous count into the current one: spikes smoothed, two numbers per counter.",
+        "next": null
+      },
+      "source_quotes": [
+        "It smoothes the traffic spike issue that the fixed window method has"
+      ]
+    }
+  ]
+}

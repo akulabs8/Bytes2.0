@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "title": "Merkle trees: trust one hash",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Merkle_tree"
+  },
+  "theme": {
+    "accent": "#A855F7"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "You're downloading a huge file in pieces from strangers. How do you know nobody slipped you a bad block? One small hash at the top.",
+      "data": {
+        "headline": "Verify a huge file with one hash",
+        "kicker": "Merkle trees"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Here's the shape. Each leaf holds the hash of one data block. Each node above hashes its children together. Climb to the top, and one hash covers it all.",
+      "data": {
+        "components": [
+          {
+            "id": "a",
+            "label": "Hash 0-0",
+            "icon": "file",
+            "group": "Leaf hashes"
+          },
+          {
+            "id": "b",
+            "label": "Hash 0-1",
+            "icon": "file",
+            "group": "Leaf hashes"
+          },
+          {
+            "id": "c",
+            "label": "Hash 0",
+            "icon": "graph",
+            "group": "Branches"
+          },
+          {
+            "id": "d",
+            "label": "Hash 1",
+            "icon": "graph",
+            "group": "Branches"
+          },
+          {
+            "id": "e",
+            "label": "Top hash",
+            "icon": "lock",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "c",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "c",
+            "to": "e",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "d",
+            "to": "e",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "a",
+              "b"
+            ],
+            "cue": "leaf",
+            "caption": "Leaf = hash of a data block"
+          },
+          {
+            "focus": [
+              "c",
+              "d"
+            ],
+            "cue": "above",
+            "caption": "Parent = hash of children"
+          },
+          {
+            "focus": [
+              "e"
+            ],
+            "cue": "top",
+            "caption": "One root covers everything"
+          }
+        ]
+      },
+      "source_quotes": [
+        "every \"leaf\" node is labelled with the cryptographic hash of a data block",
+        "Nodes farther up in the tree are the hashes of their respective children."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Now the trick. Get only the top hash from a source you trust. Pull the tree from any peer and check it against that hash. No match? Toss it, try another peer.",
+      "data": {
+        "actors": [
+          {
+            "id": "y",
+            "label": "You",
+            "icon": "user"
+          },
+          {
+            "id": "t",
+            "label": "Trusted site",
+            "icon": "shield"
+          },
+          {
+            "id": "p",
+            "label": "Peer A",
+            "icon": "network"
+          },
+          {
+            "id": "q",
+            "label": "Peer B",
+            "icon": "network"
+          }
+        ],
+        "messages": [
+          {
+            "from": "t",
+            "to": "y",
+            "label": "top hash",
+            "cue": "trust",
+            "dashed": true
+          },
+          {
+            "from": "y",
+            "to": "p",
+            "label": "fetch tree",
+            "cue": "peer",
+            "dashed": false
+          },
+          {
+            "from": "p",
+            "to": "y",
+            "label": "tree to check",
+            "cue": "check",
+            "dashed": true
+          },
+          {
+            "from": "y",
+            "to": "q",
+            "label": "mismatch: retry",
+            "cue": "another",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "the top hash is acquired from a trusted source",
+        "the hash tree can be received from any non-trusted source, like any peer in the P2P network",
+        "if the hash tree is damaged or fake, another hash tree from another source will be tried"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Why a tree, not a flat list? Proving one block belongs costs work that grows with the leaf count in a list, but only with its logarithm in a tree. And each branch checks out on arrival.",
+      "data": {
+        "top": {
+          "title": "Hash list",
+          "badge": "bottleneck",
+          "points": [
+            "Proof grows with leaf count",
+            "Big file, big list"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Merkle tree",
+          "badge": "optimized",
+          "points": [
+            "Proof grows with log of leaves",
+            "Check each branch on arrival"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "requires computing a number of hashes proportional to the logarithm of the number of leaf nodes in the tree",
+        "one branch of the hash tree can be downloaded at a time and the integrity of each branch can be checked immediately"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "You'll find them all over: BitTorrent and IPFS, Git, loosely speaking, ZFS fighting data rot, Bitcoin and Ethereum, and NoSQL stores like Cassandra and Dynamo.",
+      "data": {
+        "layers": [
+          {
+            "label": "BitTorrent, IPFS",
+            "note": "peer-to-peer file sharing",
+            "cue": "BitTorrent"
+          },
+          {
+            "label": "Git",
+            "note": "strictly a DAG, not tree",
+            "cue": "Git"
+          },
+          {
+            "label": "ZFS",
+            "note": "counters data degradation",
+            "cue": "ZFS"
+          },
+          {
+            "label": "Bitcoin, Ethereum",
+            "note": "peer-to-peer networks",
+            "cue": "Bitcoin"
+          },
+          {
+            "label": "Cassandra, Dynamo",
+            "note": "NoSQL replica syncing",
+            "cue": "Cassandra"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a number of NoSQL systems such as Apache Cassandra, Riak, and Dynamo.",
+        "the Bitcoin and Ethereum peer-to-peer networks;"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Hash the blocks, hash the hashes, and trust a single root. One short branch is enough to prove any block.",
+      "data": {
+        "takeaway": "Hash the blocks, hash the hashes, trust one root: a short branch proves any block is genuine.",
+        "next": null
+      },
+      "source_quotes": [
+        "A hash tree allows efficient and secure verification of the contents of a large data structure."
+      ]
+    }
+  ]
+}

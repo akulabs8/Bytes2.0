@@ -90,6 +90,10 @@ PRONUNCIATIONS: dict[str, str] = {
     "iops": "I ops",
     "jvm": "J V M",
     "numa": "noo-mah",
+    "merkle": "merkel",
+    "bitly": "bit lee",
+    "ipfs": "I P F S",
+    "zfs": "Z F S",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

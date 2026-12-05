@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "title": "Snowflake IDs: one number, three jobs",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Snowflake_ID"
+  },
+  "theme": {
+    "accent": "#A855F7"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Twitter needed a unique ID for every tweet, in a distributed system. Their answer fits in one 64-bit number, and it's called a snowflake.",
+      "data": {
+        "headline": "How Twitter numbers every tweet",
+        "kicker": "Snowflake IDs"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "Here's the layout. The top bit's always zero, so it's never negative as a signed integer. Then forty-one bits of timestamp, in milliseconds. Ten bits name the machine, to avoid clashes. Twelve more count IDs made within one millisecond.",
+      "data": {
+        "layers": [
+          {
+            "label": "1 bit: always 0",
+            "note": "keeps the number non-negative",
+            "cue": "zero"
+          },
+          {
+            "label": "41 bits: timestamp",
+            "note": "ms since the chosen epoch",
+            "cue": "timestamp"
+          },
+          {
+            "label": "10 bits: machine ID",
+            "note": "prevents clashes",
+            "cue": "machine"
+          },
+          {
+            "label": "12 bits: sequence",
+            "note": "many IDs per millisecond",
+            "cue": "count"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The next 41 bits encode a timestamp, representing milliseconds since the chosen epoch.",
+        "to allow creation of multiple snowflakes in the same millisecond"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Since time comes first, snowflakes sort by when they were made, and you can decode one. Split off the timestamp, add X's epoch, and a Wikipedia tweet lands on February tenth, 2025. Its sequence? Number three twenty-two that millisecond.",
+      "data": {
+        "stages": [
+          {
+            "label": "Split the bits",
+            "detail": "timestamp, machine, sequence",
+            "icon": "code",
+            "cue": "Split"
+          },
+          {
+            "label": "Add the epoch",
+            "detail": "X epoch, Unix milliseconds",
+            "icon": "clock",
+            "cue": "epoch"
+          },
+          {
+            "label": "Read the time",
+            "detail": "February 10, 2025, UTC",
+            "icon": "check",
+            "cue": "February"
+          },
+          {
+            "label": "Read sequence",
+            "detail": "322nd that millisecond",
+            "icon": "chart",
+            "cue": "sequence"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Snowflakes are sortable by time, because they are based on the time they were created.",
+        "February 10, 2025 13:34:39.256 UTC"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "Others borrowed the idea. Discord keeps the layout but counts from 2015. Instagram spends thirteen bits on a shard ID. And Mastodon gives forty-eight bits to a timestamp on the plain Unix epoch.",
+      "data": {
+        "layers": [
+          {
+            "label": "Discord",
+            "note": "epoch at the start of 2015",
+            "cue": "Discord"
+          },
+          {
+            "label": "Instagram",
+            "note": "41 time, 13 shard, 10 sequence",
+            "cue": "Instagram"
+          },
+          {
+            "label": "Mastodon",
+            "note": "48-bit Unix-epoch timestamp",
+            "cue": "Mastodon"
+          }
+        ]
+      },
+      "source_quotes": [
+        "13 bits for a shard ID, and 10 bits for a sequence number",
+        "Mastodon's modified format has 48 bits for a millisecond-level timestamp"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "takeaway_card",
+      "narration": "So one snowflake packs when, where, and which one into a single number. That's why IDs don't clash, and why they sort by time.",
+      "data": {
+        "takeaway": "A snowflake packs time, machine and sequence into 64 bits, so IDs stay unique and sort by creation time.",
+        "next": null
+      },
+      "source_quotes": [
+        "the time a snowflake was created can be calculated from the snowflake"
+      ]
+    }
+  ]
+}
