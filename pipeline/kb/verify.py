@@ -68,9 +68,8 @@ def verify(sb: Storyboard, source_text: str | None) -> Report:
                 else:
                     r.issues.append(f"{where}: quote not found in source: \"{q[:80]}\"")
         narration_words = set(_tokens(scene.narration))
-        cues = [h.get("cue") for h in scene.data.get("highlights", [])] + [
-            p.get("cue") for p in scene.data.get("packets", [])
-        ]
+        d = scene.data
+        cues = [x.get("cue") for key in ("highlights", "packets", "steps", "stages", "messages", "layers", "events") for x in d.get(key, [])]
         for cue in cues:
             if cue and not set(_tokens(cue)) <= narration_words:
                 r.issues.append(f"{where}: cue '{cue}' is not in the narration; it will fall back to even timing")

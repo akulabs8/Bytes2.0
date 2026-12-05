@@ -28,6 +28,14 @@ def _job_dir(out: Path, title: str) -> Path:
     return d
 
 
+def add_music(sb: Storyboard, job: Path) -> None:
+    from .music import write_bed
+    from .render import reel_seconds
+
+    write_bed(job / "music.wav", reel_seconds(sb) + 1)
+    sb.theme = (sb.theme or Theme()).model_copy(update={"music": "music.wav"})
+
+
 def _finish(sb: Storyboard, job: Path, args, source_text: str | None) -> int:
     from .narrate import narrate
     from .render import render
@@ -38,6 +46,11 @@ def _finish(sb: Storyboard, job: Path, args, source_text: str | None) -> int:
         print(f"[verify] {report.quotes_found}/{report.quotes_checked} source quotes found verbatim")
     for issue in report.issues:
         print(f"[verify] WARN {issue}")
+    from .legal import check as legal_check
+
+    lr = legal_check(sb, source_text)
+    for issue in lr.issues:
+        print(f"[legal] WARN {issue}")
     if source_text is not None and report.quotes_checked and report.quotes_found < report.quotes_checked and args.strict:
         print("[verify] --strict: refusing to render a storyboard with unverified quotes")
         return 2
@@ -49,6 +62,8 @@ def _finish(sb: Storyboard, job: Path, args, source_text: str | None) -> int:
     narrate(sb, job, voice=args.voice)
     total = sum(s.audio.durationSec for s in sb.scenes if s.audio)
     print(f"[narrate] {len(sb.scenes)} scenes, {total:.1f}s of audio ({time.time() - t:.1f}s)")
+    if not args.no_music:
+        add_music(sb, job)
     (job / "storyboard.json").write_text(sb.model_dump_json(indent=2, by_alias=True, exclude_none=True))
 
     if args.no_render:
@@ -84,6 +99,44 @@ def cmd_make(args) -> int:
     job = _job_dir(Path(args.out), draft.title)
     (job / "source.md").write_text(doc.text)
     return _finish(sb, job, args, doc.text)
+
+
+def cmd_series(args) -> int:
+    """One source -> a planned 2-4 part series, each part directed, narrated and rendered."""
+    from .director import direct, plan_series
+    from .ingest import ingest
+    from .schema import SeriesInfo, to_storyboard
+
+    doc = ingest(args.source)
+    if args.label:
+        doc.label = args.label
+    if args.source_url:
+        doc.url = args.source_url
+    print(f"[ingest] {doc.label}: {len(doc.text):,} chars")
+    stats: dict = {}
+    plan = plan_series(doc, parts=args.parts, stats=stats)
+    print(f"[plan] '{plan.series_title}': " + " | ".join(f"{p.part}. {p.title}" for p in plan.parts))
+    root = _job_dir(Path(args.out), plan.series_title)
+    (root / "source.md").write_text(doc.text)
+    (root / "plan.json").write_text(plan.model_dump_json(indent=2))
+    sid = root.name.split("-", 2)[-1]
+    theme = Theme(accent=args.accent) if args.accent else None
+    for part in plan.parts:
+        before = stats["usd"]
+        draft = direct(doc, stats=stats, series=plan, part=part)
+        print(f"[direct] part {part.part}: '{draft.title}' - {len(draft.scenes)} scenes, ~${stats['usd'] - before:.3f}")
+        sb = to_storyboard(draft, Source(label=doc.label, url=doc.url), theme)
+        sb.series = SeriesInfo(id=sid, title=plan.series_title, part=part.part, total=len(plan.parts))
+        job = root / f"part{part.part}"
+        job.mkdir(parents=True, exist_ok=True)
+        rc = _finish(sb, job, args, doc.text)
+        if rc:
+            return rc
+    print(
+        f"[series] {len(plan.parts)} parts in {root} - {stats['calls']} calls, {stats['input_tokens']:,} in / "
+        f"{stats['cache_read_tokens']:,} cache-read / {stats['output_tokens']:,} out tokens, ~${stats['usd']:.3f}"
+    )
+    return 0
 
 
 def cmd_render(args) -> int:
@@ -153,7 +206,8 @@ def main(argv: list[str] | None = None) -> int:
 
     def common(sp):
         sp.add_argument("--out", default="out", help="output folder (default: out/)")
-        sp.add_argument("--voice", default="en_US-ryan-high", help="Piper voice id")
+        sp.add_argument("--voice", default=None, help="voice id (Kokoro e.g. am_michael, af_heart; Piper e.g. en_US-ryan-high)")
+        sp.add_argument("--no-music", action="store_true", help="no background bed")
         sp.add_argument("--watermark", action="store_true", help="add the free-tier watermark")
         sp.add_argument("--no-render", action="store_true", help="stop after narration")
         sp.add_argument("--scale", type=float, default=1.0, help="render scale (0.5 = 540x960 preview)")
@@ -167,6 +221,15 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("--source-url", help="original URL, when the source is a saved copy")
     common(m)
     m.set_defaults(fn=cmd_make)
+
+    se = sub.add_parser("series", help="source -> a multi-part series of reels (calls Claude)")
+    se.add_argument("source", help="URL, PDF path, text file path, or raw text")
+    se.add_argument("--parts", type=int, default=3, help="number of parts (2-4, default 3)")
+    se.add_argument("--accent", help="brand accent colour")
+    se.add_argument("--label", help="source label shown in the reel")
+    se.add_argument("--source-url", help="original URL, when the source is a saved copy")
+    common(se)
+    se.set_defaults(fn=cmd_series)
 
     r = sub.add_parser("render", help="storyboard.json -> reel (no Claude call)")
     r.add_argument("storyboard")

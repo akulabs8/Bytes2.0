@@ -10,6 +10,13 @@ import { CodeSpotlight } from "./templates/CodeSpotlight";
 import { FlowDiagram } from "./templates/FlowDiagram";
 import { SplitComparison } from "./templates/SplitComparison";
 import { TakeawayCard } from "./templates/TakeawayCard";
+import { Architecture } from "./templates/Architecture";
+import { Pipeline } from "./templates/Pipeline";
+import { Sequence as SequenceDiagram } from "./templates/Sequence";
+import { LayerStack } from "./templates/LayerStack";
+import { Stat } from "./templates/Stat";
+import { Timeline } from "./templates/Timeline";
+import { SeriesCard } from "./templates/SeriesCard";
 
 // Absolute URLs come from the Studio web app; relative paths are files in the render's public dir.
 const audioUrl = (src: string) => (/^(https?:)?\//.test(src) ? src : staticFile(src));
@@ -28,6 +35,20 @@ const SceneBody: React.FC<TemplateProps> = ({ scene, accent, sourceLabel }) => {
       return <SplitComparison scene={scene} accent={accent} sourceLabel={sourceLabel} />;
     case "takeaway_card":
       return <TakeawayCard scene={scene} accent={accent} sourceLabel={sourceLabel} />;
+    case "architecture":
+      return <Architecture scene={scene} accent={accent} sourceLabel={sourceLabel} />;
+    case "pipeline":
+      return <Pipeline scene={scene} accent={accent} sourceLabel={sourceLabel} />;
+    case "sequence":
+      return <SequenceDiagram scene={scene} accent={accent} sourceLabel={sourceLabel} />;
+    case "layer_stack":
+      return <LayerStack scene={scene} accent={accent} sourceLabel={sourceLabel} />;
+    case "stat":
+      return <Stat scene={scene} accent={accent} sourceLabel={sourceLabel} />;
+    case "timeline":
+      return <Timeline scene={scene} accent={accent} sourceLabel={sourceLabel} />;
+    case "series_card":
+      return <SeriesCard scene={scene} accent={accent} sourceLabel={sourceLabel} />;
   }
 };
 
@@ -64,6 +85,17 @@ const TopBar: React.FC<{ sb: Storyboard; starts: number[]; accent: string }> = (
   );
 };
 
+/** Music sits under the voice: quieter while someone is speaking, fading in and out at the ends. */
+const musicVolume = (f: number, sb: Storyboard, starts: number[]) => {
+  const total = starts.length ? starts[starts.length - 1] + sceneFrames(sb.scenes[sb.scenes.length - 1]) : 0;
+  const i = Math.max(0, starts.findIndex((s, k) => f >= s && (k === starts.length - 1 || f < starts[k + 1])));
+  const speechEnd = starts[i] + (sb.scenes[i]?.audio?.durationSec ?? 0) * FPS;
+  const speaking = f >= starts[i] + 3 && f < speechEnd;
+  const base = speaking ? 0.07 : 0.16;
+  const fade = Math.min(1, f / 20, Math.max(0, total - f) / 30);
+  return base * fade;
+};
+
 export const Reel: React.FC<{ storyboard: Storyboard }> = ({ storyboard: sb }) => {
   const accent = sb.theme?.accent || colors.accentDefault;
   const starts: number[] = [];
@@ -88,7 +120,16 @@ export const Reel: React.FC<{ storyboard: Storyboard }> = ({ storyboard: sb }) =
         );
       })}
       <TopBar sb={sb} starts={starts} accent={accent} />
-      {sb.theme?.watermark ? (
+      {sb.theme?.music ? <Audio src={audioUrl(sb.theme.music)} volume={(f) => musicVolume(f, sb, starts)} /> : null}
+      {sb.series ? (
+        <div style={{ position: "absolute", top: 88, left: SAFE.left, display: "flex", alignItems: "center", gap: 14, fontSize: 26, fontWeight: 800, letterSpacing: 1.5 }}>
+          <span style={{ color: colors.bg, background: accent, padding: "4px 14px", borderRadius: 999 }}>
+            PART {sb.series.part}/{sb.series.total}
+          </span>
+          <span style={{ color: "rgba(230,237,247,0.75)" }}>{sb.series.title}</span>
+        </div>
+      ) : null}
+      {sb.theme?.watermark && !sb.series ? (
         <div
           style={{
             position: "absolute",

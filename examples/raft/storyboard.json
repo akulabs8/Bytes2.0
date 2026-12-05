@@ -46,7 +46,7 @@
       },
       "source_quotes": [
         "Each follower has a timeout (typically between 150 and 300 ms) in which it expects the heartbeat from the leader.",
-        "It starts the election by increasing the term counter, voting for itself as new leader, and sending a message to all other servers requesting their vote.",
+        "increasing the term counter, voting for itself as new leader, and sending a message to all other servers requesting their vote",
         "If a candidate receives a majority of votes, then it becomes the new leader."
       ]
     },
@@ -59,7 +59,7 @@
       },
       "source_quotes": [
         "Raft uses a randomized election timeout to ensure that split vote problems are resolved quickly.",
-        "a single server will time out, win the election, then become leader and send heartbeat messages to other servers before any of the followers can become candidates."
+        "a single server will time out, win the election, then become leader and send heartbeat messages to other servers"
       ]
     },
     {

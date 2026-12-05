@@ -14,6 +14,38 @@ const label: Record<Scene["template"], string> = {
   flow_diagram: "Diagram",
   split_comparison: "Comparison",
   takeaway_card: "Takeaway",
+  architecture: "Architecture",
+  pipeline: "Pipeline",
+  sequence: "Sequence",
+  layer_stack: "Layers",
+  stat: "Stat",
+  timeline: "Timeline",
+  series_card: "Series",
+};
+
+/** Raw JSON editing for templates without a dedicated form; applies only when the JSON parses. */
+const JsonField: React.FC<{ value: unknown; onChange: (v: Record<string, unknown>) => void }> = ({ value, onChange }) => {
+  const [text, setText] = React.useState(JSON.stringify(value, null, 2));
+  const [bad, setBad] = React.useState(false);
+  return (
+    <label className="field">
+      <span>On-screen data (JSON){bad ? " · not valid JSON yet" : ""}</span>
+      <textarea
+        className="mono"
+        rows={10}
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          try {
+            onChange(JSON.parse(e.target.value));
+            setBad(false);
+          } catch {
+            setBad(true);
+          }
+        }}
+      />
+    </label>
+  );
 };
 
 const Field: React.FC<{
@@ -101,8 +133,15 @@ export const SceneEditor: React.FC<Props> = ({ scene, index, dirtyVoice, onChang
       break;
     }
     case "takeaway_card":
-      fields = <Field name="Takeaway" rows={2} value={scene.data.takeaway} onChange={(v) => setData({ takeaway: v })} />;
+      fields = (
+        <>
+          <Field name="Takeaway" rows={2} value={scene.data.takeaway} onChange={(v) => setData({ takeaway: v })} />
+          {scene.data.next != null ? <Field name="Next part teaser" value={scene.data.next} onChange={(v) => setData({ next: v })} /> : null}
+        </>
+      );
       break;
+    default:
+      fields = <JsonField key={scene.id} value={scene.data} onChange={(v) => onChange({ ...scene, data: v } as Scene)} />;
   }
 
   return (

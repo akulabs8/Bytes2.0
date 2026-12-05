@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "title": "What single tenancy cost Netflix, and what it bought",
+  "source": {
+    "label": "Netflix TechBlog",
+    "url": "https://netflixtechblog.com/single-tenant-titus-vm-level-isolation-on-a-multi-tenant-container-platform-6d8b1909d163"
+  },
+  "theme": {
+    "accent": "#F43F5E"
+  },
+  "series": {
+    "id": "netflix-titus",
+    "title": "Netflix's Noisy Neighbors",
+    "part": 3,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part three. Netflix now gives sensitive jobs a machine of their own. But nothing is free. So what did it cost, and what did they get back?",
+      "data": {
+        "part": 3,
+        "total": 3,
+        "series_title": "Netflix's Noisy Neighbors",
+        "heading": "The cost of a room of your own",
+        "recap": [
+          "Shared kernels leak performance",
+          "One task per dedicated node"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "The first cost is launch latency. Each dedicated task has to wait for a machine of its own. Boot a fresh instance, which takes tens of seconds. Pull the container image, the biggest part of setup. Then the app's own startup.",
+      "data": {
+        "stages": [
+          {
+            "label": "Boot EC2",
+            "detail": "tens of seconds",
+            "icon": "clock",
+            "cue": "Boot"
+          },
+          {
+            "label": "Pull image",
+            "detail": "largest part of setup",
+            "icon": "storage",
+            "cue": "Pull"
+          },
+          {
+            "label": "App startup",
+            "detail": "JVM, JIT, caches filling",
+            "icon": "cpu",
+            "cue": "startup"
+          }
+        ]
+      },
+      "source_quotes": [
+        "A fresh instance takes tens of seconds before the image pull even begins",
+        "which is the largest part of host setup for most jobs",
+        "Every single-tenant task waits for its own machine to boot and pull its image."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "The usual fix is a warm pool. That works on the shared fleet, where a few big shapes cover almost everything. With right-sized nodes, a warm instance only helps a task of the same shape, so hit rates drop.",
+      "data": {
+        "top": {
+          "title": "Shared fleet",
+          "badge": "optimized",
+          "points": [
+            "A few large shapes",
+            "Warm pool hits often"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Single-tenant",
+          "badge": "bottleneck",
+          "points": [
+            "Many right-sized shapes",
+            "Warm node must match"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "A handful of large shapes cover almost everything",
+        "a warm instance only helps a pending task whose shape matches it",
+        "more distinct shapes mean more buckets and a lower hit rate per dollar of standing capacity"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "So they cut launch cost directly. Lazy image pulls fetch only the bytes a container reads. Checkpoint and restore skips slow warm-ups. They moved off metal instances, which start slower. And disabling preemption fixed a scheduling bottleneck.",
+      "data": {
+        "layers": [
+          {
+            "label": "Lazy image pulls",
+            "note": "fetch only bytes read",
+            "cue": "Lazy"
+          },
+          {
+            "label": "Checkpoint/restore",
+            "note": "skip slow app warm-up",
+            "cue": "Checkpoint"
+          },
+          {
+            "label": "No metal instances",
+            "note": "faster node startup",
+            "cue": "metal"
+          },
+          {
+            "label": "No preemption",
+            "note": "scheduler stops stalling",
+            "cue": "preemption"
+          }
+        ]
+      },
+      "source_quotes": [
+        "fetch only the bytes a container actually reads at startup rather than the whole image up front",
+        "snapshotting a warmed-up application with a tool like CRIU and restoring it, rather than cold-starting it",
+        "we have historically used metal instances, which offer slightly better performance but come with a slower startup time",
+        "Disabling preemption greatly improved scheduling performance when under strain."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "And the surprise: efficiency improved. Before, sensitive jobs were spread apart, leaving hosts partly empty. Once noisy jobs got their own nodes, the remaining hosts could pack densely. The theory favored sharing; the measured fleet favored right-sizing.",
+      "data": {
+        "top": {
+          "title": "Before",
+          "badge": "bottleneck",
+          "points": [
+            "Noisy jobs on shared hosts",
+            "Spread rules strand capacity"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "After",
+          "badge": "optimized",
+          "points": [
+            "Noisy jobs on own nodes",
+            "Shared hosts pack densely"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "a host kept partly empty to honor an anti-affinity rule cannot be filled",
+        "the remaining multi-tenant fleet can pack more densely",
+        "The clean theory favored multi-tenancy; our measured fleet favored right-sizing."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "The rule Netflix landed on: dedicated nodes pay off for large, long-running, sensitive jobs. For small, bursty workloads, shared hosts stay cheaper and faster to scale.",
+      "data": {
+        "takeaway": "Give big, long-running, sensitive jobs their own node; keep small, bursty ones on the shared fleet."
+      },
+      "source_quotes": [
+        "Single tenancy pays off for large, long-running, performance-sensitive, disruption-sensitive workloads",
+        "It is the wrong call for small, bursty, or highly elastic workloads"
+      ]
+    }
+  ]
+}

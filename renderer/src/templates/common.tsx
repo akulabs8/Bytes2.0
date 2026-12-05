@@ -59,3 +59,37 @@ export const SourceBadge: React.FC<{ label: string; accent: string }> = ({ label
     <span style={{ color: colors.text, fontWeight: 600 }}>{label}</span>
   </div>
 );
+
+/** Seconds since the scene started. */
+export const useSceneSec = () => useCurrentFrame() / useVideoConfig().fps;
+
+/** Index of the last cue that has fired (-1 before the first). */
+export const activeIndex = (times: number[], t: number) => {
+  let a = -1;
+  times.forEach((x, i) => {
+    if (t >= x) a = i;
+  });
+  return a;
+};
+
+/** 0..1 ramp that starts at `at` seconds and lasts `dur`. */
+export const ramp = (t: number, at: number, dur = 0.35) => Math.max(0, Math.min(1, (t - at) / dur));
+
+export const Card: React.FC<{
+  children: React.ReactNode;
+  lit?: number;
+  accent: string;
+  style?: React.CSSProperties;
+}> = ({ children, lit = 0, accent, style }) => (
+  <div
+    style={{
+      background: colors.panel,
+      border: `3px solid ${lit > 0.02 ? accent : colors.panelBorder}`,
+      borderRadius: 24,
+      boxShadow: lit > 0.02 ? `0 0 ${44 * lit}px ${accent}66` : "0 16px 40px rgba(0,0,0,0.4)",
+      ...style,
+    }}
+  >
+    {children}
+  </div>
+);

@@ -42,6 +42,13 @@ def _env() -> dict:
     return env
 
 
+def reel_seconds(sb: Storyboard) -> float:
+    """Total length as the renderer lays it out (keep SCENE_PAD_SEC in step with renderer/src/theme.ts)."""
+    from .appstore import timeline
+
+    return timeline(sb)[1]
+
+
 def poster(job_dir: Path, out_file: Path, frame: int = 45, scale: float = 0.5) -> Path:
     """A JPEG still of the reel (default: the hook, ~1.5s in) for feed thumbnails. Needs a prior render's props.json."""
     props = job_dir / "props.json"

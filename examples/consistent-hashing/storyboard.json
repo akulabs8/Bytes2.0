@@ -153,7 +153,7 @@
         "takeaway": "Put servers and keys on one ring. Scaling then moves only the keys that must move."
       },
       "source_quotes": [
-        "if a server fails and is removed from the circle, only the BLOBs that were mapped to the failed server need to be reassigned to the next server in clockwise order."
+        "only the BLOBs that were mapped to the failed server need to be reassigned to the next server in clockwise order"
       ]
     }
   ]

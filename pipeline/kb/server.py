@@ -165,6 +165,7 @@ def _pipeline(job: Job, req: CreateJob) -> None:
             job.say("narrate", f"Scene {i}/{len(sb.scenes)} voiced ({scene.audio.durationSec:.1f}s)")
         total = sum(s.audio.durationSec for s in sb.scenes)
         job.stats["audio_sec"] = round(total, 1)
+        _music(job)
         _save(job)
         job.say("ready", f"Ready to preview: {total:.0f}s reel")
         job.status = "ready"
@@ -178,6 +179,15 @@ def _pipeline(job: Job, req: CreateJob) -> None:
         job.status = "error"
         job.say(job.stage, f"Failed: {e}")
         traceback.print_exc()
+
+
+def _music(job: Job) -> None:
+    """(Re)build the background bed to the reel's current length; KB_MUSIC=0 turns it off."""
+    if os.environ.get("KB_MUSIC", "1") == "0" or job.storyboard is None:
+        return
+    from .cli import add_music
+
+    add_music(job.storyboard, job.dir)
 
 
 def _get(jid: str) -> Job:
@@ -220,6 +230,8 @@ def update_storyboard(jid: str, body: dict):
             else:
                 scene.audio, scene.captions = prev.audio, prev.captions
         job.storyboard = new
+        if revoiced or not (new.theme and new.theme.music):
+            _music(job)  # length changed, or the edit dropped the bed
         _run_verify(job)
         _save(job)
         job.render = {}

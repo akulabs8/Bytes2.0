@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "title": "Why Netflix gave some containers a whole machine",
+  "source": {
+    "label": "Netflix TechBlog",
+    "url": "https://netflixtechblog.com/single-tenant-titus-vm-level-isolation-on-a-multi-tenant-container-platform-6d8b1909d163"
+  },
+  "theme": {
+    "accent": "#F43F5E"
+  },
+  "series": {
+    "id": "netflix-titus",
+    "title": "Netflix's Noisy Neighbors",
+    "part": 1,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Netflix's container platform, Titus, launches millions of containers every week, and most of them share hosts. For a few critical jobs, that sharing was the whole problem.",
+      "data": {
+        "headline": "Why Netflix gave some containers a whole machine",
+        "kicker": "Netflix Engineering"
+      },
+      "source_quotes": [
+        "Titus launches millions of containers every week across tens of thousands of EC2 instances"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Multi-tenant means many teams share one host. Cgroups cap each container's CPU and memory. But every container still runs on one Linux kernel and the same hardware, and nothing fences the cache.",
+      "data": {
+        "components": [
+          {
+            "id": "a",
+            "label": "Stream job",
+            "icon": "container",
+            "group": "Shared host"
+          },
+          {
+            "id": "b",
+            "label": "Team B app",
+            "icon": "container",
+            "group": "Shared host"
+          },
+          {
+            "id": "n",
+            "label": "Noisy job",
+            "icon": "alert",
+            "group": "Shared host"
+          },
+          {
+            "id": "k",
+            "label": "Linux kernel",
+            "icon": "cpu",
+            "group": "Shared host"
+          },
+          {
+            "id": "h",
+            "label": "Cache & RAM",
+            "icon": "storage",
+            "group": "Shared host"
+          }
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "k"
+          },
+          {
+            "from": "b",
+            "to": "k"
+          },
+          {
+            "from": "n",
+            "to": "k"
+          },
+          {
+            "from": "k",
+            "to": "h"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "a",
+              "b",
+              "n"
+            ],
+            "cue": "share",
+            "caption": "Many teams, one host"
+          },
+          {
+            "focus": [
+              "k",
+              "h"
+            ],
+            "cue": "kernel",
+            "caption": "One kernel, same hardware"
+          },
+          {
+            "focus": [
+              "n",
+              "h"
+            ],
+            "cue": "cache",
+            "caption": "No cgroup for cache"
+          }
+        ]
+      },
+      "source_quotes": [
+        "many containers from many teams share each host",
+        "those containers share a single Linux kernel and the underlying hardware",
+        "There is no cgroup for memory bandwidth or cache residency"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "Netflix calls it a family of problems. CPU, when a neighbor evicts your cache. Network, when tiny packets eat a core. Storage, when one job saturates the disk queue. And a long tail of locks and throttling.",
+      "data": {
+        "layers": [
+          {
+            "label": "CPU & cache",
+            "note": "neighbors evict your cache lines",
+            "cue": "CPU"
+          },
+          {
+            "label": "Network packets",
+            "note": "small packets exhaust a core",
+            "cue": "Network"
+          },
+          {
+            "label": "Storage IOPS",
+            "note": "one job saturates the queue",
+            "cue": "Storage"
+          },
+          {
+            "label": "The long tail",
+            "note": "kernel locks, NUMA, throttling",
+            "cue": "tail"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a noisy neighbor is not one problem but a family of them",
+        "A flood of small packets exhausts a core’s softirq budget long before any bandwidth cap is reached",
+        "A neighbor saturating a device’s queue serializes everyone’s I/O"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "The network hurt most. Bandwidth shaping uses one global lock. When a single container sends a flood of tiny packets, everyone else waits on that lock, and you get retransmits on services that did nothing wrong.",
+      "data": {
+        "actors": [
+          {
+            "id": "n",
+            "label": "Noisy job",
+            "icon": "alert"
+          },
+          {
+            "id": "l",
+            "label": "Shaper lock",
+            "icon": "lock"
+          },
+          {
+            "id": "s",
+            "label": "Stream job",
+            "icon": "container"
+          }
+        ],
+        "messages": [
+          {
+            "from": "n",
+            "to": "l",
+            "label": "small-packet flood",
+            "cue": "flood"
+          },
+          {
+            "from": "s",
+            "to": "l",
+            "label": "own traffic",
+            "cue": "waits"
+          },
+          {
+            "from": "l",
+            "to": "s",
+            "label": "TCP retransmits",
+            "cue": "retransmits",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "serializes traffic with a global lock",
+        "resulting in TCP retransmits and tail-latency spikes on services that did nothing wrong",
+        "The mechanism meant to prevent noisy neighbors becomes one."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "For stateful stream processors, it's brutal. A neighbor floods the host, the job falls behind, it restores from a checkpoint and pauses for minutes, and someone gets paged. On plain EC2, teams never saw this.",
+      "data": {
+        "events": [
+          {
+            "time": "Seconds",
+            "label": "Neighbor floods the host",
+            "cue": "floods"
+          },
+          {
+            "time": "Then",
+            "label": "Stream job falls behind",
+            "cue": "behind"
+          },
+          {
+            "time": "Minutes",
+            "label": "Restore from checkpoint",
+            "cue": "checkpoint"
+          },
+          {
+            "time": "Pager",
+            "label": "On-call engineer paged",
+            "cue": "paged"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a few seconds of starvation can cascade into minutes of catch-up",
+        "may have to restore from a checkpoint and pause processing for many minutes to catch up",
+        "it is a stop-the-world event that pages an on-call engineer",
+        "they never saw this on a plain EC2 instance"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So the lesson from part one: quotas can cap CPU time and memory, but no quota can split a cache, a memory bus, or a shared lock.",
+      "data": {
+        "takeaway": "Quotas cap CPU time and memory, but no quota can split a cache, a memory bus, or a shared lock.",
+        "next": "Four ways out, and Netflix's pick"
+      },
+      "source_quotes": [
+        "it cannot hand each tenant its own slice of the memory bus, its own softirq budget, or its own portion of the last-level cache"
+      ]
+    }
+  ]
+}

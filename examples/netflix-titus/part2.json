@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "title": "Netflix's four options, and the VM inside Titus",
+  "source": {
+    "label": "Netflix TechBlog",
+    "url": "https://netflixtechblog.com/single-tenant-titus-vm-level-isolation-on-a-multi-tenant-container-platform-6d8b1909d163"
+  },
+  "theme": {
+    "accent": "#F43F5E"
+  },
+  "series": {
+    "id": "netflix-titus",
+    "title": "Netflix's Noisy Neighbors",
+    "part": 2,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Shared hosts leak performance through hardware no quota can fence. Netflix weighed four ways out. Here's what they chose, and why.",
+      "data": {
+        "part": 2,
+        "total": 3,
+        "series_title": "Netflix's Noisy Neighbors",
+        "heading": "Four ways out, and the one Netflix chose",
+        "recap": [
+          "Shared hosts share cache and locks",
+          "One flood can stall a stream job"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "Option one: keep tuning the shared kernel. It narrows the gap but never closes it. MicroVMs needed bare metal and a hypervisor to run. gVisor taxes IO-heavy paths. And plain EC2 hands host work back to teams.",
+      "data": {
+        "layers": [
+          {
+            "label": "Tune shared kernel",
+            "note": "narrows the gap, never closes",
+            "cue": "tuning"
+          },
+          {
+            "label": "MicroVMs",
+            "note": "bare metal plus own hypervisor",
+            "cue": "MicroVMs"
+          },
+          {
+            "label": "gVisor",
+            "note": "syscall tax on IO paths",
+            "cue": "gVisor"
+          },
+          {
+            "label": "Plain EC2",
+            "note": "teams own hosts again",
+            "cue": "EC2"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Each round of tuning narrows the gap without closing it",
+        "the hardware virtualization they rely on is available only on bare-metal instances or through nested virtualization",
+        "Intercepting syscalls in user space adds overhead on IO-heavy paths",
+        "the application team takes back the operational load that Titus exists to carry"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "The key insight: microVMs and gVisor are built for security, against tenants who might attack each other. Netflix teams don't need that. They need performance isolation, so a neighbor can't steal CPU, cache or network. A dedicated VM does exactly that.",
+      "data": {
+        "top": {
+          "title": "Security isolation",
+          "badge": "neutral",
+          "points": [
+            "Against hostile, distrusting tenants",
+            "What microVMs and gVisor target"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Perf isolation",
+          "badge": "optimized",
+          "points": [
+            "Neighbors can't steal CPU, cache",
+            "What a dedicated VM gives"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "microVMs and gVisor are built for security isolation between mutually distrusting tenants",
+        "What these workloads need is resource and performance isolation",
+        "A dedicated EC2 VM delivers exactly that"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "architecture",
+      "narration": "So they built it into Titus itself. Federation checks an allowlist and tags the task. Autoscaling launches the smallest instance that fits. Then the scheduler enforces one task per node, with anti-affinity and taints.",
+      "data": {
+        "components": [
+          {
+            "id": "job",
+            "label": "Job",
+            "icon": "file"
+          },
+          {
+            "id": "fed",
+            "label": "Federation",
+            "icon": "gateway"
+          },
+          {
+            "id": "auto",
+            "label": "Autoscaler",
+            "icon": "cloud"
+          },
+          {
+            "id": "sch",
+            "label": "Scheduler",
+            "icon": "service"
+          },
+          {
+            "id": "node",
+            "label": "Own EC2 node",
+            "icon": "server"
+          }
+        ],
+        "links": [
+          {
+            "from": "job",
+            "to": "fed"
+          },
+          {
+            "from": "fed",
+            "to": "auto"
+          },
+          {
+            "from": "fed",
+            "to": "sch"
+          },
+          {
+            "from": "auto",
+            "to": "node"
+          },
+          {
+            "from": "sch",
+            "to": "node",
+            "label": "1 task"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "job",
+              "fed"
+            ],
+            "cue": "allowlist",
+            "caption": "Eligible? Tag it"
+          },
+          {
+            "focus": [
+              "auto",
+              "node"
+            ],
+            "cue": "smallest",
+            "caption": "Smallest instance that fits"
+          },
+          {
+            "focus": [
+              "sch",
+              "node"
+            ],
+            "cue": "enforces",
+            "caption": "One task per node"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Eligibility is governed by an allowlist maintained by the Compute/Platform team",
+        "launches the smallest instance that satisfies the task’s requested CPU, memory, and GPU",
+        "The scheduler enforces one task per node."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Two deliberate choices. It's allowlisted, because if it were a free checkbox, most teams would tick it and fleet efficiency would erode. And it's reversible: moving in or out is a configuration change, not a rewrite.",
+      "data": {
+        "top": {
+          "title": "Free checkbox",
+          "badge": "bottleneck",
+          "points": [
+            "Most teams would tick it",
+            "Fleet efficiency erodes"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Allowlist",
+          "badge": "optimized",
+          "points": [
+            "Platform team decides who",
+            "Reversible config change"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "If it were a free checkbox in the API, most teams would tick it",
+        "the efficiency that multi-tenancy exists to provide would erode across the fleet",
+        "Moving in and out of the mode is a configuration change, not a rewrite."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Part two in one line: pay for the isolation you actually need, and keep it inside the managed platform teams already use.",
+      "data": {
+        "takeaway": "Pay for the isolation you need: a dedicated VM, kept inside the managed platform teams already use.",
+        "next": "The hidden cost, and the payoff"
+      },
+      "source_quotes": [
+        "We pay for the isolation we need rather than for a stronger security boundary."
+      ]
+    }
+  ]
+}

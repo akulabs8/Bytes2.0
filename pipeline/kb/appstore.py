@@ -57,7 +57,7 @@ def kicker(sb: Storyboard) -> Optional[str]:
 def record(sb: Storyboard, rid: str, *, topic: Optional[str] = None, checked: Optional[int] = None,
            found: Optional[int] = None, poster: bool = False) -> dict:
     scenes, duration = timeline(sb)
-    return {
+    row = {
         "id": rid,
         "title": sb.title,
         "topic": topic or kicker(sb),
@@ -72,6 +72,9 @@ def record(sb: Storyboard, rid: str, *, topic: Optional[str] = None, checked: Op
         "quotes_found": found,
         "published": True,
     }
+    if sb.series:  # columns from supabase/reels.sql section 1b; omitted otherwise so older tables still accept the row
+        row.update(series_id=sb.series.id, series_title=sb.series.title, series_part=sb.series.part, series_total=sb.series.total)
+    return row
 
 
 def _upload(url: str, key: str, path: str, data: bytes, mime: str, http: Callable) -> None:

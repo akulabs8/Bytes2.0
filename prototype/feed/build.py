@@ -42,6 +42,7 @@ def build_reel(spec: dict, root: Path, out: Path) -> dict:
         "accent": (sb.theme.accent if sb.theme and sb.theme.accent else "#38BDF8"),
         "source": {"label": sb.source.label, "url": sb.source.url},
         "duration": t, "checked": checked, "found": found, "scenes": scenes,
+        "series": sb.series.model_dump() if sb.series else None,
     }
 
 

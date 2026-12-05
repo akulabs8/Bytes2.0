@@ -33,6 +33,26 @@ export const TakeawayCard: React.FC<TemplateProps<Extract<Scene, { template: "ta
       >
         {scene.data.takeaway}
       </div>
+      {scene.data.next ? (
+        <div
+          style={{
+            opacity: interpolate(frame, [24, 36], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+            display: "flex",
+            alignItems: "center",
+            gap: 18,
+            fontSize: 40,
+            fontWeight: 800,
+            color: colors.text,
+            padding: "26px 34px",
+            borderRadius: 24,
+            border: `2px dashed ${accent}`,
+            background: `${accent}14`,
+          }}
+        >
+          <span style={{ color: accent }}>Next →</span>
+          {scene.data.next}
+        </div>
+      ) : null}
       <div style={{ opacity: interpolate(frame, [18, 30], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) }}>
         <SourceBadge label={sourceLabel} accent={accent} />
       </div>

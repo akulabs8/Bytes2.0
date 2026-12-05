@@ -8,7 +8,7 @@
       "id": "s1", "template": "title_hook",
       "narration": "Checking whether something is in a huge set can be slow and memory hungry. A Bloom filter answers with a handful of bits, and one honest catch.",
       "data": {"kicker": "Data Structures", "headline": "Bloom filters: no means no"},
-      "source_quotes": ["a Bloom filter is a space-efficient probabilistic data structure, conceived by Burton Howard Bloom in 1970, that is used to test whether an element is a member of a set."]
+      "source_quotes": ["a Bloom filter is a space-efficient probabilistic data structure, conceived by Burton Howard Bloom in 1970"]
     },
     {
       "id": "s2", "template": "code_spotlight",

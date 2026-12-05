@@ -43,7 +43,37 @@ export type ComparisonSide = { title: string; badge: Badge; points: string[]; me
 
 export type SplitComparisonData = { top: ComparisonSide; bottom: ComparisonSide };
 
-export type TakeawayCardData = { takeaway: string };
+export type TakeawayCardData = { takeaway: string; next?: string | null };
+
+// ---------- v2 templates ----------
+
+export type IconName =
+  | "user" | "phone" | "tv" | "browser" | "server" | "database" | "cache" | "queue" | "cloud" | "llm" | "service"
+  | "shield" | "chart" | "search" | "file" | "code" | "lock" | "globe" | "container" | "cpu" | "network" | "bell"
+  | "graph" | "gateway" | "storage" | "clock" | "alert" | "check" | "video" | "image" | "book" | "tool";
+
+export type ArchComponent = { id: string; label: string; icon: IconName; group?: string | null };
+export type ArchLink = { from: string; to: string; label?: string | null; dashed?: boolean };
+export type ArchStep = { focus: string[]; cue?: string | null; caption?: string | null };
+export type ArchitectureData = { components: ArchComponent[]; links: ArchLink[]; steps: ArchStep[] };
+
+export type PipelineStage = { label: string; detail?: string | null; icon: IconName; cue?: string | null };
+export type PipelineData = { stages: PipelineStage[] };
+
+export type SeqActor = { id: string; label: string; icon: IconName };
+export type SeqMessage = { from: string; to: string; label: string; cue?: string | null; dashed?: boolean };
+export type SequenceData = { actors: SeqActor[]; messages: SeqMessage[] };
+
+export type Layer = { label: string; note?: string | null; cue?: string | null };
+export type LayerStackData = { layers: Layer[] };
+
+export type StatBar = { label: string; value: number; display: string };
+export type StatData = { value: string; label: string; bars: StatBar[] };
+
+export type TimelineEvent = { time: string; label: string; cue?: string | null };
+export type TimelineData = { events: TimelineEvent[] };
+
+export type SeriesCardData = { part: number; total: number; series_title: string; heading: string; recap: string[] };
 
 export type SceneBase = {
   id: string;
@@ -57,12 +87,22 @@ export type Scene =
   | (SceneBase & { template: "code_spotlight"; data: CodeSpotlightData })
   | (SceneBase & { template: "flow_diagram"; data: FlowDiagramData })
   | (SceneBase & { template: "split_comparison"; data: SplitComparisonData })
-  | (SceneBase & { template: "takeaway_card"; data: TakeawayCardData });
+  | (SceneBase & { template: "takeaway_card"; data: TakeawayCardData })
+  | (SceneBase & { template: "architecture"; data: ArchitectureData })
+  | (SceneBase & { template: "pipeline"; data: PipelineData })
+  | (SceneBase & { template: "sequence"; data: SequenceData })
+  | (SceneBase & { template: "layer_stack"; data: LayerStackData })
+  | (SceneBase & { template: "stat"; data: StatData })
+  | (SceneBase & { template: "timeline"; data: TimelineData })
+  | (SceneBase & { template: "series_card"; data: SeriesCardData });
+
+export type SeriesInfo = { id: string; title: string; part: number; total: number };
 
 export type Storyboard = {
   version: 1;
   title: string;
   source: { label: string; url?: string | null };
-  theme?: { accent?: string | null; watermark?: boolean | null } | null;
+  theme?: { accent?: string | null; watermark?: boolean | null; music?: string | null } | null;
+  series?: SeriesInfo | null;
   scenes: Scene[];
 };

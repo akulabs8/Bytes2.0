@@ -27,7 +27,13 @@ pip install -e pipeline pytest
 (cd renderer && npm install)
 ```
 
-The first narration run downloads the Piper voice (~120 MB) into `.cache/piper/`. Rendering needs Node 18+ and a headless Chrome. Remotion downloads one automatically, or set `REMOTION_BROWSER_EXECUTABLE`.
+**Voice.** For the natural Kokoro voice (recommended), download its two model files (~350 MB) once:
+```bash
+mkdir -p .cache/kokoro && cd .cache/kokoro
+curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+```
+Without them, narration falls back to Piper, which downloads its voice (~120 MB) into `.cache/piper/` on first run. Pick a voice with `--voice am_michael` (also `af_heart`, `bm_george`, …) or `KB_VOICE`. Each reel also gets a quiet music bed we synthesise ourselves (`--no-music` to skip). Rendering needs Node 18+ and a headless Chrome. Remotion downloads one automatically, or set `REMOTION_BROWSER_EXECUTABLE`.
 
 Claude API access (only for `kb make`):
 ```bash
@@ -92,6 +98,13 @@ The file is uploaded directly (no public URL needed). Instagram then processes i
 
 Each run writes `out/<timestamp>-<slug>/` with `source.md`, `storyboard.json`, `audio/`, `props.json` and `reel.mp4`.
 
+## Series (Part 1/2/3)
+
+```bash
+kb series https://example.com/engineering-post --parts 3     # plan, then direct + render each part
+```
+Claude plans the parts (problem → solution → results), then writes each part. The system prompt and the source are cached, so parts 2 and 3 read the source at the cache price. Every part is checked for layout limits, verbatim quotes, cue words and the copyright guardrails in `pipeline/kb/legal.py`, and repaired if needed. `examples/netflix-titus/` is a hand-written golden series; `.claude/skills/make-series` describes the manual workflow.
+
 ## Tests
 ```bash
 python -m pytest -q pipeline/tests      # schema limits, verification, timing, director repair loop
@@ -100,6 +113,8 @@ python -m pytest -q pipeline/tests      # schema limits, verification, timing, d
 
 ## Licensing notes (check before charging customers)
 - **Remotion** is free for individuals and small companies; larger teams need a paid company license. Check remotion.dev/license.
+- **Kokoro** (model weights) is Apache-2.0; `kokoro-onnx` is MIT. **Lucide** icons are ISC. The music bed is generated in code (`pipeline/kb/music.py`), so there is nothing to license.
+- **Source content**: reels teach ideas in our own words with short credited quotes (`legal.py` enforces this). Adapting a company's blog is still a derivative use: get permission or legal advice before monetising, and honour takedown requests.
 - **piper-tts** is GPL-3.0, and each Piper voice has its own license. Confirm the voice permits commercial use, or swap in a cloud TTS.
 
 ## Roadmap
