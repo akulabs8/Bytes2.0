@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "title": "Idempotence: why retries need it",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Idempotence"
+  },
+  "theme": {
+    "accent": "#3B82F6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A request times out, so you retry. Did you just place two orders? It depends on one property.",
+      "data": {
+        "headline": "Retry twice, order once?",
+        "kicker": "Idempotence"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "An idempotent operation ends the same whether it runs once or ten times. Change an address? Same final address. Cancel an order? Still cancelled. But placing an order? Each repeat adds another.",
+      "data": {
+        "top": {
+          "title": "Idempotent",
+          "badge": "optimized",
+          "points": [
+            "Change address to XYZ",
+            "Cancel a given order"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Not idempotent",
+          "badge": "bottleneck",
+          "points": [
+            "Place an order",
+            "Repeats create more orders"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "the final address will be the same no matter how many times the request is submitted",
+        "multiple requests will lead to multiple orders being placed"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "That's why retries love it. An idempotent call can be repeated as often as you need, no surprises. Otherwise you're tracking what already ran. Streams want it too: a duplicate message shouldn't change the outcome.",
+      "data": {
+        "stages": [
+          {
+            "label": "Retry freely",
+            "detail": "no unintended effects",
+            "icon": "check",
+            "cue": "repeated"
+          },
+          {
+            "label": "Or keep track",
+            "detail": "of what already ran",
+            "icon": "file",
+            "cue": "tracking"
+          },
+          {
+            "label": "Duplicate events",
+            "detail": "same outcome either way",
+            "icon": "queue",
+            "cue": "duplicate"
+          }
+        ]
+      },
+      "source_quotes": [
+        "an operation can be repeated or retried as often as necessary without causing unintended effects",
+        "produce the same outcome, even if the same file, event or message is received more than once"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "HTTP bakes it in. GET reads, PUT updates, DELETE removes, and all three should be idempotent. POST needn't be: the server usually mints a new ID and a brand new record.",
+      "data": {
+        "layers": [
+          {
+            "label": "GET",
+            "note": "reads a resource",
+            "cue": "GET"
+          },
+          {
+            "label": "PUT",
+            "note": "updates a resource",
+            "cue": "PUT"
+          },
+          {
+            "label": "DELETE",
+            "note": "deletes a resource",
+            "cue": "DELETE"
+          },
+          {
+            "label": "POST",
+            "note": "new record each time",
+            "cue": "POST"
+          }
+        ]
+      },
+      "source_quotes": [
+        "GET, PUT, and DELETE should be implemented in an idempotent manner according to the standard, but POST doesn't need to be.",
+        "the creation of the identifier is delegated to the receiving system which then creates a corresponding new record"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "code_spotlight",
+      "narration": "Here's a trap. Each step can be idempotent while the whole isn't. Print x, set it to five, print again. First run: three, then five. Second run? Five, five.",
+      "data": {
+        "language": "c",
+        "filename": null,
+        "code": "int x = 3;\nvoid inspect() { printf(\"%d\\n\", x); }\nvoid change() { x = 5; }\nvoid sequence() {\n  inspect(); change(); inspect();\n}\nsequence();  // prints 3, 5\nsequence();  // prints 5, 5",
+        "highlights": [
+          {
+            "startLine": 4,
+            "endLine": 6,
+            "cue": "Print",
+            "note": "Read, write, read"
+          },
+          {
+            "startLine": 7,
+            "endLine": 7,
+            "cue": "First",
+            "note": "Prints 3, then 5"
+          },
+          {
+            "startLine": 8,
+            "endLine": 8,
+            "cue": "Second",
+            "note": "Now prints 5, 5"
+          }
+        ]
+      },
+      "source_quotes": [
+        "idempotence is not closed under sequential composition",
+        "executing the entire sequence once produces the output (3, 5), but executing it a second time produces the output (5, 5)"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So before you add retries, ask: does running this twice leave the same state? If not, make it so.",
+      "data": {
+        "takeaway": "Retries are only safe when repeating an operation leaves the same state as running it once.",
+        "next": null
+      },
+      "source_quotes": [
+        "multiple calls to the subroutine have the same effect on the system state as a single call"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "title": "Message queues: send now, read later",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Message_queue"
+  },
+  "theme": {
+    "accent": "#3B82F6"
+  },
+  "series": {
+    "id": "messaging",
+    "title": "Messaging",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "When one program hands work to another, does it have to sit and wait? Not with a message queue.",
+      "data": {
+        "headline": "Why senders don't wait for receivers",
+        "kicker": "Message queues"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "A sender drops a message onto the queue and moves on. The queue holds it. Whenever the receiver's ready, it picks it up. They never need to show up at the same time.",
+      "data": {
+        "actors": [
+          {
+            "id": "p",
+            "label": "Sender",
+            "icon": "service"
+          },
+          {
+            "id": "q",
+            "label": "Queue",
+            "icon": "queue"
+          },
+          {
+            "id": "c",
+            "label": "Receiver",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "p",
+            "to": "q",
+            "label": "put message",
+            "cue": "drops",
+            "dashed": false
+          },
+          {
+            "from": "c",
+            "to": "q",
+            "label": "fetch when ready",
+            "cue": "picks",
+            "dashed": false
+          },
+          {
+            "from": "q",
+            "to": "c",
+            "label": "message",
+            "cue": null,
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "the sending and receiving party do not need to interact with the message queue at the same time",
+        "Messages placed onto the queue are stored until the recipient retrieves them."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Someone sets up a broker with a named queue. One app registers a listener. Others push messages in. The broker keeps them, then calls that listener once the receiver connects.",
+      "data": {
+        "stages": [
+          {
+            "label": "Named queue",
+            "detail": "broker set up by an admin",
+            "icon": "queue",
+            "cue": "broker"
+          },
+          {
+            "label": "Listener",
+            "detail": "receiver registers a routine",
+            "icon": "bell",
+            "cue": "listener"
+          },
+          {
+            "label": "Messages in",
+            "detail": "other apps connect and send",
+            "icon": "service",
+            "cue": "push"
+          },
+          {
+            "label": "Delivery",
+            "detail": "broker stores, then calls back",
+            "icon": "check",
+            "cue": "calls"
+          }
+        ]
+      },
+      "source_quotes": [
+        "defines a named message queue",
+        "An application then registers a software routine that \"listens\" for messages placed onto the queue."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Why bother? Picture a sales order. Telling the customer it's accepted happens right away. Billing, updating central accounting, calling other services? Those can sit in a queue and run later.",
+      "data": {
+        "top": {
+          "title": "Answer now",
+          "badge": "optimized",
+          "points": [
+            "Order accepted",
+            "Customer isn't kept waiting"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Queue for later",
+          "badge": "neutral",
+          "points": [
+            "Billing calculation",
+            "Central accounting update",
+            "Calls to other services"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "telling a customer that a sales request has been accepted",
+        "may queue other parts (such as completing calculation of billing"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "You also get knobs. Durability: memory, disk, or a database. Delivery: at least once, or at most once? Messages can expire. And you can batch them up.",
+      "data": {
+        "layers": [
+          {
+            "label": "Durability",
+            "note": "memory, disk, or a DBMS",
+            "cue": "Durability"
+          },
+          {
+            "label": "Delivery guarantee",
+            "note": "at least once, at most once",
+            "cue": "Delivery"
+          },
+          {
+            "label": "Time to live",
+            "note": "messages can expire",
+            "cue": "expire"
+          },
+          {
+            "label": "Batching",
+            "note": "deliver many at once",
+            "cue": "batch"
+          }
+        ]
+      },
+      "source_quotes": [
+        "messages may be kept in memory, written to disk, or even committed to a DBMS",
+        "queues or messages may have a \"time to live\""
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So a queue decouples timing: senders don't wait, receivers catch up. Next, what if many listeners want the same message?",
+      "data": {
+        "takeaway": "A message queue stores messages until the receiver is ready, so sender and receiver never have to wait on each other.",
+        "next": "One message, many subscribers: publish-subscribe"
+      },
+      "source_quotes": [
+        "Message queues implement an asynchronous communication pattern between two or more processes/threads"
+      ]
+    }
+  ]
+}

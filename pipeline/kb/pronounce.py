@@ -104,6 +104,8 @@ PRONUNCIATIONS: dict[str, str] = {
     "mapreduce": "map reduce",
     "mvcc": "M V C C",
     "lsm": "L S M",
+    "idempotent": "eye dem potent",
+    "idempotence": "eye dem potence",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

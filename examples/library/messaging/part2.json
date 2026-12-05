@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "title": "Publish-subscribe: one message, many readers",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern"
+  },
+  "theme": {
+    "accent": "#3B82F6"
+  },
+  "series": {
+    "id": "messaging",
+    "title": "Messaging",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Last time, a queue let senders and receivers keep their own pace. Now: one message, many readers.",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Messaging",
+        "heading": "Publish-subscribe",
+        "recap": [
+          "Queues hold messages until read",
+          "Senders never wait on receivers"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Publishers tag each message with a topic and send it off, with no idea who'll read it. Subscribers sign up for topics. A broker in the middle forwards each message to the right subscribers.",
+      "data": {
+        "components": [
+          {
+            "id": "pub",
+            "label": "Publisher",
+            "icon": "service",
+            "group": null
+          },
+          {
+            "id": "brk",
+            "label": "Broker",
+            "icon": "queue",
+            "group": null
+          },
+          {
+            "id": "s1",
+            "label": "Subscriber A",
+            "icon": "server",
+            "group": "Subscribers"
+          },
+          {
+            "id": "s2",
+            "label": "Subscriber B",
+            "icon": "server",
+            "group": "Subscribers"
+          }
+        ],
+        "links": [
+          {
+            "from": "pub",
+            "to": "brk",
+            "label": "topic",
+            "dashed": false
+          },
+          {
+            "from": "brk",
+            "to": "s1",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "brk",
+            "to": "s2",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "pub"
+            ],
+            "cue": "topic",
+            "caption": "Publish to a topic"
+          },
+          {
+            "focus": [
+              "s1",
+              "s2"
+            ],
+            "cue": "Subscribers",
+            "caption": "Subscribe by interest"
+          },
+          {
+            "focus": [
+              "brk"
+            ],
+            "cue": "broker",
+            "caption": "Broker routes each message"
+          }
+        ]
+      },
+      "source_quotes": [
+        "send them without needing to know which components will receive them",
+        "The broker receives messages from publishers and forwards them to the appropriate subscribers"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "How do subscribers choose? With topics, you get everything posted to a channel you joined. With content filters, you set rules on the message itself, and only matches reach you. Some systems mix both.",
+      "data": {
+        "top": {
+          "title": "Topic-based",
+          "badge": "neutral",
+          "points": [
+            "Join a named channel",
+            "Receive all its messages"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Content-based",
+          "badge": "neutral",
+          "points": [
+            "Rules on message content",
+            "Only matches delivered"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Subscribers register to receive messages on specific topics, and receive all messages published to them.",
+        "Messages are delivered only if they match the subscriber's criteria."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "Here's the payoff. A factory's machines publish faults, and a logger subscribes. Want more reliability? Add an identical second logger. No machine changes, and nothing else notices.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "m",
+            "label": "Machines",
+            "kind": "client"
+          },
+          {
+            "id": "b",
+            "label": "Broker",
+            "kind": "queue"
+          },
+          {
+            "id": "l1",
+            "label": "Logger",
+            "kind": "service"
+          },
+          {
+            "id": "l2",
+            "label": "Logger copy",
+            "kind": "service"
+          }
+        ],
+        "edges": [
+          {
+            "from": "m",
+            "to": "b",
+            "label": "faults"
+          },
+          {
+            "from": "b",
+            "to": "l1",
+            "label": null
+          },
+          {
+            "from": "b",
+            "to": "l2",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "m",
+              "b",
+              "l1"
+            ],
+            "cue": "publish",
+            "label": "fault"
+          },
+          {
+            "path": [
+              "m",
+              "b",
+              "l2"
+            ],
+            "cue": "second",
+            "label": "fault"
+          }
+        ]
+      },
+      "source_quotes": [
+        "redundant logging subscribers that are exact duplicates of the existing logger can be added to the system"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "The catch? That same decoupling. A broker may stop trying before every subscriber confirms. A publisher can assume someone's listening when nobody is. And as nodes and traffic grow, surges and slowdowns creep in.",
+      "data": {
+        "layers": [
+          {
+            "label": "Delivery may lapse",
+            "note": "broker can stop retrying",
+            "cue": "broker"
+          },
+          {
+            "label": "Silent subscribers",
+            "note": "nobody may be listening",
+            "cue": "listening"
+          },
+          {
+            "label": "Instability at scale",
+            "note": "load surges and slowdowns",
+            "cue": "surges"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The most serious problems with pub/sub systems are a side-effect of their main advantage",
+        "A publisher in a pub/sub system may assume that a subscriber is listening, when in fact it is not."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So pub/sub frees publishers from knowing their readers. Need guaranteed delivery? You'll have to design for it.",
+      "data": {
+        "takeaway": "Pub/sub lets publishers broadcast by topic without knowing subscribers, but guaranteed delivery takes careful design.",
+        "next": null
+      },
+      "source_quotes": [
+        "must be designed carefully to be able to provide stronger system properties"
+      ]
+    }
+  ]
+}

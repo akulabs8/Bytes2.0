@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "title": "Exponential backoff: wait longer each time",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Exponential_backoff"
+  },
+  "theme": {
+    "accent": "#3B82F6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your app can't reach its server. Retry instantly, again and again? There's a smarter rhythm, used everywhere from web services to Ethernet.",
+      "data": {
+        "headline": "When retrying makes everything worse",
+        "kicker": "Exponential backoff"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "timeline",
+      "narration": "Here's the idea. First failure? Wait one second. Fail again, wait two. Then four. Every time, the pause grows by the same multiplier. When that's doubling, it's called binary backoff.",
+      "data": {
+        "events": [
+          {
+            "time": "Fail 1",
+            "label": "wait 1 second",
+            "cue": "one"
+          },
+          {
+            "time": "Fail 2",
+            "label": "wait 2 seconds",
+            "cue": "two"
+          },
+          {
+            "time": "Fail 3",
+            "label": "wait 4 seconds",
+            "cue": "four"
+          },
+          {
+            "time": "Base 2",
+            "label": "binary exponential backoff",
+            "cue": "binary"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the mobile app might try again 1 second later, then if it fails again, 2 seconds later, then 4, etc.",
+        "An exponential backoff algorithm where *b* = 2 is referred to as a *binary* exponential backoff algorithm."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Web services use it for rate limiting. Told you're too fast? Cut your rate by a set factor until it settles. No limits shared upfront, and under heavy load the service stays partly up.",
+      "data": {
+        "stages": [
+          {
+            "label": "Too fast",
+            "detail": "service pushes back",
+            "icon": "alert",
+            "cue": "fast"
+          },
+          {
+            "label": "Cut the rate",
+            "detail": "by a fixed factor",
+            "icon": "chart",
+            "cue": "Cut"
+          },
+          {
+            "label": "Equilibrium",
+            "detail": "an acceptable request rate",
+            "icon": "check",
+            "cue": "settles"
+          },
+          {
+            "label": "Stays available",
+            "detail": "instead of overloaded",
+            "icon": "server",
+            "cue": "load"
+          }
+        ]
+      },
+      "source_quotes": [
+        "rate limits through exponential backoff can be achieved dynamically without providing any prior information to the client",
+        "This can help maintain some level of availability rather than overloading the service."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "On a shared channel, fixed waits backfire: two senders back off equally and collide again. So the delay's random, and backoff sets its range. Zero to one slot, then three, then seven.",
+      "data": {
+        "layers": [
+          {
+            "label": "Collision 1",
+            "note": "wait 0 to 1 slots",
+            "cue": "Zero"
+          },
+          {
+            "label": "Collision 2",
+            "note": "wait 0 to 3 slots",
+            "cue": "three"
+          },
+          {
+            "label": "Collision 3",
+            "note": "wait 0 to 7 slots",
+            "cue": "seven"
+          }
+        ]
+      },
+      "source_quotes": [
+        "each sender would back off for the same time period, leading them to retransmit simultaneously and cause another collision",
+        "After the third collision, the senders will wait anywhere from 0 to 7 slot times (inclusive)"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "The trade-off? Wider ranges mean fewer collisions, but longer average waits. And after a quiet cooling-off period, the rate climbs back, usually slower than it fell.",
+      "data": {
+        "top": {
+          "title": "Backing off",
+          "badge": "neutral",
+          "points": [
+            "Fewer collisions",
+            "Higher average latency"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Recovering",
+          "badge": "neutral",
+          "points": [
+            "After a cooling-off period",
+            "Slower than the cutback"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "This decreases the probability of a collision but increases the average latency.",
+        "recovery of the rate occurs more slowly than reduction of the rate due to backoff"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So when things fail, don't hammer. Multiply your wait, add randomness when you share a channel, and ease back in.",
+      "data": {
+        "takeaway": "Exponential backoff multiplies the wait after each failure, so clients slow down fast and recover gently.",
+        "next": null
+      },
+      "source_quotes": [
+        "reduces the rate of a controlled process in response to adverse events"
+      ]
+    }
+  ]
+}

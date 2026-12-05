@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "title": "Circuit breakers: stop calling what's broken",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern"
+  },
+  "theme": {
+    "accent": "#3B82F6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A service stops responding, and every caller keeps trying anyway. There's a pattern that says: stop, for a while.",
+      "data": {
+        "headline": "Stop calling the service that's down",
+        "kicker": "Circuit breaker pattern"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Timeouts alone have two flaws. Errors show up late, and healthy requests sometimes get cut off early. A circuit breaker tracks service health, spots the unresponsive one, and stops repeat attempts.",
+      "data": {
+        "top": {
+          "title": "Timeouts only",
+          "badge": "bottleneck",
+          "points": [
+            "Slow error responses",
+            "Healthy requests cut early"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Circuit breaker",
+          "badge": "optimized",
+          "points": [
+            "Watches service health",
+            "Stops repeated attempts"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "can proactively identify unresponsive services and can prevent repeated attempts"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "It has three states. Closed is normal: requests flow through. When failures pass a threshold, it trips open. Open answers with an error instantly, never calling the service. After a timeout, it turns half-open.",
+      "data": {
+        "stages": [
+          {
+            "label": "Closed",
+            "detail": "requests pass through",
+            "icon": "check",
+            "cue": "Closed"
+          },
+          {
+            "label": "Threshold hit",
+            "detail": "too many failures",
+            "icon": "alert",
+            "cue": "threshold"
+          },
+          {
+            "label": "Open",
+            "detail": "fail fast, skip the call",
+            "icon": "shield",
+            "cue": "Open"
+          },
+          {
+            "label": "Half-open",
+            "detail": "after a timeout",
+            "icon": "clock",
+            "cue": "timeout"
+          }
+        ]
+      },
+      "source_quotes": [
+        "returns an error immediately without even invoking the services"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "Half-open is a test. A few requests get through. If they succeed, the breaker closes and traffic resumes. If they keep failing, it snaps back open.",
+      "data": {
+        "layout": "ring",
+        "nodes": [
+          {
+            "id": "c",
+            "label": "Closed",
+            "kind": "service"
+          },
+          {
+            "id": "o",
+            "label": "Open",
+            "kind": "key"
+          },
+          {
+            "id": "h",
+            "label": "Half-open",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "c",
+            "to": "o",
+            "label": "failures"
+          },
+          {
+            "from": "o",
+            "to": "h",
+            "label": "timeout"
+          },
+          {
+            "from": "h",
+            "to": "c",
+            "label": "success"
+          },
+          {
+            "from": "h",
+            "to": "o",
+            "label": "fail"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "h",
+              "c"
+            ],
+            "cue": "succeed",
+            "label": "ok"
+          },
+          {
+            "path": [
+              "h",
+              "o"
+            ],
+            "cue": "failing",
+            "label": "error"
+          }
+        ]
+      },
+      "source_quotes": [
+        "allows a limited number of requests"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "But Marc Brooker warns: a breaker can mistake a partial failure for a total one, and take down everything. Sharded and cell-based systems are most exposed. Per-part mini breakers help, but they're complex.",
+      "data": {
+        "layers": [
+          {
+            "label": "Partial looks total",
+            "note": "one bad part trips all",
+            "cue": "partial"
+          },
+          {
+            "label": "Sharded and cells",
+            "note": "most exposed designs",
+            "cue": "Sharded"
+          },
+          {
+            "label": "Mini breakers",
+            "note": "workable, but complex and costly",
+            "cue": "mini"
+          }
+        ]
+      },
+      "source_quotes": [
+        "sharded systems and cell-based architectures are vulnerable"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So: fail fast while a service is sick, probe gently, then recover. And pair it with retries, fallbacks, and timeouts.",
+      "data": {
+        "takeaway": "A circuit breaker fails fast while a service is down, then lets a few test requests through before reopening traffic.",
+        "next": null
+      },
+      "source_quotes": [
+        "such as retry, fallback, and timeout"
+      ]
+    }
+  ]
+}

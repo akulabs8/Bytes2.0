@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "title": "Event sourcing: keep every change",
+  "source": {
+    "label": "Martin Fowler, \"Event Sourcing\"",
+    "url": "https://martinfowler.com/eaaDev/EventSourcing.html"
+  },
+  "theme": {
+    "accent": "#3B82F6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Most apps only store where things are now. But what if you need to know how they got there?",
+      "data": {
+        "headline": "Don't just store the current state",
+        "kicker": "Event sourcing"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Martin Fowler's example: tracking ships. A plain tracker just overwrites each ship's location. With event sourcing, every change becomes an event object, saved in order next to the current state.",
+      "data": {
+        "top": {
+          "title": "Plain tracker",
+          "badge": "neutral",
+          "points": [
+            "Updates ship location",
+            "Only the final state"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Event sourced",
+          "badge": "optimized",
+          "points": [
+            "Every change is an event",
+            "State plus an event log"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "every change to the state of an application is captured in an event object",
+        "we are persisting two different things an application state and an event log"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "timeline",
+      "narration": "King Roy leaves San Francisco. Prince Trevor reaches Los Angeles. King Roy docks in Hong Kong. The log keeps all three, so you see where each ship has been, too.",
+      "data": {
+        "events": [
+          {
+            "time": "Event 1",
+            "label": "King Roy departs San Francisco",
+            "cue": "leaves"
+          },
+          {
+            "time": "Event 2",
+            "label": "Prince Trevor arrives LA",
+            "cue": "Trevor"
+          },
+          {
+            "time": "Event 3",
+            "label": "King Roy arrives Hong Kong",
+            "cue": "Hong"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The Ship 'King Roy' arrives in Hong Kong",
+        "Not just can we see where each ship is, we can see where it's been."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "The key: every change goes through an event. That unlocks three tricks. Rebuild state by rerunning the log. Query any past moment. Or replay after fixing a bad event.",
+      "data": {
+        "layers": [
+          {
+            "label": "Complete rebuild",
+            "note": "rerun the log from empty",
+            "cue": "Rebuild"
+          },
+          {
+            "label": "Temporal query",
+            "note": "state at any point in time",
+            "cue": "Query"
+          },
+          {
+            "label": "Event replay",
+            "note": "fix a past event, recompute",
+            "cue": "replay"
+          }
+        ]
+      },
+      "source_quotes": [
+        "we guarantee that all changes to the domain objects are initiated by the event objects",
+        "We can determine the application state at any point in time."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "Replaying from blank gets slow with lots of events, so keep the current state too. Start the day from an overnight snapshot, hold it in memory, replay events if it crashes, then snapshot again.",
+      "data": {
+        "stages": [
+          {
+            "label": "Nightly snapshot",
+            "detail": "starting point each day",
+            "icon": "storage",
+            "cue": "overnight"
+          },
+          {
+            "label": "State in memory",
+            "detail": "serves the working day",
+            "icon": "cpu",
+            "cue": "memory"
+          },
+          {
+            "label": "Crash? Replay",
+            "detail": "events since the snapshot",
+            "icon": "alert",
+            "cue": "crashes"
+          },
+          {
+            "label": "New snapshot",
+            "detail": "at the end of the day",
+            "icon": "check",
+            "cue": "again"
+          }
+        ]
+      },
+      "source_quotes": [
+        "It's equally simple to see why this is a slow process, particularly if there are many events.",
+        "Should it crash it replays the events from the overnight store."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So store the story, not just the ending. Keep every change as an event, and you can rebuild, time-travel, and fix history.",
+      "data": {
+        "takeaway": "Event sourcing records every change as an ordered event, so you can rebuild, query past states, and replay.",
+        "next": null
+      },
+      "source_quotes": [
+        "Capture all changes to an application state as a sequence of events."
+      ]
+    }
+  ]
+}
