@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "title": "HTTP/1.1: one connection, and one big catch",
+  "source": {
+    "label": "Wikipedia (HTTP persistent connection; HTTP pipelining)",
+    "url": "https://en.wikipedia.org/wiki/HTTP_pipelining"
+  },
+  "theme": {
+    "accent": "#0EA5E9"
+  },
+  "series": {
+    "id": "http-evolution",
+    "title": "How HTTP Got Faster",
+    "part": 1,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Under HTTP/1.0, the server hung up after every response. Another file meant another connection. So how did the web keep the line open, and where did it stall?",
+      "data": {
+        "headline": "One connection, many requests, one big catch",
+        "kicker": "System Design"
+      },
+      "source_quotes": [
+        "Under HTTP 1.0, connections should always be closed by the server after sending the response."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "HTTP/1.1 flipped the default: connections stay open unless someone says otherwise. That skips a fresh handshake and slow start on every request, and cuts TLS handshakes too.",
+      "data": {
+        "top": {
+          "title": "HTTP/1.0",
+          "badge": "bottleneck",
+          "points": [
+            "Server closes after each response",
+            "New TCP handshake every time",
+            "Slow start, over and over"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "HTTP/1.1",
+          "badge": "optimized",
+          "points": [
+            "Persistent unless declared otherwise",
+            "One connection, many requests",
+            "Fewer TLS handshakes"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "In HTTP 1.1, all connections are considered persistent unless declared otherwise.",
+        "Reduced latency in subsequent requests (no handshaking and no slow start).",
+        "Reduced CPU usage and round-trips because of fewer new connections and TLS handshakes."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "It began with a header. The client asks for keep-alive, the server echoes it, and the next request reuses the open line. Either side can send close.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Browser",
+            "icon": "browser"
+          },
+          {
+            "id": "s",
+            "label": "Server",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "s",
+            "label": "GET + keep-alive",
+            "cue": "asks",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "Reply + keep-alive",
+            "cue": "echoes",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "2nd GET, same conn",
+            "cue": "reuses",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "Reply",
+            "cue": null,
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "Connection: close",
+            "cue": "close",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "If the client supports keep-alive, it adds an additional header to the request:",
+        "Following this, the connection is not dropped, but is instead kept open.",
+        "When the client sends another request, it uses the same connection."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "Pipelining went further: send several requests without waiting. But replies must return in order. Four GETs hit a proxy, the first is a cache miss, and three cached answers wait behind it. Head-of-line blocking.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "c",
+            "label": "Client",
+            "kind": "client"
+          },
+          {
+            "id": "p",
+            "label": "Proxy cache",
+            "kind": "cache"
+          },
+          {
+            "id": "s",
+            "label": "Web server",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "c",
+            "to": "p",
+            "label": "one connection"
+          },
+          {
+            "from": "p",
+            "to": "s",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "c",
+              "p"
+            ],
+            "cue": "four",
+            "label": "4 GETs"
+          },
+          {
+            "path": [
+              "p",
+              "s"
+            ],
+            "cue": "miss",
+            "label": "GET 1 missed"
+          },
+          {
+            "path": [
+              "s",
+              "p",
+              "c"
+            ],
+            "cue": "blocking",
+            "label": "Reply 1, then 2-4"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the server must send its responses in the same order that the requests were received",
+        "the proxy has to wait for the web server response"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "In practice, it flopped. Legacy servers got it wrong, one bad proxy could break it, Firefox removed it, and Chrome disabled it. Only Opera shipped it switched on.",
+      "data": {
+        "layers": [
+          {
+            "label": "Buggy legacy servers",
+            "note": "didn't handle pipelining correctly",
+            "cue": "servers"
+          },
+          {
+            "label": "Proxies in the path",
+            "note": "one bad hop breaks it",
+            "cue": "proxy"
+          },
+          {
+            "label": "Firefox 54",
+            "note": "removed it entirely",
+            "cue": "Firefox"
+          },
+          {
+            "label": "Chrome",
+            "note": "disabled over server bugs",
+            "cue": "Chrome"
+          },
+          {
+            "label": "Opera",
+            "note": "only major browser, on by default",
+            "cue": "Opera"
+          }
+        ]
+      },
+      "source_quotes": [
+        "many legacy HTTP/1.1 servers do not support pipelining correctly, forcing most HTTP clients not to use HTTP pipelining",
+        "Of all the major browsers, only Opera had a fully working implementation that was enabled by default.",
+        "however, it was removed in Firefox 54."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "HTTP/1.1 saved setup by reusing connections. But strict reply order let one slow response stall the rest. Next: how HTTP/2 untangled that.",
+      "data": {
+        "takeaway": "Keeping one connection open saved handshakes, but strict reply order let one slow response block everything behind it.",
+        "next": "HTTP/2: many streams, one connection"
+      },
+      "source_quotes": [
+        "the entire connection remains first-in-first-out"
+      ]
+    }
+  ]
+}

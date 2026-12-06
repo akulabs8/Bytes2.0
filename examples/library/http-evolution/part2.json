@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "title": "HTTP/2: many streams on one connection",
+  "source": {
+    "label": "Wikipedia (HTTP/2)",
+    "url": "https://en.wikipedia.org/wiki/HTTP/2"
+  },
+  "theme": {
+    "accent": "#0EA5E9"
+  },
+  "series": {
+    "id": "http-evolution",
+    "title": "How HTTP Got Faster",
+    "part": 2,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. HTTP/1.1 kept connections open, but pipelined replies queued in order. HTTP/2 changed how the bytes move, starting from an experiment at Google.",
+      "data": {
+        "part": 2,
+        "total": 3,
+        "series_title": "How HTTP Got Faster",
+        "heading": "HTTP/2: many streams, one connection",
+        "recap": [
+          "HTTP/1.1 kept one connection open",
+          "Pipelined replies stuck in strict order"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "stat",
+      "narration": "That experiment was SPDY. Each user action got its own stream ID on one TCP channel, and pages loaded eleven to forty-seven percent faster. HTTP/2's first draft copied it.",
+      "data": {
+        "value": "11–47%",
+        "label": "page load speedup with SPDY",
+        "bars": [
+          {
+            "label": "Low end",
+            "value": 11,
+            "display": "11%"
+          },
+          {
+            "label": "High end",
+            "value": 47,
+            "display": "47%"
+          }
+        ]
+      },
+      "source_quotes": [
+        "SPDY showed evident improvement over HTTP, with a new page load speedup ranging from 11% to 47%.",
+        "The initial draft of HTTP/2 was published in November 2012 and was based on a straight copy of SPDY."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "The clever part? Your app doesn't change. Methods, status codes, headers and URIs stay the same. What's new is how messages get framed and carried.",
+      "data": {
+        "top": {
+          "title": "What stayed",
+          "badge": "neutral",
+          "points": [
+            "Methods and status codes",
+            "Header fields and URIs",
+            "Existing apps work unchanged"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "What changed",
+          "badge": "optimized",
+          "points": [
+            "How data is framed",
+            "How it's transported"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "HTTP/2 leaves all of HTTP/1.1's high-level semantics, such as methods, status codes, header fields, and URIs, the same.",
+        "What is new is how the data is framed and transported between the client and the server."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "That framing unlocks multiplexing. The page, a script and an image travel as separate streams, interleaved on one connection. No more queuing behind a slow reply.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "b",
+            "label": "Browser",
+            "kind": "client"
+          },
+          {
+            "id": "t",
+            "label": "One TCP conn",
+            "kind": "queue"
+          },
+          {
+            "id": "s",
+            "label": "Server",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "b",
+            "to": "t",
+            "label": null
+          },
+          {
+            "from": "t",
+            "to": "s",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "b",
+              "t",
+              "s"
+            ],
+            "cue": "page",
+            "label": "Stream: HTML"
+          },
+          {
+            "path": [
+              "b",
+              "t",
+              "s"
+            ],
+            "cue": "script",
+            "label": "Stream: script"
+          },
+          {
+            "path": [
+              "b",
+              "t",
+              "s"
+            ],
+            "cue": "image",
+            "label": "Stream: image"
+          }
+        ]
+      },
+      "source_quotes": [
+        "multiplexing multiple requests over a single TCP connection (fixing the HTTP-transaction-level head-of-line blocking problem in HTTP 1.x)"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "The catch? Those streams still share one TCP connection. If a single packet is lost or delayed, every stream stalls. That's now widely seen as a design flaw.",
+      "data": {
+        "stages": [
+          {
+            "label": "A packet is lost",
+            "detail": "somewhere in the TCP stream",
+            "icon": "network",
+            "cue": "single"
+          },
+          {
+            "label": "All streams wait",
+            "detail": "they all share one connection",
+            "icon": "clock",
+            "cue": "every"
+          },
+          {
+            "label": "A design flaw",
+            "detail": "the push behind QUIC and HTTP/3",
+            "icon": "alert",
+            "cue": "flaw"
+          }
+        ]
+      },
+      "source_quotes": [
+        "there is still potential for head-of-line blocking to occur if TCP packets are lost or delayed in transmission",
+        "This head-of-line blocking in HTTP/2 is now widely regarded as a design flaw"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So HTTP/2 fixed the queue inside HTTP, but not the one inside TCP. Next time: why HTTP/3 walked away from TCP altogether.",
+      "data": {
+        "takeaway": "HTTP/2 kept HTTP's meaning, changed the framing, and multiplexed streams on one connection, but TCP loss still stalls them all.",
+        "next": "HTTP/3: swapping TCP for QUIC"
+      },
+      "source_quotes": [
+        "much of the effort behind QUIC and HTTP/3 has been devoted to reduce head-of-line blocking issues"
+      ]
+    }
+  ]
+}

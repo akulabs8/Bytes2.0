@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "title": "HTTP/3: why the web left TCP for QUIC",
+  "source": {
+    "label": "Wikipedia (HTTP/3; QUIC)",
+    "url": "https://en.wikipedia.org/wiki/HTTP/3"
+  },
+  "theme": {
+    "accent": "#0EA5E9"
+  },
+  "series": {
+    "id": "http-evolution",
+    "title": "How HTTP Got Faster",
+    "part": 3,
+    "total": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Final part. HTTP/2 put every stream on one TCP connection, so one lost packet froze them all. HTTP/3's fix: stop using TCP.",
+      "data": {
+        "part": 3,
+        "total": 3,
+        "series_title": "How HTTP Got Faster",
+        "heading": "HTTP/3: leaving TCP behind",
+        "recap": [
+          "HTTP/2 multiplexed streams on one connection",
+          "One lost packet stalls every stream"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "The stack changes. On top, the same methods and status codes. Headers use QPACK instead of HPACK. Underneath sits QUIC, with TLS built in, running over plain UDP.",
+      "data": {
+        "layers": [
+          {
+            "label": "HTTP/3",
+            "note": "same methods and status codes",
+            "cue": "methods"
+          },
+          {
+            "label": "QPACK",
+            "note": "header compression, replaces HPACK",
+            "cue": "QPACK"
+          },
+          {
+            "label": "QUIC",
+            "note": "streams, recovery, built-in TLS",
+            "cue": "QUIC"
+          },
+          {
+            "label": "UDP",
+            "note": "no loss recovery of its own",
+            "cue": "UDP"
+          }
+        ]
+      },
+      "source_quotes": [
+        "HTTP/3 uses QPACK to compress HTTP header and trailer fields, replacing the HPACK scheme used by HTTP/2.",
+        "HTTP/3 uses QUIC, a transport layer network protocol which uses user space congestion control over the User Datagram Protocol (UDP).",
+        "The security layer of QUIC is based on TLS 1.2 or TLS 1.3."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Say a favicon's packet goes missing. Over TCP, the whole page waits. QUIC resends lost data per stream, so only the favicon waits.",
+      "data": {
+        "top": {
+          "title": "HTTP/2 over TCP",
+          "badge": "bottleneck",
+          "points": [
+            "One error blocks every stream",
+            "Whole page waits on favicon"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "HTTP/3 over QUIC",
+          "badge": "optimized",
+          "points": [
+            "Each stream recovers alone",
+            "Only the favicon waits"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "the entire rest of the page will wait while that problem is resolved",
+        "each QUIC stream is separately flow-controlled, and lost data is retransmitted at the level of QUIC, not UDP"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "Setup's quicker too. The client opens a connection, and the reply already carries what's needed to encrypt, with no separate handshake. Switch from Wi-Fi to mobile? A connection ID keeps it going.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Phone",
+            "icon": "phone"
+          },
+          {
+            "id": "s",
+            "label": "Server",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "s",
+            "label": "Open + protocols",
+            "cue": "opens",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "Reply + key data",
+            "cue": "reply",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "Encrypted request",
+            "cue": "encrypt",
+            "dashed": false
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "New IP, same ID",
+            "cue": "Switch",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "QUIC makes the exchange of setup keys and listing of supported protocols part of the initial handshake process.",
+        "the response packet includes the data needed for future packets to use encryption",
+        "QUIC includes a connection identifier to uniquely identify the connection to the server regardless of source"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "Does it pay off? Akamai measured about thirty percent lower latency for mobile users versus HTTP/2. But on fast fixed broadband, CPU and UDP costs can make HTTP/3 slower.",
+      "data": {
+        "value": "~30%",
+        "label": "lower mobile latency than HTTP/2",
+        "bars": []
+      },
+      "source_quotes": [
+        "Akamai's 2025 State of the Internet report measured approximately 30% latency reduction for mobile users on HTTP/3 compared to HTTP/2",
+        "HTTP/3 can underperform HTTP/2 due to CPU overhead and UDP processing costs at high throughput"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "That's the arc. HTTP/1.1 reused the connection, HTTP/2 shared it between streams, and HTTP/3 rebuilt the transport so one lost packet only hurts its own stream.",
+      "data": {
+        "takeaway": "HTTP/3 keeps HTTP's meaning but moves to QUIC, so a lost packet only stalls its own stream.",
+        "next": null
+      },
+      "source_quotes": [
+        "Because QUIC provides native multiplexing, lost packets only impact the streams where data has been lost."
+      ]
+    }
+  ]
+}

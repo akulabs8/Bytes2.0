@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "title": "REST vs gRPC: two ways services talk",
+  "source": {
+    "label": "Wikipedia (REST; gRPC)",
+    "url": "https://en.wikipedia.org/wiki/REST"
+  },
+  "theme": {
+    "accent": "#0EA5E9"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Two ways for programs to talk over a network. One is the style that shaped the web. The other is Google's open-source RPC framework. Which fits where?",
+      "data": {
+        "headline": "REST or gRPC: how should services talk?",
+        "kicker": "System Design"
+      },
+      "source_quotes": [
+        "gRPC was initially created by Google, but is open source and is used in many organizations."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "REST, from Roy Fielding in 2000, is a set of constraints: client and server split by an interface, stateless requests, cacheable responses, one uniform interface, and layers the client can't see.",
+      "data": {
+        "layers": [
+          {
+            "label": "Client/server",
+            "note": "split by a defined interface",
+            "cue": "client"
+          },
+          {
+            "label": "Stateless",
+            "note": "idle clients use no storage",
+            "cue": "Stateless"
+          },
+          {
+            "label": "Cacheable",
+            "note": "responses declare cacheability",
+            "cue": "cacheable"
+          },
+          {
+            "label": "Uniform interface",
+            "note": "resources named by URIs",
+            "cue": "uniform"
+          },
+          {
+            "label": "Layered system",
+            "note": "intermediaries stay invisible",
+            "cue": "layers"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Clients are separated from servers by a well-defined interface",
+        "Cache – Responses indicate their own cacheability",
+        "A client cannot ordinarily tell whether it is connected directly to the end server, or to an intermediary along the way"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Its web-native trick is hypermedia. The client knows only the first address. Responses carry links, and the client follows them, so addresses can change freely.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Client",
+            "icon": "browser"
+          },
+          {
+            "id": "s",
+            "label": "Server",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "s",
+            "label": "GET first URI",
+            "cue": "first",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "Resource + links",
+            "cue": "links",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "Follow a link",
+            "cue": "follows",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "Next resource",
+            "cue": null,
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "the only identifier that needs to be known is the identifier of the first resource requested, and all other identifiers will be discovered",
+        "those identifiers can change without the need to inform the client beforehand"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "architecture",
+      "narration": "gRPC grew from Stubby, Google's internal RPC system. You define services in Protocol Buffers, gRPC generates client and server code, and calls run over HTTP/2 with bidirectional streaming.",
+      "data": {
+        "components": [
+          {
+            "id": "p",
+            "label": "Protobuf IDL",
+            "icon": "file",
+            "group": null
+          },
+          {
+            "id": "c",
+            "label": "Client stub",
+            "icon": "code",
+            "group": "Generated code"
+          },
+          {
+            "id": "s",
+            "label": "Server stub",
+            "icon": "service",
+            "group": "Generated code"
+          }
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "c",
+            "label": "generates",
+            "dashed": true
+          },
+          {
+            "from": "p",
+            "to": "s",
+            "label": "generates",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "HTTP/2",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "p"
+            ],
+            "cue": "Protocol",
+            "caption": "Contract in Protocol Buffers"
+          },
+          {
+            "focus": [
+              "c",
+              "s"
+            ],
+            "cue": "generates",
+            "caption": "Stubs for many languages"
+          },
+          {
+            "focus": [
+              "c",
+              "s"
+            ],
+            "cue": "streaming",
+            "caption": "HTTP/2, streams both ways"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Google created a general-purpose RPC infrastructure called Stubby",
+        "gRPC uses HTTP/2 for transport, Protocol Buffers as the interface description language",
+        "It generates cross-platform client and server bindings for many languages."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "The trade? REST keeps clients loosely coupled and speaks the web's language. gRPC brings typed contracts and streaming between services. But browsers can't call it directly; they need a proxy.",
+      "data": {
+        "top": {
+          "title": "REST",
+          "badge": "neutral",
+          "points": [
+            "Resources, URIs and links",
+            "Loosely coupled clients",
+            "Built for the Web"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "gRPC",
+          "badge": "neutral",
+          "points": [
+            "Typed contract, generated code",
+            "Bidirectional streaming",
+            "Browsers need a proxy"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "client and server must be inherently loosely coupled",
+        "gRPC's use of HTTP trailers makes it impossible to implement a gRPC client in a browser, instead requiring a proxy.",
+        "connecting services in a microservices style architecture, or connecting mobile device clients to backend services"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "REST shines on the open web. gRPC shines between your own services, with strict contracts and high-performance calls.",
+      "data": {
+        "takeaway": "REST couples loosely through resources and links; gRPC trades that for typed, streaming calls between services.",
+        "next": null
+      },
+      "source_quotes": [
+        "a cross-platform high-performance remote procedure call (RPC) framework"
+      ]
+    }
+  ]
+}

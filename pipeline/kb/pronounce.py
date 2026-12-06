@@ -145,6 +145,18 @@ PRONUNCIATIONS: dict[str, str] = {
     "truetime": "true time",
     "cqrs": "C Q R S",
     "heroku": "heh roh koo",
+    "spdy": "speedy",
+    "quic": "quick",
+    "qpack": "Q pack",
+    "hpack": "H pack",
+    "rtt": "round trip time",
+    "protobuf": "proto buff",
+    "favicon": "fave icon",
+    "tf": "T F",
+    "idf": "I D F",
+    "etl": "E T L",
+    "elt": "E L T",
+    "pentaho": "pen tah ho",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

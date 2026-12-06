@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "title": "Windows: counting an endless stream",
+  "source": {
+    "label": "Apache Flink docs",
+    "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/"
+  },
+  "theme": {
+    "accent": "#8B5CF6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A stream never ends. So how do you count clicks per minute with no last row? Cut it into windows: finite buckets.",
+      "data": {
+        "headline": "How do you count an endless stream?",
+        "kicker": "Stream windows"
+      },
+      "source_quotes": [
+        "Windows split the stream into “buckets” of finite size, over which we can apply computations."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "Flink offers four shapes. Tumbling windows are fixed and never overlap. Sliding ones add a slide, so they overlap. Session windows close after a quiet gap. Global holds everything per key.",
+      "data": {
+        "layers": [
+          {
+            "label": "Tumbling",
+            "note": "fixed size, no overlap",
+            "cue": "Tumbling"
+          },
+          {
+            "label": "Sliding",
+            "note": "size plus slide, can overlap",
+            "cue": "Sliding"
+          },
+          {
+            "label": "Session",
+            "note": "closes after inactivity gap",
+            "cue": "Session"
+          },
+          {
+            "label": "Global",
+            "note": "one window per key",
+            "cue": "Global"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Tumbling windows have a fixed size and do not overlap.",
+        "a session window closes when it does not receive elements for a certain period of time"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "Say windows are ten minutes long and slide every five. Every five minutes, you get a result covering the last ten. So each event counts in two windows.",
+      "data": {
+        "value": "2",
+        "label": "windows per event",
+        "bars": [
+          {
+            "label": "Window size",
+            "value": 10,
+            "display": "10 min"
+          },
+          {
+            "label": "Slide",
+            "value": 5,
+            "display": "5 min"
+          }
+        ]
+      },
+      "source_quotes": [
+        "you could have windows of size 10 minutes that slides by 5 minutes",
+        "elements are assigned to multiple windows"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "code_spotlight",
+      "narration": "In code, you key the stream first, so each key's windows run in parallel. Pick an assigner. Optionally add a trigger or allowed lateness. Then finish with a function, like reduce.",
+      "data": {
+        "language": "java",
+        "filename": null,
+        "code": "stream\n  .keyBy(...)\n  .window(...)\n  [.trigger(...)]\n  [.allowedLateness(...)]\n  .reduce/aggregate/apply()",
+        "highlights": [
+          {
+            "startLine": 2,
+            "endLine": 2,
+            "cue": "key",
+            "note": "Parallel per key"
+          },
+          {
+            "startLine": 3,
+            "endLine": 3,
+            "cue": "assigner",
+            "note": "Required: the window shape"
+          },
+          {
+            "startLine": 4,
+            "endLine": 5,
+            "cue": "trigger",
+            "note": "Optional extras"
+          },
+          {
+            "startLine": 6,
+            "endLine": 6,
+            "cue": "function",
+            "note": "Required: the computation"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Having a keyed stream will allow your windowed computation to be performed in parallel by multiple tasks"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "Take five-minute tumbling windows with a minute of lateness allowed. The first event opens the twelve o'clock window. Stragglers past its end still count. Once the watermark passes 12:06, it's removed. Later arrivals get dropped.",
+      "data": {
+        "events": [
+          {
+            "time": "12:00",
+            "label": "First event opens window",
+            "cue": "opens"
+          },
+          {
+            "time": "12:05",
+            "label": "Window ends; stragglers allowed",
+            "cue": "Stragglers"
+          },
+          {
+            "time": "12:06",
+            "label": "Watermark passes: removed",
+            "cue": "removed"
+          },
+          {
+            "time": "Later",
+            "label": "Late events dropped",
+            "cue": "dropped"
+          }
+        ]
+      },
+      "source_quotes": [
+        "creates non-overlapping (or tumbling) windows every 5 minutes and has an allowed lateness of 1 min",
+        "By default, late elements are dropped when the watermark is past the end of the window."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So pick the shape that fits your question, key for parallelism, and decide how late is too late.",
+      "data": {
+        "takeaway": "Windows turn an endless stream into finite buckets: choose tumbling, sliding or session, then decide how late is too late.",
+        "next": null
+      },
+      "source_quotes": [
+        "Windows are at the heart of processing infinite streams."
+      ]
+    }
+  ]
+}

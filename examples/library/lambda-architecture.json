@@ -1,0 +1,262 @@
+{
+  "version": 1,
+  "title": "Lambda architecture: batch plus speed",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Lambda_architecture"
+  },
+  "theme": {
+    "accent": "#8B5CF6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Batch jobs are accurate but slow. Streams are fast but rough. Lambda architecture asks: why not run both, and merge the answers?",
+      "data": {
+        "headline": "Two pipelines, one answer",
+        "kicker": "Lambda architecture"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "It starts with an immutable, append-only record of timestamped events. A batch layer and a speed layer both read from it. Their outputs land in a serving layer, which answers queries.",
+      "data": {
+        "components": [
+          {
+            "id": "m",
+            "label": "Master dataset",
+            "icon": "database",
+            "group": null
+          },
+          {
+            "id": "b",
+            "label": "Batch layer",
+            "icon": "cpu",
+            "group": "Processing"
+          },
+          {
+            "id": "s",
+            "label": "Speed layer",
+            "icon": "network",
+            "group": "Processing"
+          },
+          {
+            "id": "v",
+            "label": "Serving layer",
+            "icon": "service",
+            "group": null
+          },
+          {
+            "id": "q",
+            "label": "Queries",
+            "icon": "user",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "m",
+            "to": "b",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "m",
+            "to": "s",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "b",
+            "to": "v",
+            "label": "batch views",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "v",
+            "label": "live views",
+            "dashed": false
+          },
+          {
+            "from": "v",
+            "to": "q",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "m"
+            ],
+            "cue": "immutable",
+            "caption": "Append-only event log"
+          },
+          {
+            "focus": [
+              "b",
+              "s"
+            ],
+            "cue": "batch",
+            "caption": "Two layers read it"
+          },
+          {
+            "focus": [
+              "v",
+              "q"
+            ],
+            "cue": "serving",
+            "caption": "Serving answers queries"
+          }
+        ]
+      },
+      "source_quotes": [
+        "an append-only, immutable data source that serves as a system of record",
+        "a serving layer for responding to queries"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "The batch layer reprocesses everything, so any mistake gets fixed by recomputing. But it lags. The speed layer covers that gap: fresh views right away, less complete, replaced once batch catches up.",
+      "data": {
+        "top": {
+          "title": "Batch layer",
+          "badge": "optimized",
+          "points": [
+            "Processes all the data",
+            "Fixes errors by recomputing",
+            "Lags on new data"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Speed layer",
+          "badge": "neutral",
+          "points": [
+            "Only the latest data",
+            "Fast, less complete",
+            "Replaced by batch views"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "it can fix any errors by recomputing based on the complete data set",
+        "filling the \"gap\" caused by the batch layer's lag"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "Ask a question, and the serving layer can join a precomputed batch view with the real-time one. Metamarkets, for instance, used Druid to store and serve both.",
+      "data": {
+        "actors": [
+          {
+            "id": "u",
+            "label": "Analyst",
+            "icon": "user"
+          },
+          {
+            "id": "v",
+            "label": "Serving",
+            "icon": "service"
+          },
+          {
+            "id": "b",
+            "label": "Batch view",
+            "icon": "database"
+          },
+          {
+            "id": "r",
+            "label": "Live view",
+            "icon": "cache"
+          }
+        ],
+        "messages": [
+          {
+            "from": "u",
+            "to": "v",
+            "label": "query",
+            "cue": "question",
+            "dashed": false
+          },
+          {
+            "from": "v",
+            "to": "b",
+            "label": "precomputed view",
+            "cue": "precomputed",
+            "dashed": false
+          },
+          {
+            "from": "v",
+            "to": "r",
+            "label": "recent events",
+            "cue": "real",
+            "dashed": false
+          },
+          {
+            "from": "v",
+            "to": "u",
+            "label": "joined answer",
+            "cue": "both",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "The two view outputs may be joined before presentation.",
+        "uses Druid for storing and serving both the streamed and batch-processed data"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "The catch? Two code bases, batch and streaming, that must stay in sync and agree on every result. Merge them into one framework and you lose specialized tools. So Jay Kreps proposed kappa: streaming only.",
+      "data": {
+        "layers": [
+          {
+            "label": "Two code bases",
+            "note": "batch and streaming",
+            "cue": "Two"
+          },
+          {
+            "label": "Kept in sync",
+            "note": "same result from both paths",
+            "cue": "sync"
+          },
+          {
+            "label": "One framework?",
+            "note": "loses specialized tools",
+            "cue": "framework"
+          },
+          {
+            "label": "Kappa",
+            "note": "pure streaming, one code base",
+            "cue": "kappa"
+          }
+        ]
+      },
+      "source_quotes": [
+        "each require a different code base that must be maintained and kept in sync",
+        "Jay Kreps introduced the kappa architecture to use a pure streaming approach"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So lambda buys accuracy and freshness at once. The bill? Two pipelines you have to keep in step.",
+      "data": {
+        "takeaway": "Lambda pairs a batch path for accuracy with a speed path for freshness, at the cost of two code bases.",
+        "next": null
+      },
+      "source_quotes": [
+        "Criticism of lambda architecture has focused on its inherent complexity"
+      ]
+    }
+  ]
+}

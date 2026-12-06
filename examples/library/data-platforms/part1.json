@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "title": "ETL and the data warehouse",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Data_warehouse"
+  },
+  "theme": {
+    "accent": "#8B5CF6"
+  },
+  "series": {
+    "id": "data-platforms",
+    "title": "Where Analytics Data Lives",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your app's database is great at recording orders. Years of sales trends? Wrong tool. So where does analytics data live?",
+      "data": {
+        "headline": "Why analytics gets its own database",
+        "kicker": "Where Analytics Data Lives"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Two different jobs. Operational systems, OLTP, take floods of tiny inserts and updates on current data. Analytics, OLAP, runs fewer, heavier queries over history. One prefers rows, the other columns.",
+      "data": {
+        "top": {
+          "title": "OLTP",
+          "badge": "neutral",
+          "points": [
+            "Many short transactions",
+            "Detailed, current data",
+            "Row-oriented storage"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "OLAP",
+          "badge": "optimized",
+          "points": [
+            "Few complex aggregations",
+            "Historical data",
+            "Column-oriented storage"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "characterized by a large numbers of short online transactions (INSERT, UPDATE, DELETE)",
+        "analytics databases (loosely, OLAP) benefit from the use of a column-oriented DBMS"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "So the warehouse gets its own copy, refreshed on a schedule by ETL. Extract from the source systems. Transform: clean it, fix codes, flag bad rows. Then load it in.",
+      "data": {
+        "stages": [
+          {
+            "label": "Extract",
+            "detail": "pull from operational systems",
+            "icon": "database",
+            "cue": "Extract"
+          },
+          {
+            "label": "Transform",
+            "detail": "cleanse, standardize codes",
+            "icon": "tool",
+            "cue": "Transform"
+          },
+          {
+            "label": "Load",
+            "detail": "into the warehouse",
+            "icon": "storage",
+            "cue": "load"
+          }
+        ]
+      },
+      "source_quotes": [
+        "warehouses maintain historic data through ETL processes that periodically migrate data from the operational systems to the warehouse",
+        "Improve data quality, by providing consistent codes and descriptions, flagging or even fixing bad data."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "Inside, data moves through layers. Staging holds raw extracts. Integration transforms and merges them. The warehouse database organizes the result. And users query through the access layer.",
+      "data": {
+        "layers": [
+          {
+            "label": "Staging",
+            "note": "raw extracts from each source",
+            "cue": "Staging"
+          },
+          {
+            "label": "Integration",
+            "note": "transform and merge sources",
+            "cue": "Integration"
+          },
+          {
+            "label": "Warehouse database",
+            "note": "facts and dimensions",
+            "cue": "organizes"
+          },
+          {
+            "label": "Access",
+            "note": "users retrieve data",
+            "cue": "access"
+          }
+        ]
+      },
+      "source_quotes": [
+        "uses staging, data integration, and access layers to house its key functions",
+        "The staging layer or staging database stores raw data extracted from each of the disparate source data systems."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "architecture",
+      "narration": "That organizing step splits data in two. Facts are the numbers, like quantity ordered and price paid. Dimensions give context: date, customer, product. Facts surrounded by dimensions? That's a star schema.",
+      "data": {
+        "components": [
+          {
+            "id": "f",
+            "label": "Sales facts",
+            "icon": "chart",
+            "group": null
+          },
+          {
+            "id": "d",
+            "label": "Order date",
+            "icon": "clock",
+            "group": "Dimensions"
+          },
+          {
+            "id": "c",
+            "label": "Customer",
+            "icon": "user",
+            "group": "Dimensions"
+          },
+          {
+            "id": "p",
+            "label": "Product",
+            "icon": "file",
+            "group": "Dimensions"
+          }
+        ],
+        "links": [
+          {
+            "from": "d",
+            "to": "f",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "c",
+            "to": "f",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "p",
+            "to": "f",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "f"
+            ],
+            "cue": "numbers",
+            "caption": "Facts: quantity, price"
+          },
+          {
+            "focus": [
+              "d",
+              "c",
+              "p"
+            ],
+            "cue": "context",
+            "caption": "Dimensions: the context"
+          },
+          {
+            "focus": [
+              "f",
+              "d",
+              "c",
+              "p"
+            ],
+            "cue": "star",
+            "caption": "Together: a star schema"
+          }
+        ]
+      },
+      "source_quotes": [
+        "facts such as the number of products ordered and the total price paid for the products",
+        "The combination of facts and dimensions is sometimes called a star schema."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "A variant, ELT, loads raw data first and transforms inside the warehouse. Either way, analysts get a clean, historical copy.",
+      "data": {
+        "takeaway": "Keep analytics off production: ETL copies, cleans and reshapes data into a warehouse built for history.",
+        "next": "Next: the lake that keeps everything raw"
+      },
+      "source_quotes": [
+        "data gets extracted from heterogeneous source systems and are then directly loaded into the data warehouse, before any transformation occurs"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "title": "Data lakes, and how they turn to swamps",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Data_lake"
+  },
+  "theme": {
+    "accent": "#8B5CF6"
+  },
+  "series": {
+    "id": "data-platforms",
+    "title": "Where Analytics Data Lives",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Last time, ETL cleaned and shaped data before the warehouse ever saw it. A data lake flips that. What if you just kept everything raw?",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Where Analytics Data Lives",
+        "heading": "Data lakes: keep it all raw",
+        "recap": [
+          "ETL cleans data before loading",
+          "Warehouses model facts and dimensions"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "A lake is one store for data in its natural form, usually files or blobs. Tables, sure. But also logs, emails, PDFs, even images and video.",
+      "data": {
+        "layers": [
+          {
+            "label": "Structured",
+            "note": "tables: rows and columns",
+            "cue": "Tables"
+          },
+          {
+            "label": "Semi-structured",
+            "note": "CSV, logs, XML, JSON",
+            "cue": "logs"
+          },
+          {
+            "label": "Unstructured",
+            "note": "emails, documents, PDFs",
+            "cue": "emails"
+          },
+          {
+            "label": "Binary",
+            "note": "images, audio, video",
+            "cue": "images"
+          }
+        ]
+      },
+      "source_quotes": [
+        "repository of data stored in its natural, raw format",
+        "binary data (images, audio, video)"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "Source system copies, sensor readings, social data: it all lands in one place, often Amazon S3 or Hadoop's file system. Reporting and machine learning read from there.",
+      "data": {
+        "components": [
+          {
+            "id": "db",
+            "label": "Source systems",
+            "icon": "database",
+            "group": "Raw inputs"
+          },
+          {
+            "id": "se",
+            "label": "Sensors",
+            "icon": "cpu",
+            "group": "Raw inputs"
+          },
+          {
+            "id": "lk",
+            "label": "Lake: S3, HDFS",
+            "icon": "storage",
+            "group": null
+          },
+          {
+            "id": "rp",
+            "label": "Reporting",
+            "icon": "chart",
+            "group": "Consumers"
+          },
+          {
+            "id": "ml",
+            "label": "ML",
+            "icon": "llm",
+            "group": "Consumers"
+          }
+        ],
+        "links": [
+          {
+            "from": "db",
+            "to": "lk",
+            "label": "raw copies",
+            "dashed": false
+          },
+          {
+            "from": "se",
+            "to": "lk",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "lk",
+            "to": "rp",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "lk",
+            "to": "ml",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "db",
+              "se"
+            ],
+            "cue": "sensor",
+            "caption": "Raw data from every source"
+          },
+          {
+            "focus": [
+              "lk"
+            ],
+            "cue": "place",
+            "caption": "One store, often S3 or HDFS"
+          },
+          {
+            "focus": [
+              "rp",
+              "ml"
+            ],
+            "cue": "machine",
+            "caption": "Analytics read it later"
+          }
+        ]
+      },
+      "source_quotes": [
+        "raw copies of source system data, sensor data, social data"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "timeline",
+      "narration": "James Dixon at Pentaho coined the term by 2011, pitching it against siloed data marts. Early lakes on Hadoop 1.0 only did batch MapReduce. By 2015, lakes were called controversial.",
+      "data": {
+        "events": [
+          {
+            "time": "By 2011",
+            "label": "Dixon coins \"data lake\"",
+            "cue": "coined"
+          },
+          {
+            "time": "Hadoop 1",
+            "label": "Batch-only MapReduce access",
+            "cue": "batch"
+          },
+          {
+            "time": "2015",
+            "label": "Called controversial",
+            "cue": "controversial"
+          }
+        ]
+      },
+      "source_quotes": [
+        "coined the term by 2011",
+        "it only supported batch-oriented processing (Map Reduce)"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Why the doubt? Dump everything in, lose track of what's there, and your lake becomes a swamp. Teams that succeed grow it gradually, learning which data and metadata matter.",
+      "data": {
+        "top": {
+          "title": "Data swamp",
+          "badge": "bottleneck",
+          "points": [
+            "Everything dumped in",
+            "Nobody knows what's there"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Mature lake",
+          "badge": "optimized",
+          "points": [
+            "Grown gradually",
+            "Knows its key metadata"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Poorly managed data lakes have been facetiously called data swamps",
+        "gradually maturing their lake as they figure out which data and metadata are important"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "And the newest twist, the lakehouse, aims for both: raw formats like a lake, plus transactions and enforced quality like a warehouse.",
+      "data": {
+        "takeaway": "A data lake keeps every format raw in one cheap store; without curation, it turns into a swamp.",
+        "next": null
+      },
+      "source_quotes": [
+        "providing ACID transactions and enforced data quality like a data warehouse"
+      ]
+    }
+  ]
+}

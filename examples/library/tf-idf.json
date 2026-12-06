@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "title": "TF–IDF: which words actually matter",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Tf%E2%80%93idf"
+  },
+  "theme": {
+    "accent": "#8B5CF6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Search Shakespeare for Romeo, and you've found your play. Search for good, and you've found all of them. TF-IDF makes that a number.",
+      "data": {
+        "headline": "Why some words tell you nothing",
+        "kicker": "TF–IDF"
+      },
+      "source_quotes": [
+        "\"good\" and \"sweet\" appear in every play and are completely uninformative"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "It multiplies two numbers. Term frequency: how often a word appears in this document, relative to its length. Inverse document frequency: how rare it is across the collection, on a log scale.",
+      "data": {
+        "top": {
+          "title": "Term frequency",
+          "badge": "neutral",
+          "points": [
+            "Count in this document",
+            "Divided by its length"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Inverse doc freq",
+          "badge": "neutral",
+          "points": [
+            "Rarity across corpus",
+            "Log of N over df"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "the denominator is simply the total number of terms in document",
+        "is a measure of how much information the word provides, i.e., how common or rare it is across all documents"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "Across Shakespeare's 37 plays, Romeo appears in just one: idf 1.57. Battle shows up in 21, so it drops to 0.246. And good appears in all 37. Its idf is zero.",
+      "data": {
+        "value": "1.57",
+        "label": "idf of Romeo across 37 plays",
+        "bars": [
+          {
+            "label": "Romeo",
+            "value": 1.57,
+            "display": "1.57"
+          },
+          {
+            "label": "Falstaff",
+            "value": 0.966,
+            "display": "0.966"
+          },
+          {
+            "label": "battle",
+            "value": 0.246,
+            "display": "0.246"
+          },
+          {
+            "label": "good",
+            "value": 0,
+            "display": "0"
+          }
+        ]
+      },
+      "source_quotes": [
+        "for some words in Shakespeare's 37 plays",
+        "As a term appears in more documents, the ratio inside the logarithm approaches 1, bringing the idf and tf–idf closer to 0."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "For search, the simplest ranker takes your query, scores each term's tf-idf in a document, adds them up, and sorts. Lots of fancier rankers are variations on that.",
+      "data": {
+        "stages": [
+          {
+            "label": "Query terms",
+            "detail": "split the user's query",
+            "icon": "search",
+            "cue": "query"
+          },
+          {
+            "label": "Score each term",
+            "detail": "tf-idf in this document",
+            "icon": "chart",
+            "cue": "scores"
+          },
+          {
+            "label": "Sum per doc",
+            "detail": "add the term scores",
+            "icon": "file",
+            "cue": "adds"
+          },
+          {
+            "label": "Rank",
+            "detail": "highest totals first",
+            "icon": "check",
+            "cue": "sorts"
+          }
+        ]
+      },
+      "source_quotes": [
+        "One of the simplest ranking functions is computed by summing the tf–idf for each query term",
+        "many more sophisticated ranking functions are variants of this simple model"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "The idf half came from Karen Spärck Jones in 1972. By 1998 it weighted citations, and a 2001 variant tracked emerging topics. Search engines leaned on versions of it to rank results.",
+      "data": {
+        "events": [
+          {
+            "time": "1972",
+            "label": "Spärck Jones defines idf",
+            "cue": "came"
+          },
+          {
+            "time": "1998",
+            "label": "Applied to citations",
+            "cue": "citations"
+          },
+          {
+            "time": "2001",
+            "label": "TF–PDF for emerging topics",
+            "cue": "variant"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Idf was introduced as \"term specificity\" by Karen Spärck Jones in a 1972 paper.",
+        "Variations of the tf–idf weighting scheme were often used by search engines as a central tool in scoring and ranking"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So a word earns weight by being common here and rare everywhere else. Words that show up everywhere sink toward zero.",
+      "data": {
+        "takeaway": "A word matters to a document when it's frequent there and rare across the corpus: that's tf–idf.",
+        "next": null
+      },
+      "source_quotes": [
+        "the weights hence tend to filter out common terms"
+      ]
+    }
+  ]
+}

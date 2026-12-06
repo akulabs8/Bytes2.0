@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "title": "The TLS handshake, step by step",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Transport_Layer_Security"
+  },
+  "theme": {
+    "accent": "#0EA5E9"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Before your browser sends one encrypted byte, it negotiates with the server. That's the TLS handshake: pick a cipher, check identity, agree on a key.",
+      "data": {
+        "headline": "What happens before your first HTTPS byte?",
+        "kicker": "System Design"
+      },
+      "source_quotes": [
+        "they negotiate a stateful connection via a handshaking procedure"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "The client says hello: its best TLS version, a random number, its cipher suites. The server picks one and sends its certificate. Then come key material and a finish message from each side.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Client",
+            "icon": "browser"
+          },
+          {
+            "id": "s",
+            "label": "Server",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "s",
+            "label": "ClientHello",
+            "cue": "hello",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "ServerHello",
+            "cue": "picks",
+            "dashed": true
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "Certificate",
+            "cue": "certificate",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "Key exchange",
+            "cue": "key",
+            "dashed": false
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "Finished",
+            "cue": "finish",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "Finished",
+            "cue": null,
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "A client sends a ClientHello message specifying the highest TLS protocol version it supports, a random number, a list of suggested cipher suites",
+        "The server sends its Certificate message",
+        "an authenticated and encrypted Finished message, containing a hash and MAC over the previous handshake messages"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "That certificate is the server's ID. It names the server, the trusted authority vouching for it, and its public key. The client checks it before going on.",
+      "data": {
+        "layers": [
+          {
+            "label": "Server name",
+            "note": "who you're talking to",
+            "cue": "names"
+          },
+          {
+            "label": "Trusted CA",
+            "note": "vouches it's authentic",
+            "cue": "authority"
+          },
+          {
+            "label": "Public key",
+            "note": "used to set up keys",
+            "cue": "key"
+          },
+          {
+            "label": "Client validates",
+            "note": "before going any further",
+            "cue": "checks"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the trusted certificate authority (CA) that vouches for the authenticity of the certificate",
+        "The client confirms the validity of the certificate before proceeding."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Old way: encrypt a random secret with the server's public key. Leak that key later, and recorded sessions open up. Diffie-Hellman makes fresh keys instead, giving forward secrecy. TLS 1.3 requires it.",
+      "data": {
+        "top": {
+          "title": "RSA key transport",
+          "badge": "bottleneck",
+          "points": [
+            "Client encrypts a random secret",
+            "Leaked key exposes old sessions"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Ephemeral DH",
+          "badge": "optimized",
+          "points": [
+            "Fresh key every session",
+            "Forward secrecy",
+            "Mandatory in TLS 1.3"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "encrypts a random number (PreMasterSecret) with the server's public key",
+        "if the server's private key is disclosed in the future, it cannot be used to decrypt the current session",
+        "These algorithms were eliminated in TLS1.3 when it mandated forward secrecy."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "Speed? Older versions took two round trips. TLS 1.3 takes one, because the client guesses the key exchange and sends its public keys in the first hello.",
+      "data": {
+        "value": "1 RTT",
+        "label": "TLS 1.3 handshake, down from two",
+        "bars": [
+          {
+            "label": "Older TLS/SSL",
+            "value": 2,
+            "display": "2 RTT"
+          },
+          {
+            "label": "TLS 1.3",
+            "value": 1,
+            "display": "1 RTT"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The TLS 1.3 handshake was condensed to only one round trip compared to the two round trips required in previous versions of TLS/SSL.",
+        "the client guesses which key exchange algorithm will be selected by the server"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Once that's done, symmetric encryption protects the rest of the conversation. Three jobs, one quick exchange.",
+      "data": {
+        "takeaway": "TLS agrees on a cipher, proves the server's identity with a certificate, then derives a shared key that encrypts everything after.",
+        "next": null
+      },
+      "source_quotes": [
+        "further communication is encrypted using a symmetric cipher"
+      ]
+    }
+  ]
+}

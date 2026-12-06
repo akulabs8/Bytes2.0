@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "title": "PageRank: links as weighted votes",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/PageRank"
+  },
+  "theme": {
+    "accent": "#8B5CF6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Google's first ranking algorithm treated every link as a vote. The twist? A vote from an important page counts more.",
+      "data": {
+        "headline": "A link is a vote, but whose?",
+        "kicker": "PageRank"
+      },
+      "source_quotes": [
+        "A hyperlink to a page counts as a vote of support.",
+        "A page that is linked to by many pages with high PageRank receives a high rank itself."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "It's computed in rounds. Every page starts equal. Each splits its rank evenly across its outgoing links. Then repeat, pass after pass, until the values settle.",
+      "data": {
+        "stages": [
+          {
+            "label": "Start equal",
+            "detail": "same value for every page",
+            "icon": "file",
+            "cue": "equal"
+          },
+          {
+            "label": "Split on links",
+            "detail": "divided equally among outlinks",
+            "icon": "network",
+            "cue": "splits"
+          },
+          {
+            "label": "Iterate",
+            "detail": "several passes over the collection",
+            "icon": "clock",
+            "cue": "repeat"
+          }
+        ]
+      },
+      "source_quotes": [
+        "PageRank is initialized to the same value for all pages.",
+        "The PageRank computations require several passes, called \"iterations\", through the collection"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "Four pages start at 0.25. B links to A and C, so each gets half. C gives all of its rank to A. D links to three pages, so A gets a third. Total for A? About 0.458.",
+      "data": {
+        "components": [
+          {
+            "id": "b",
+            "label": "Page B",
+            "icon": "file",
+            "group": null
+          },
+          {
+            "id": "c",
+            "label": "Page C",
+            "icon": "file",
+            "group": null
+          },
+          {
+            "id": "d",
+            "label": "Page D",
+            "icon": "file",
+            "group": null
+          },
+          {
+            "id": "a",
+            "label": "Page A",
+            "icon": "check",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "b",
+            "to": "a",
+            "label": "0.125",
+            "dashed": false
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": "0.125",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "a",
+            "label": "0.25",
+            "dashed": false
+          },
+          {
+            "from": "d",
+            "to": "a",
+            "label": "0.083",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "b",
+              "a",
+              "c"
+            ],
+            "cue": "half",
+            "caption": "B splits two ways"
+          },
+          {
+            "focus": [
+              "c",
+              "a"
+            ],
+            "cue": "all",
+            "caption": "C gives A everything"
+          },
+          {
+            "focus": [
+              "d",
+              "a"
+            ],
+            "cue": "third",
+            "caption": "D splits three ways"
+          },
+          {
+            "focus": [
+              "a"
+            ],
+            "cue": "Total",
+            "caption": "A ends near 0.458"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Hence the initial value for each page in this example is 0.25.",
+        "it would transfer one third of its existing value, or approximately 0.083"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "Picture a random surfer. At each step they keep clicking with probability d, usually about 0.85. Otherwise they jump to a random page. Rank is the chance they land on yours.",
+      "data": {
+        "value": "0.85",
+        "label": "typical damping factor d",
+        "bars": [
+          {
+            "label": "Keep clicking",
+            "value": 85,
+            "display": "85%"
+          },
+          {
+            "label": "Random jump",
+            "value": 15,
+            "display": "15%"
+          }
+        ]
+      },
+      "source_quotes": [
+        "it is generally assumed that the damping factor will be set around 0.85",
+        "The probability that they instead jump to any random page is"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "Larry Page and Sergey Brin built it at Stanford in 1996 and published in 1998. The patent was granted in 2001. Stanford sold its Google shares for 336 million dollars. By 2019, the patents expired.",
+      "data": {
+        "events": [
+          {
+            "time": "1996",
+            "label": "Built at Stanford",
+            "cue": "built"
+          },
+          {
+            "time": "1998",
+            "label": "First paper published",
+            "cue": "published"
+          },
+          {
+            "time": "2001",
+            "label": "Patent granted",
+            "cue": "granted"
+          },
+          {
+            "time": "2005",
+            "label": "Stanford sells shares: $336M",
+            "cue": "sold"
+          },
+          {
+            "time": "2019",
+            "label": "Patents expired",
+            "cue": "expired"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Larry Page and Sergey Brin developed PageRank at Stanford University in 1996",
+        "it sold the shares in 2005 for $336 million",
+        "As of September 24, 2019, all patents associated with PageRank have expired."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Today it's one signal among many. The idea sticks: you matter when pages that matter point at you.",
+      "data": {
+        "takeaway": "A page is important when important pages link to it; iterate that idea and you get PageRank.",
+        "next": null
+      },
+      "source_quotes": [
+        "PageRank works on the assumption that a page is important if many other important pages link to it."
+      ]
+    }
+  ]
+}
