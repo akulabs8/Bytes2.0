@@ -176,6 +176,10 @@ PRONUNCIATIONS: dict[str, str] = {
     "ipsec": "I P sec",
     "ddos": "dee doss",
     "bgp": "B G P",
+    "hnsw": "H N S W",
+    "minhash": "min hash",
+    "jaccard": "zha kar",
+    "gosset": "goss it",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

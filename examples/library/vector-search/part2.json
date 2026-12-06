@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "title": "HNSW: search a graph, not everything",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hierarchical_navigable_small_world"
+  },
+  "theme": {
+    "accent": "#A3E635"
+  },
+  "series": {
+    "id": "vector-search",
+    "title": "Finding Similar Things Fast",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Exact search checks your query against nearly everything. So what if close enough is good enough?",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Finding Similar Things Fast",
+        "heading": "HNSW: search a graph, not everything",
+        "recap": [
+          "Find the stored point closest to a query",
+          "Exact search slows down in high dimensions"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Approximate methods trade a little exactness for speed. No promise of the single closest item, just close ones, quickly. Locality-sensitive hashing works like this. So does today's star, HNSW.",
+      "data": {
+        "top": {
+          "title": "Exact search",
+          "badge": "bottleneck",
+          "points": [
+            "Guarantees the closest item",
+            "Compares many items"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Approximate (ANN)",
+          "badge": "optimized",
+          "points": [
+            "Close items, quickly",
+            "e.g. LSH, HNSW"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Approximate nearest neighbor methods trade some exactness for speed or lower resource use.",
+        "Other approximate methods include locality-sensitive hashing"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "HNSW turns vectors into a graph. Each vector's a node, linked to a few nearby ones. Then it stacks layers: a sparse top, like a rough map, down to a bottom holding every node.",
+      "data": {
+        "components": [
+          {
+            "id": "t",
+            "label": "Top layer",
+            "icon": "globe",
+            "group": null
+          },
+          {
+            "id": "m",
+            "label": "Middle layer",
+            "icon": "network",
+            "group": null
+          },
+          {
+            "id": "b",
+            "label": "Bottom layer",
+            "icon": "graph",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "t",
+            "to": "m",
+            "label": "zoom in",
+            "dashed": false
+          },
+          {
+            "from": "m",
+            "to": "b",
+            "label": "zoom in",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "b"
+            ],
+            "cue": "node",
+            "caption": "Each vector is a node"
+          },
+          {
+            "focus": [
+              "t"
+            ],
+            "cue": "top",
+            "caption": "Few nodes: a rough map"
+          },
+          {
+            "focus": [
+              "b"
+            ],
+            "cue": "bottom",
+            "caption": "All nodes: full detail"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Each vector is a node, and links connect it to some nearby vectors.",
+        "upper layers contain fewer nodes and act like a rough map"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "Search starts at an entry point up top and hops to whichever neighbor's closer. When nothing beats the current node, it drops a layer. At the bottom, it widens the search and returns the best.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "e",
+            "label": "Entry point",
+            "kind": "key"
+          },
+          {
+            "id": "u",
+            "label": "Upper layer",
+            "kind": "service"
+          },
+          {
+            "id": "l",
+            "label": "Lower layer",
+            "kind": "service"
+          },
+          {
+            "id": "b",
+            "label": "Bottom layer",
+            "kind": "database"
+          },
+          {
+            "id": "r",
+            "label": "Best matches",
+            "kind": "client"
+          }
+        ],
+        "edges": [
+          {
+            "from": "e",
+            "to": "u",
+            "label": null
+          },
+          {
+            "from": "u",
+            "to": "l",
+            "label": "no closer"
+          },
+          {
+            "from": "l",
+            "to": "b",
+            "label": "drop"
+          },
+          {
+            "from": "b",
+            "to": "r",
+            "label": "widen"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "e",
+              "u"
+            ],
+            "cue": "entry",
+            "label": "start"
+          },
+          {
+            "path": [
+              "u",
+              "l"
+            ],
+            "cue": "hops",
+            "label": "greedy hop"
+          },
+          {
+            "path": [
+              "l",
+              "b"
+            ],
+            "cue": "drops",
+            "label": "down"
+          },
+          {
+            "path": [
+              "b",
+              "r"
+            ],
+            "cue": "widens",
+            "label": "candidates"
+          }
+        ]
+      },
+      "source_quotes": [
+        "When it cannot find a closer neighbor in that layer, it moves down to the next layer."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "And there are knobs. More links per node: better recall, more memory. A longer search list: more accurate, slower queries. A longer build list: a better graph, slower indexing.",
+      "data": {
+        "layers": [
+          {
+            "label": "More links",
+            "note": "better recall, more memory",
+            "cue": "links"
+          },
+          {
+            "label": "Bigger search list",
+            "note": "more accurate, slower queries",
+            "cue": "search"
+          },
+          {
+            "label": "Bigger build list",
+            "note": "better graph, slower builds",
+            "cue": "build"
+          }
+        ]
+      },
+      "source_quotes": [
+        "A higher number of graph connections can improve recall but requires more memory.",
+        "A larger search candidate list can improve accuracy but makes queries slower."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Layered graph, greedy hops downward, close-enough answers fast. That's why vector databases and search engines use HNSW as their index.",
+      "data": {
+        "takeaway": "HNSW hops greedily through a layered graph, coarse to fine, to find near neighbors fast without scanning everything.",
+        "next": null
+      },
+      "source_quotes": [
+        "HNSW is used as an index in systems that store and search high-dimensional vectors."
+      ]
+    }
+  ]
+}

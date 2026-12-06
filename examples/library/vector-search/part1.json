@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "title": "Nearest neighbor search: why exact is slow",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Nearest_neighbor_search"
+  },
+  "theme": {
+    "accent": "#A3E635"
+  },
+  "series": {
+    "id": "vector-search",
+    "title": "Finding Similar Things Fast",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Millions of items, one query. Which stored item is the closest match? Sounds trivial. At scale, it isn't.",
+      "data": {
+        "headline": "Which point is closest to yours?",
+        "kicker": "Nearest neighbor search"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Here's the setup. A set of points, one query point, and a distance function: the less alike two things are, the bigger the score. Want the top few? That's k-NN.",
+      "data": {
+        "components": [
+          {
+            "id": "q",
+            "label": "Query point",
+            "icon": "search",
+            "group": null
+          },
+          {
+            "id": "s",
+            "label": "Set of points",
+            "icon": "database",
+            "group": null
+          },
+          {
+            "id": "d",
+            "label": "Distance",
+            "icon": "chart",
+            "group": null
+          },
+          {
+            "id": "k",
+            "label": "Top k closest",
+            "icon": "check",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "q",
+            "to": "d",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "d",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "d",
+            "to": "k",
+            "label": "lowest wins",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "s"
+            ],
+            "cue": "set",
+            "caption": "Every stored point"
+          },
+          {
+            "focus": [
+              "q"
+            ],
+            "cue": "query",
+            "caption": "The item you ask about"
+          },
+          {
+            "focus": [
+              "d"
+            ],
+            "cue": "distance",
+            "caption": "Less similar = larger value"
+          },
+          {
+            "focus": [
+              "k"
+            ],
+            "cue": "NN",
+            "caption": "Closest one, or k of them"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Closeness is typically expressed in terms of a dissimilarity function: the less similar the objects, the larger the function values.",
+        "A direct generalization of this problem is a k-NN search, where we need to find the k closest points."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "It's everywhere. Recommendations. Spell checkers. Plagiarism detection. Vector databases matching embeddings, and the retrieval step that feeds a language model.",
+      "data": {
+        "layers": [
+          {
+            "label": "Recommendations",
+            "note": "e.g. collaborative filtering",
+            "cue": "Recommendations"
+          },
+          {
+            "label": "Spell checking",
+            "note": "suggest the right spelling",
+            "cue": "Spell"
+          },
+          {
+            "label": "Plagiarism detection",
+            "note": null,
+            "cue": "Plagiarism"
+          },
+          {
+            "label": "Vector databases",
+            "note": "lookup over embeddings",
+            "cue": "Vector"
+          },
+          {
+            "label": "RAG retrieval",
+            "note": "fetch passages before generation",
+            "cue": "retrieval"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Vector databases, where nearest-neighbor lookup over embeddings is used to retrieve semantically similar records",
+        "Spell checking – suggesting correct spelling",
+        "Plagiarism detection"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "Simplest answer? Measure the distance to every point and keep the best so far. No index needed, but cost grows with points times dimensions. Small trick: skip the square root. Rankings don't change.",
+      "data": {
+        "stages": [
+          {
+            "label": "Measure each",
+            "detail": "query to every point",
+            "icon": "search",
+            "cue": "Measure"
+          },
+          {
+            "label": "Keep best so far",
+            "detail": null,
+            "icon": "check",
+            "cue": "best"
+          },
+          {
+            "label": "Cost O(dN)",
+            "detail": "points times dimensions",
+            "icon": "clock",
+            "cue": "dimensions"
+          },
+          {
+            "label": "Skip the sqrt",
+            "detail": "relative distance is enough",
+            "icon": "tool",
+            "cue": "square"
+          }
+        ]
+      },
+      "source_quotes": [
+        "compute the distance from the query point to every other point in the database, keeping track of the \"best so far\"",
+        "has a running time of *O*(*dN*), where *N* is the cardinality of *S* and *d* is the dimensionality of *S*",
+        "omitting the square root calculation from the distance calculation between two coordinates"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "So build an index. A k-d tree keeps halving space, and for random points in low dimensions, queries average log N. In high dimensions, though, you visit most nodes anyway. The curse of dimensionality.",
+      "data": {
+        "top": {
+          "title": "k-d tree",
+          "badge": "optimized",
+          "points": [
+            "Halves the space each level",
+            "Average query O(log N)"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "High dimensions",
+          "badge": "bottleneck",
+          "points": [
+            "Most nodes get examined",
+            "Plain scan can win"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "iteratively bisects the search space into two regions containing half of the points of the parent region",
+        "In high-dimensional spaces, tree indexing structures become useless because an increasing percentage of the nodes need to be examined anyway.",
+        "Naive search can, on average, outperform space partitioning approaches on higher dimensional spaces."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Exact search is easy to state, and costly at scale. Next time: answers that are close enough, and fast.",
+      "data": {
+        "takeaway": "Exact nearest neighbor search means comparing against nearly everything once dimensions climb, so it slows down as data grows.",
+        "next": "Part 2: trade exactness for speed with HNSW"
+      },
+      "source_quotes": [
+        "there is no general-purpose exact solution for NNS in high-dimensional Euclidean space using polynomial preprocessing and polylogarithmic search time"
+      ]
+    }
+  ]
+}

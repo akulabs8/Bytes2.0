@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "title": "MinHash: how similar are two sets, fast",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/MinHash"
+  },
+  "theme": {
+    "accent": "#A3E635"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Are two web pages near-duplicates? Comparing every word is slow. MinHash estimates it from a tiny signature.",
+      "data": {
+        "headline": "Compare huge sets without comparing them",
+        "kicker": "MinHash"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "First, what's similar? The Jaccard index: items the two sets share, divided by all items in either. Zero means nothing in common. One means identical. MinHash estimates it without building either.",
+      "data": {
+        "components": [
+          {
+            "id": "a",
+            "label": "Set A",
+            "icon": "file",
+            "group": null
+          },
+          {
+            "id": "b",
+            "label": "Set B",
+            "icon": "file",
+            "group": null
+          },
+          {
+            "id": "i",
+            "label": "Shared items",
+            "icon": "check",
+            "group": null
+          },
+          {
+            "id": "u",
+            "label": "All items",
+            "icon": "storage",
+            "group": null
+          },
+          {
+            "id": "j",
+            "label": "Jaccard J",
+            "icon": "chart",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "i",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "b",
+            "to": "i",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "i",
+            "to": "j",
+            "label": "divided by",
+            "dashed": false
+          },
+          {
+            "from": "u",
+            "to": "j",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "i"
+            ],
+            "cue": "share",
+            "caption": "Intersection"
+          },
+          {
+            "focus": [
+              "u"
+            ],
+            "cue": "either",
+            "caption": "Union"
+          },
+          {
+            "focus": [
+              "j"
+            ],
+            "cue": "Zero",
+            "caption": "0 = disjoint, 1 = equal"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the ratio of the number of elements of their intersection and the number of elements of their union",
+        "This value is 0 when the two sets are disjoint, 1 when they are equal"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Here's the trick. Hash every element of both sets, keep each set's minimum. The minimums match exactly when the overall smallest sits in the overlap. And that chance is the Jaccard index.",
+      "data": {
+        "stages": [
+          {
+            "label": "Hash elements",
+            "detail": "same function, both sets",
+            "icon": "code",
+            "cue": "Hash"
+          },
+          {
+            "label": "Keep the minimum",
+            "detail": "one value per set",
+            "icon": "search",
+            "cue": "minimum"
+          },
+          {
+            "label": "Compare minimums",
+            "detail": "equal or not",
+            "icon": "check",
+            "cue": "match"
+          },
+          {
+            "label": "P(match) = J",
+            "detail": "chance equals Jaccard",
+            "icon": "chart",
+            "cue": "chance"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the element with the minimum hash value lies in the intersection",
+        "The probability of this being true is exactly the Jaccard index"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "One match is a yes or no, far too noisy. So use k hash functions, count matches, divide by k. More hashes, less error. About four hundred gets expected error to five percent.",
+      "data": {
+        "value": "400",
+        "label": "hashes for expected error ≤ 0.05",
+        "bars": []
+      },
+      "source_quotes": [
+        "*r* has too high a variance to be a useful estimator for the Jaccard similarity on its own",
+        "use *y*/*k* as the estimate",
+        "400 hashes would be required to estimate *J*(*A*,*B*) with an expected error less than or equal to .05"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Andrei Broder published it, and AltaVista used it to drop duplicate pages. It's since deduplicated images, helped personalize Google News, and compares a genome to ninety thousand references in about three minutes.",
+      "data": {
+        "layers": [
+          {
+            "label": "AltaVista",
+            "note": "remove duplicate web pages",
+            "cue": "AltaVista"
+          },
+          {
+            "label": "Images",
+            "note": "near-duplicate detection",
+            "cue": "images"
+          },
+          {
+            "label": "Google News",
+            "note": "MinHash plus LSH",
+            "cue": "Google"
+          },
+          {
+            "label": "Genomics",
+            "note": "vs 90,000 genomes in ~3 min",
+            "cue": "genome"
+          }
+        ]
+      },
+      "source_quotes": [
+        "initially used in the AltaVista search engine to detect duplicate web pages and eliminate them from search results",
+        "using Minhash and LSH for Google News personalization",
+        "around 3 minutes to compare one genome with the 90000 reference genomes in RefSeq"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Hash, keep the minimum, repeat. The fraction of matching minimums estimates how much two sets overlap.",
+      "data": {
+        "takeaway": "MinHash shrinks each set to its minimum hash values; the fraction that match estimates the Jaccard similarity.",
+        "next": null
+      },
+      "source_quotes": [
+        "a technique for quickly estimating how similar two sets are"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "title": "Reservoir sampling: a fair sample in one pass",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Reservoir_sampling"
+  },
+  "theme": {
+    "accent": "#A3E635"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Pick a fair random sample from a stream of unknown length. One pass, no going back. How?",
+      "data": {
+        "headline": "A fair sample from an endless stream",
+        "kicker": "Reservoir sampling"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "The rules. You want k items, uniformly random. You don't know the total count, and it won't fit in memory. Items arrive once, and you can't look back.",
+      "data": {
+        "layers": [
+          {
+            "label": "Sample k items",
+            "note": "uniform, without replacement",
+            "cue": "k"
+          },
+          {
+            "label": "Unknown size n",
+            "note": "too big for memory",
+            "cue": "count"
+          },
+          {
+            "label": "One pass only",
+            "note": "no looking back",
+            "cue": "back"
+          }
+        ]
+      },
+      "source_quotes": [
+        "choosing a simple random sample, without replacement, of k items from a population of unknown size n in a single pass over the items",
+        "the algorithm cannot look back at previous items"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "The classic is Algorithm R. Fill a reservoir with the first k items. For each new item, draw a random number. Land inside the reservoir, and that slot's replaced. Otherwise, drop it.",
+      "data": {
+        "stages": [
+          {
+            "label": "Fill reservoir",
+            "detail": "first k items",
+            "icon": "storage",
+            "cue": "Fill"
+          },
+          {
+            "label": "Draw random j",
+            "detail": "for each new item",
+            "icon": "code",
+            "cue": "random"
+          },
+          {
+            "label": "Replace slot j",
+            "detail": "if j lands in range",
+            "icon": "check",
+            "cue": "replaced"
+          },
+          {
+            "label": "Else discard",
+            "detail": null,
+            "icon": "alert",
+            "cue": "drop"
+          }
+        ]
+      },
+      "source_quotes": [
+        "containing the first k items of the input",
+        "generate a random number j uniformly in",
+        "after the i'th step of the algorithm, the reservoir contains a uniformly random sample of the inputs"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "code_spotlight",
+      "narration": "But R spends a random number on every item. Algorithm L, from Kim-Hung Li, is smarter: the number of items to skip follows a geometric distribution, so it jumps straight to the next replacement.",
+      "data": {
+        "language": "pseudocode",
+        "filename": "Algorithm L",
+        "code": "for i = 1 to k\n  R[i] := S[i]\nW := exp(log(random())/k)\nwhile i <= n\n  i := i + floor(log(random())\n           /log(1-W)) + 1\n  if i <= n\n    R[randomInteger(1,k)] := S[i]\n    W := W * exp(log(random())/k)",
+        "highlights": [
+          {
+            "startLine": 5,
+            "endLine": 6,
+            "cue": "skip",
+            "note": "jump a geometric gap"
+          },
+          {
+            "startLine": 8,
+            "endLine": 8,
+            "cue": "replacement",
+            "note": "replace a random slot"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the number of following items which will be skipped by the algorithm follows a geometric distribution",
+        "does not spend any time on items that do not"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "flow_diagram",
+      "narration": "Another twist: tag every item with a random key. Keep the k largest keys in a min-heap, evicting the smallest. Bend those keys by item weight, and you get weighted sampling too.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "i",
+            "label": "New item",
+            "kind": "client"
+          },
+          {
+            "id": "k",
+            "label": "Random key",
+            "kind": "key"
+          },
+          {
+            "id": "h",
+            "label": "Min-heap",
+            "kind": "queue"
+          },
+          {
+            "id": "s",
+            "label": "Sample of k",
+            "kind": "database"
+          }
+        ],
+        "edges": [
+          {
+            "from": "i",
+            "to": "k",
+            "label": null
+          },
+          {
+            "from": "k",
+            "to": "h",
+            "label": "if bigger"
+          },
+          {
+            "from": "h",
+            "to": "s",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "i",
+              "k"
+            ],
+            "cue": "key",
+            "label": "tag"
+          },
+          {
+            "path": [
+              "k",
+              "h"
+            ],
+            "cue": "heap",
+            "label": "keep top k"
+          },
+          {
+            "path": [
+              "h",
+              "s"
+            ],
+            "cue": "weight",
+            "label": "weighted"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the k items with the largest (or, equivalently, smallest) associated values form a simple random sample",
+        "maintains the k items with the currently largest associated values in a priority queue"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "One pass, fixed memory, every item gets a fair shot. The catch: the sample itself must fit in memory.",
+      "data": {
+        "takeaway": "Reservoir sampling keeps k slots and replaces them at random, so any prefix of the stream yields a uniform sample.",
+        "next": null
+      },
+      "source_quotes": [
+        "Reservoir sampling makes the assumption that the desired sample fits into main memory"
+      ]
+    }
+  ]
+}

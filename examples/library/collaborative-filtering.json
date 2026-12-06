@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "title": "Collaborative filtering: people like you liked this",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Collaborative_filtering"
+  },
+  "theme": {
+    "accent": "#A3E635"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "How does an app guess what you'll like, knowing nothing about the items? It borrows taste from other people.",
+      "data": {
+        "headline": "People like you also liked this",
+        "kicker": "Collaborative filtering"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "The bet: people who agree on one thing tend to agree on others. You rate some items. The system finds users who rate like you, then suggests what they loved that you haven't rated.",
+      "data": {
+        "stages": [
+          {
+            "label": "You rate items",
+            "detail": "books, movies, music",
+            "icon": "user",
+            "cue": "rate"
+          },
+          {
+            "label": "Similar users",
+            "detail": "matching rating patterns",
+            "icon": "search",
+            "cue": "finds"
+          },
+          {
+            "label": "Recommend",
+            "detail": "rated highly, unseen by you",
+            "icon": "check",
+            "cue": "suggests"
+          }
+        ]
+      },
+      "source_quotes": [
+        "if persons *A* and *B* share similar opinions on one issue, they are more likely to agree on other issues",
+        "The system matches this user's ratings against other users' and finds the people with most \"similar\" tastes.",
+        "the system recommends items that the similar users have rated highly but not yet being rated by this user"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "That's user-based. Flip it and you get item-based: a matrix of how items relate, the classic bought this, also bought that, matched against your history.",
+      "data": {
+        "top": {
+          "title": "User-based",
+          "badge": "neutral",
+          "points": [
+            "Find like-minded users",
+            "Use their ratings"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Item-based",
+          "badge": "neutral",
+          "points": [
+            "Item-item matrix",
+            "Bought x, also bought y"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "item-based collaborative filtering (users who bought x also bought y), proceeds in an item-centric manner",
+        "Build an item-item matrix determining relationships between pairs of items"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "architecture",
+      "narration": "Computing it? Memory-based methods score similarity, say Pearson or cosine, then average neighbors' ratings by weight. Model-based methods compress the huge user-item matrix into a few latent factors. Most commercial systems mix both.",
+      "data": {
+        "components": [
+          {
+            "id": "m",
+            "label": "Ratings matrix",
+            "icon": "database",
+            "group": null
+          },
+          {
+            "id": "s",
+            "label": "Similarity",
+            "icon": "graph",
+            "group": "Memory-based"
+          },
+          {
+            "id": "w",
+            "label": "Weighted avg",
+            "icon": "chart",
+            "group": "Memory-based"
+          },
+          {
+            "id": "f",
+            "label": "Latent factors",
+            "icon": "cpu",
+            "group": "Model-based"
+          },
+          {
+            "id": "h",
+            "label": "Hybrid",
+            "icon": "service",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "m",
+            "to": "s",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "w",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "m",
+            "to": "f",
+            "label": "compress",
+            "dashed": false
+          },
+          {
+            "from": "w",
+            "to": "h",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "f",
+            "to": "h",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "s",
+              "w"
+            ],
+            "cue": "Memory",
+            "caption": "Pearson or cosine similarity"
+          },
+          {
+            "focus": [
+              "f"
+            ],
+            "cue": "Model",
+            "caption": "Compress the matrix"
+          },
+          {
+            "focus": [
+              "h"
+            ],
+            "cue": "mix",
+            "caption": "Most commercial: hybrid"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Multiple measures, such as Pearson correlation and vector cosine based similarity are used for this.",
+        "compress a user-item matrix into a low-dimensional representation in terms of latent factors",
+        "Usually most commercial recommender systems are hybrid"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "The catch? New users and items start cold, with no ratings. The matrix is huge and mostly empty. Gray sheep fit no group. And popular items get more popular.",
+      "data": {
+        "layers": [
+          {
+            "label": "Cold start",
+            "note": "new users and items",
+            "cue": "cold"
+          },
+          {
+            "label": "Sparsity",
+            "note": "huge, mostly empty matrix",
+            "cue": "empty"
+          },
+          {
+            "label": "Gray sheep",
+            "note": "tastes match no group",
+            "cue": "Gray"
+          },
+          {
+            "label": "Popularity bias",
+            "note": "rich get richer",
+            "cue": "popular"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the introduction of new users or new items can cause the cold start problem",
+        "the user-item matrix used for collaborative filtering could be extremely large and sparse",
+        "This can create a rich-get-richer effect for popular products"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Collaborative filtering ignores what items are and learns from what people do. More ratings, better guesses.",
+      "data": {
+        "takeaway": "Collaborative filtering recommends what similar people liked, using ratings alone, and struggles until it has enough data.",
+        "next": null
+      },
+      "source_quotes": [
+        "The more a given user makes use of the system, the better the recommendations become"
+      ]
+    }
+  ]
+}

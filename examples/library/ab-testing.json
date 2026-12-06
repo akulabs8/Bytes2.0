@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "title": "A/B testing: let the data pick the winner",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/A/B_testing"
+  },
+  "theme": {
+    "accent": "#A3E635"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Two versions of a page, and a room full of opinions. Which actually works better? Run an experiment.",
+      "data": {
+        "headline": "Stop guessing which version wins",
+        "kicker": "A/B testing"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "It's a randomized experiment. Split users at random into two groups. Change one variable. Pick a measurable goal up front, like sales or sign-ups. Then ask: is the gap significant?",
+      "data": {
+        "stages": [
+          {
+            "label": "Randomize",
+            "detail": "split users into A and B",
+            "icon": "user",
+            "cue": "random"
+          },
+          {
+            "label": "Change one thing",
+            "detail": "everything else identical",
+            "icon": "tool",
+            "cue": "variable"
+          },
+          {
+            "label": "Define metric",
+            "detail": "sales, clicks, sign-ups",
+            "icon": "chart",
+            "cue": "goal"
+          },
+          {
+            "label": "Significance?",
+            "detail": "real, or just chance?",
+            "icon": "check",
+            "cue": "significant"
+          }
+        ]
+      },
+      "source_quotes": [
+        "A/B tests consist of a randomized experiment that usually involves two variants (A and B)",
+        "An A/B test should have a defined, measurable outcome, such as sales converted, clickthrough rate or registration rate."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Say a shop emails two thousand customers. Half read offer ends Saturday, half read ends soon. The deadline converts five percent versus three. But split by gender, and the loser wins among men.",
+      "data": {
+        "top": {
+          "title": "Ends Saturday",
+          "badge": "optimized",
+          "points": [
+            "Clear deadline"
+          ],
+          "metrics": [
+            {
+              "label": "Response",
+              "value": "5%"
+            },
+            {
+              "label": "Buyers",
+              "value": "50/1,000"
+            }
+          ]
+        },
+        "bottom": {
+          "title": "Ends soon",
+          "badge": "neutral",
+          "points": [
+            "No end date",
+            "Won among men"
+          ],
+          "metrics": [
+            {
+              "label": "Response",
+              "value": "3%"
+            },
+            {
+              "label": "Buyers",
+              "value": "30/1,000"
+            }
+          ]
+        }
+      },
+      "source_quotes": [
+        "The email using the code A1 has a 5% response rate (50 of the 1,000 people emailed used the code to buy a product)",
+        "while variant A attracted a higher overall response rate, variant B actually elicited a higher response rate among men"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "Which test? Depends on the metric. Revenue per user: Welch's t-test. Click-through rate: Fisher's exact. Counts per product: chi-squared. And plan for big samples, since variance is the enemy.",
+      "data": {
+        "layers": [
+          {
+            "label": "Revenue per user",
+            "note": "Welch's t-test",
+            "cue": "revenue"
+          },
+          {
+            "label": "Click-through rate",
+            "note": "Fisher's exact test",
+            "cue": "Click"
+          },
+          {
+            "label": "Counts per product",
+            "note": "chi-squared test",
+            "cue": "chi"
+          },
+          {
+            "label": "Large samples",
+            "note": "tests are variance-sensitive",
+            "cue": "samples"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Welch's *t*-test assumes the least and is therefore the most commonly used two-sample hypothesis test",
+        "Fisher's exact test can be employed to compare two binomial distributions, such as a click-through rate.",
+        "A/B tests are sensitive to variance; they require a large sample size"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "The roots are old. In 1908, Gosset turned the Z-test into Student's t-test. Google ran its first A/B test in 2000, and over seven thousand in 2011. Now Microsoft and Google each run ten thousand plus yearly.",
+      "data": {
+        "events": [
+          {
+            "time": "1908",
+            "label": "Student's t-test created",
+            "cue": "1908"
+          },
+          {
+            "time": "2000",
+            "label": "Google's first A/B test",
+            "cue": "2000"
+          },
+          {
+            "time": "2011",
+            "label": "Google: 7,000+ tests",
+            "cue": "2011"
+          },
+          {
+            "time": "Today",
+            "label": "10,000+ a year, each",
+            "cue": "Now"
+          }
+        ]
+      },
+      "source_quotes": [
+        "This work was conducted in 1908 by William Sealy Gosset when he altered the Z-test to create Student's *t*-test.",
+        "Google engineers ran their first A/B test in 2000",
+        "major software companies such as Microsoft and Google each conduct over 10,000 A/B tests annually"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Randomize, change one thing, measure a defined outcome, and let a significance test call the winner.",
+      "data": {
+        "takeaway": "An A/B test randomly splits users between two versions that differ in one thing, then tests whether the difference is real.",
+        "next": null
+      },
+      "source_quotes": [
+        "A/B tests are widely considered the simplest form of controlled experiment"
+      ]
+    }
+  ]
+}
