@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "title": "HDFS: how Hadoop stores huge files",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Apache_Hadoop"
+  },
+  "theme": {
+    "accent": "#2DD4BF"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Hadoop's co-founders say it began with Google's 2003 file system paper. So how does HDFS keep huge files safe on cheap machines?",
+      "data": {
+        "headline": "Google's file system, rebuilt in the open",
+        "kicker": "HDFS"
+      },
+      "source_quotes": [
+        "the idea of Hadoop was conceived in the Google File System paper",
+        "stores data on commodity machines"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "One NameNode is the master. It holds the metadata: each file's blocks, and which DataNodes store them. DataNodes keep the actual blocks. Sound familiar? It's the GFS design again.",
+      "data": {
+        "components": [
+          {
+            "id": "nn",
+            "label": "NameNode",
+            "icon": "server"
+          },
+          {
+            "id": "d1",
+            "label": "DataNode 1",
+            "icon": "storage",
+            "group": "DataNodes"
+          },
+          {
+            "id": "d2",
+            "label": "DataNode 2",
+            "icon": "storage",
+            "group": "DataNodes"
+          },
+          {
+            "id": "d3",
+            "label": "DataNode 3",
+            "icon": "storage",
+            "group": "DataNodes"
+          }
+        ],
+        "links": [
+          {
+            "from": "nn",
+            "to": "d1",
+            "dashed": true
+          },
+          {
+            "from": "nn",
+            "to": "d2",
+            "dashed": true
+          },
+          {
+            "from": "nn",
+            "to": "d3",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "nn"
+            ],
+            "cue": "NameNode",
+            "caption": "All the metadata"
+          },
+          {
+            "focus": [
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "cue": "keep",
+            "caption": "Blocks live here"
+          },
+          {
+            "focus": [
+              "nn",
+              "d1",
+              "d2",
+              "d3"
+            ],
+            "cue": "GFS",
+            "caption": "Master plus workers"
+          }
+        ]
+      },
+      "source_quotes": [
+        "HDFS consists of only one Name Node that is called the Master Node.",
+        "the name node contains the details of the number of blocks",
+        "A Data Node stores data in it as blocks."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "flow_diagram",
+      "narration": "Replicas are rack-aware. By default there are three: two on one rack, the third on another. Lose a rack to a power cut or dead switch, and your data survives.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "w",
+            "label": "Writer",
+            "kind": "client"
+          },
+          {
+            "id": "a",
+            "label": "Rack 1: A",
+            "kind": "server"
+          },
+          {
+            "id": "b",
+            "label": "Rack 1: B",
+            "kind": "server"
+          },
+          {
+            "id": "c",
+            "label": "Rack 2: C",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "w",
+            "to": "a"
+          },
+          {
+            "from": "a",
+            "to": "b"
+          },
+          {
+            "from": "w",
+            "to": "c"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "w",
+              "a",
+              "b"
+            ],
+            "cue": "two",
+            "label": "same rack"
+          },
+          {
+            "path": [
+              "w",
+              "c"
+            ],
+            "cue": "third",
+            "label": "other rack"
+          }
+        ]
+      },
+      "source_quotes": [
+        "data is stored on three nodes: two on the same rack, and one on a different rack",
+        "reduces the impact of a rack power outage or switch failure"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "timeline",
+      "narration": "How does it spot a dead machine? Each DataNode sends a heartbeat every three seconds. After two minutes of silence, it's declared dead, and its blocks get copied elsewhere.",
+      "data": {
+        "events": [
+          {
+            "time": "Every 3 s",
+            "label": "DataNode says it's alive",
+            "cue": "heartbeat"
+          },
+          {
+            "time": "2 min",
+            "label": "Silence: marked dead",
+            "cue": "silence"
+          },
+          {
+            "time": "Then",
+            "label": "Blocks re-replicated elsewhere",
+            "cue": "copied"
+          }
+        ]
+      },
+      "source_quotes": [
+        "sends a Heartbeat message to the Name node every 3 seconds",
+        "does not receive a heartbeat from a data node for 2 minutes"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "The weak spot? That single NameNode. Piles of small files can make it a bottleneck. Since 2012 it can fail over to a backup, and federation splits namespaces across NameNodes.",
+      "data": {
+        "top": {
+          "title": "Weak spots",
+          "badge": "bottleneck",
+          "points": [
+            "One NameNode for metadata",
+            "Small files strain it"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Fixes",
+          "badge": "optimized",
+          "points": [
+            "Failover to a backup",
+            "Federation: many namespaces"
+          ],
+          "metrics": [
+            {
+              "label": "HA added",
+              "value": "2012"
+            }
+          ]
+        }
+      },
+      "source_quotes": [
+        "it can become a bottleneck for supporting a huge number of files, especially a large number of small files",
+        "manually fail-over onto a backup",
+        "multiple namespaces served by separate namenodes"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "It's built for big, mostly unchanging files. And the scheduler knows where blocks live, so MapReduce tasks run beside their data.",
+      "data": {
+        "takeaway": "HDFS follows the GFS playbook: one NameNode for metadata, DataNodes for blocks, three rack-aware copies, and heartbeats to catch failures."
+      },
+      "source_quotes": [
+        "designed for mostly immutable files",
+        "schedules map or reduce jobs to task trackers with an awareness of the data location"
+      ]
+    }
+  ]
+}

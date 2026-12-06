@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "title": "Redis: data structures that live in RAM",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Redis"
+  },
+  "theme": {
+    "accent": "#2DD4BF"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "In 2009, an Italian founder hit a scaling wall with traditional databases, so he built Redis. Everything lives in memory. So how does it survive a crash?",
+      "data": {
+        "headline": "A database that lives in RAM",
+        "kicker": "Redis"
+      },
+      "source_quotes": [
+        "trying to improve the scalability of his Italian startup",
+        "significant problems in scaling some types of workloads using traditional database systems"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "First, forget tables and queries. You run commands on data structures: strings, hashes of fields, lists, sets, even JSON documents. Each is stored ready for direct lookup.",
+      "data": {
+        "layers": [
+          {
+            "label": "Strings",
+            "cue": "strings"
+          },
+          {
+            "label": "Hashes",
+            "note": "named fields, string values",
+            "cue": "hashes"
+          },
+          {
+            "label": "Lists",
+            "cue": "lists"
+          },
+          {
+            "label": "Sets",
+            "cue": "sets"
+          },
+          {
+            "label": "JSON documents",
+            "cue": "JSON"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Commands specify operations on abstract data types rather than queries",
+        "Data is stored in structures designed for direct retrieval."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "But RAM forgets, so Redis persists two ways. Snapshots dump everything at intervals, written by a forked child. Or an append-only file logs every change, usually the safer bet.",
+      "data": {
+        "top": {
+          "title": "RDB snapshot",
+          "badge": "neutral",
+          "points": [
+            "Binary dump at intervals",
+            "Forked child writes it"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "AOF journal",
+          "badge": "optimized",
+          "points": [
+            "Logs every change",
+            "Rewritten in the background",
+            "Generally the safer choice"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "the child process persists the in-memory data to disk",
+        "a record of each operation that modifies the dataset is added to an append-only file",
+        "generally considered the safer approach"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "How much could you lose? By default, Redis hits disk at least every two seconds, so a total crash costs a few seconds of writes.",
+      "data": {
+        "value": "2 s",
+        "label": "max gap between disk writes, by default"
+      },
+      "source_quotes": [
+        "writes data to a file system at least every two seconds",
+        "only a few seconds of data will be lost"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "architecture",
+      "narration": "One instance is a single process, so to scale reads you hang replicas off a master. A replica can feed its own replicas, making a tree. It won't scale writes, though.",
+      "data": {
+        "components": [
+          {
+            "id": "m",
+            "label": "Master",
+            "icon": "database"
+          },
+          {
+            "id": "a",
+            "label": "Replica A",
+            "icon": "cache"
+          },
+          {
+            "id": "b",
+            "label": "Replica B",
+            "icon": "cache"
+          },
+          {
+            "id": "c",
+            "label": "Replica of A",
+            "icon": "cache"
+          }
+        ],
+        "links": [
+          {
+            "from": "m",
+            "to": "a"
+          },
+          {
+            "from": "m",
+            "to": "b"
+          },
+          {
+            "from": "a",
+            "to": "c"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "m"
+            ],
+            "cue": "single",
+            "caption": "One process"
+          },
+          {
+            "focus": [
+              "a",
+              "b"
+            ],
+            "cue": "replicas",
+            "caption": "Read copies"
+          },
+          {
+            "focus": [
+              "c"
+            ],
+            "cue": "tree",
+            "caption": "Replicas of replicas"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Redis operates as a single process",
+        "A replica may be a master to another replica.",
+        "useful for read (but not write) scalability"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "That's Redis: structures in memory, made durable by snapshots or a journal. Hence its classic jobs: session caches, leaderboards, queues.",
+      "data": {
+        "takeaway": "Redis keeps data structures in RAM for speed, and buys back durability with snapshots or an append-only log."
+      },
+      "source_quotes": [
+        "session caching, full page cache, message queue applications, leaderboards and counting"
+      ]
+    }
+  ]
+}

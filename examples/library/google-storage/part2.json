@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "title": "Bigtable: a sorted map split into tablets",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bigtable"
+  },
+  "theme": {
+    "accent": "#2DD4BF"
+  },
+  "series": {
+    "id": "google-storage",
+    "title": "Google's Storage Classics",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part one gave Google a file system. But Gmail, Maps and web indexing needed structured data at scale. So, in 2004, work on Bigtable began.",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Google's Storage Classics",
+        "heading": "Bigtable: one giant sorted map",
+        "recap": [
+          "Files split into 64 MB chunks",
+          "One master holds only metadata",
+          "Clients read straight from chunkservers"
+        ]
+      },
+      "source_quotes": [
+        "Bigtable development began in 2004."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "It isn't relational. Think sparse, sorted map. Give it a row key, a column key and a timestamp, and you get back raw bytes.",
+      "data": {
+        "layers": [
+          {
+            "label": "Row key",
+            "note": "any string, kept sorted",
+            "cue": "row"
+          },
+          {
+            "label": "Column key",
+            "note": "any string",
+            "cue": "column"
+          },
+          {
+            "label": "Timestamp",
+            "note": "one version per time",
+            "cue": "timestamp"
+          },
+          {
+            "label": "Value",
+            "note": "an arbitrary byte array",
+            "cue": "bytes"
+          }
+        ]
+      },
+      "source_quotes": [
+        "maps two arbitrary string values (row key and column key) and timestamp",
+        "sparse, distributed multi-dimensional sorted map"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "flow_diagram",
+      "narration": "Google's example: its copy of the web. The row's a URL, domain reversed. One column holds the page itself, with a version per fetch. Expired versions get garbage collected.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "row",
+            "label": "Reversed URL",
+            "kind": "key"
+          },
+          {
+            "id": "col",
+            "label": "Page column",
+            "kind": "database"
+          },
+          {
+            "id": "v2",
+            "label": "Newest fetch",
+            "kind": "cache"
+          },
+          {
+            "id": "v1",
+            "label": "Older fetch",
+            "kind": "cache"
+          }
+        ],
+        "edges": [
+          {
+            "from": "row",
+            "to": "col"
+          },
+          {
+            "from": "col",
+            "to": "v2"
+          },
+          {
+            "from": "v2",
+            "to": "v1"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "row",
+              "col"
+            ],
+            "cue": "column",
+            "label": "row → column"
+          },
+          {
+            "path": [
+              "col",
+              "v2"
+            ],
+            "cue": "version",
+            "label": "by timestamp"
+          },
+          {
+            "path": [
+              "v2",
+              "v1"
+            ],
+            "cue": "garbage",
+            "label": "expire old"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the row key is a domain-reversed URL",
+        "one particular column holding the page itself",
+        "garbage collection of expired data"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "architecture",
+      "narration": "Tables split at row keys into tablets, each a few hundred megabytes to a few gigabytes. To find one, ask the single meta zero tablet. It points to meta one tablets, which point to your data. Clients cache the answers.",
+      "data": {
+        "components": [
+          {
+            "id": "client",
+            "label": "Client",
+            "icon": "user"
+          },
+          {
+            "id": "m0",
+            "label": "META0 tablet",
+            "icon": "database"
+          },
+          {
+            "id": "m1",
+            "label": "META1 tablets",
+            "icon": "database"
+          },
+          {
+            "id": "t",
+            "label": "Data tablet",
+            "icon": "server"
+          }
+        ],
+        "links": [
+          {
+            "from": "client",
+            "to": "m0",
+            "label": "where?"
+          },
+          {
+            "from": "m0",
+            "to": "m1"
+          },
+          {
+            "from": "m1",
+            "to": "t",
+            "label": "location"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "t"
+            ],
+            "cue": "tablets",
+            "caption": "Split at row keys"
+          },
+          {
+            "focus": [
+              "m0"
+            ],
+            "cue": "zero",
+            "caption": "One root tablet"
+          },
+          {
+            "focus": [
+              "m1"
+            ],
+            "cue": "one",
+            "caption": "Tablet locations"
+          },
+          {
+            "focus": [
+              "client"
+            ],
+            "cue": "cache",
+            "caption": "Locations cached"
+          }
+        ]
+      },
+      "source_quotes": [
+        "split at certain row keys so that each tablet is a few hundred megabytes",
+        "META1 tablets are found by querying the single \"META0\" tablet",
+        "clients aggressively cache locations to minimize queries"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "Still running, too. As of April 2024, Bigtable holds over 10 exabytes and serves over 7 billion requests a second. HBase and Cassandra were modeled after it.",
+      "data": {
+        "value": "7B/s",
+        "label": "requests per second, April 2024"
+      },
+      "source_quotes": [
+        "manages over 10 Exabytes of data and serves more than 7 billion requests per second",
+        "Apache HBase and Cassandra are some of the best known open source projects that were modeled after Bigtable"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So: a sorted map of row, column and time, cut into tablets, found through a two-step index.",
+      "data": {
+        "takeaway": "Bigtable is a sorted map of row, column and timestamp, sharded into tablets that clients find through a two-level index."
+      },
+      "source_quotes": [
+        "Tables are split into multiple *tablets*"
+      ]
+    }
+  ]
+}

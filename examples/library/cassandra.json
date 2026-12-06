@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "title": "Apache Cassandra: a database with no master",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Apache_Cassandra"
+  },
+  "theme": {
+    "accent": "#2DD4BF"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Facebook built it for inbox search, then open-sourced it in 2008. So why is Cassandra so hard to knock over?",
+      "data": {
+        "headline": "A database with no master to lose",
+        "kicker": "Apache Cassandra"
+      },
+      "source_quotes": [
+        "developed Cassandra at Facebook to support the inbox search functionality",
+        "Facebook released Cassandra as open-source software on Google Code in July 2008."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "It's a mashup of two famous designs. From Amazon's Dynamo, masterless replication that runs asynchronously, even across data centers. From Google's Bigtable, the wide-column storage model.",
+      "data": {
+        "top": {
+          "title": "From Dynamo",
+          "badge": "neutral",
+          "points": [
+            "Masterless replication",
+            "Asynchronous copies",
+            "Spans data centers"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "From Bigtable",
+          "badge": "neutral",
+          "points": [
+            "Storage engine model",
+            "Wide, sparse columns"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "asynchronous and masterless replication",
+        "incorporates Amazon's Dynamo distributed storage and replication techniques, combined with Google's Bigtable data storage engine model"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "flow_diagram",
+      "narration": "Every node does the same job, so nothing's a single point of failure. Nodes gossip about who's up. Seed nodes bootstrap the cluster. Go quiet, and peers convict you until your heartbeat returns.",
+      "data": {
+        "layout": "ring",
+        "nodes": [
+          {
+            "id": "seed",
+            "label": "Seed node",
+            "kind": "server"
+          },
+          {
+            "id": "b",
+            "label": "Node B",
+            "kind": "server"
+          },
+          {
+            "id": "c",
+            "label": "Node C",
+            "kind": "server"
+          },
+          {
+            "id": "d",
+            "label": "Node D",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "seed",
+            "to": "b"
+          },
+          {
+            "from": "b",
+            "to": "c"
+          },
+          {
+            "from": "c",
+            "to": "d"
+          },
+          {
+            "from": "d",
+            "to": "seed"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "b",
+              "c",
+              "d"
+            ],
+            "cue": "gossip",
+            "label": "who's up"
+          },
+          {
+            "path": [
+              "seed",
+              "b"
+            ],
+            "cue": "bootstrap",
+            "label": "join"
+          },
+          {
+            "path": [
+              "c",
+              "d"
+            ],
+            "cue": "convict",
+            "label": "D silent?"
+          }
+        ]
+      },
+      "source_quotes": [
+        "all nodes perform identical functions, eliminating single points of failure",
+        "peer-to-peer gossip protocol for cluster communication",
+        "it is \"convicted\" and removed from write operations"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "What if a replica's offline when you write? The coordinator keeps the write as a hint. Once the node's back, the hint's forwarded. A restart alone won't trigger a rebalance.",
+      "data": {
+        "actors": [
+          {
+            "id": "client",
+            "label": "Client",
+            "icon": "user"
+          },
+          {
+            "id": "coord",
+            "label": "Coordinator",
+            "icon": "server"
+          },
+          {
+            "id": "rep",
+            "label": "Replica",
+            "icon": "database"
+          }
+        ],
+        "messages": [
+          {
+            "from": "client",
+            "to": "coord",
+            "label": "write",
+            "cue": "write"
+          },
+          {
+            "from": "coord",
+            "to": "rep",
+            "label": "offline: keep hint",
+            "cue": "hint",
+            "dashed": true
+          },
+          {
+            "from": "rep",
+            "to": "coord",
+            "label": "back online",
+            "cue": "back",
+            "dashed": true
+          },
+          {
+            "from": "coord",
+            "to": "rep",
+            "label": "forward hint",
+            "cue": "forwarded"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the coordinator node temporarily stores the write data as a \"hint.\"",
+        "preventing temporary communication failures or restarts from triggering unnecessary data rebalancing"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "Writes only append, so they're cheap. Each lands in a commit log and an in-memory memtable. Full memtables flush to immutable SSTables, and compaction merges them, clearing tombstones. The LSM tree again.",
+      "data": {
+        "stages": [
+          {
+            "label": "Commit log",
+            "detail": "write-ahead, for durability",
+            "icon": "file",
+            "cue": "commit"
+          },
+          {
+            "label": "Memtable",
+            "detail": "in memory, sorted by key",
+            "icon": "cpu",
+            "cue": "memtable"
+          },
+          {
+            "label": "SSTable",
+            "detail": "immutable file on disk",
+            "icon": "storage",
+            "cue": "SSTables"
+          },
+          {
+            "label": "Compaction",
+            "detail": "merge, drop tombstones",
+            "icon": "tool",
+            "cue": "compaction"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The write is recorded in the commit log and added to the Memtable",
+        "Immutable files containing data flushed from Memtables",
+        "Remove deleted row tombstones"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "The catch? It favors availability over consistency, and skips joins and ad hoc aggregations.",
+      "data": {
+        "takeaway": "Cassandra trades strict consistency for availability: identical peers, gossip, hinted handoff and append-only writes keep it up and fast."
+      },
+      "source_quotes": [
+        "emphasizing availability and partition tolerance over consistency",
+        "does not support advanced query patterns such as multi-table JOINs, ad hoc aggregations"
+      ]
+    }
+  ]
+}

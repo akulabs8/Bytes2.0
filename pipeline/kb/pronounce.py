@@ -207,6 +207,15 @@ PRONUNCIATIONS: dict[str, str] = {
     "rodeh": "roh deh",
     "amdahl": "am dahl",
     "epoll": "ee poll",
+    "zab": "zab",
+    "sstables": "S S tables",
+    "sstable": "S S table",
+    "memtable": "mem table",
+    "memtables": "mem tables",
+    "namenode": "name node",
+    "datanode": "data node",
+    "datanodes": "data nodes",
+    "hbase": "H base",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

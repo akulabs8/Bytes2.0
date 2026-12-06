@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "title": "Apache ZooKeeper: a small tree that coordinates clusters",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Apache_ZooKeeper"
+  },
+  "theme": {
+    "accent": "#2DD4BF"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Every distributed system needs one place where its machines agree on shared state, like config. That's ZooKeeper's whole job. So how does one small service keep a big cluster in line?",
+      "data": {
+        "headline": "The tiny tree that coordinates clusters",
+        "kicker": "Apache ZooKeeper"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "Picture a little file system. Data sits in nodes arranged as a tree, and clients read and write them. On that, you build shared configuration, synchronization, and a naming registry.",
+      "data": {
+        "layers": [
+          {
+            "label": "A tree of znodes",
+            "note": "paths, like a file system",
+            "cue": "tree"
+          },
+          {
+            "label": "Configuration",
+            "note": "one shared source of truth",
+            "cue": "configuration"
+          },
+          {
+            "label": "Synchronization",
+            "note": "processes coordinate safely",
+            "cue": "synchronization"
+          },
+          {
+            "label": "Naming registry",
+            "note": "find services by name",
+            "cue": "naming"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a hierarchical name space, like a file system",
+        "distributed configuration service, synchronization service, and naming registry"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "It runs on a replicated set of servers called an ensemble. Each keeps the entire tree in memory, backed by a transaction log and snapshots on disk. Your client holds a TCP connection for requests, heartbeats and watch events.",
+      "data": {
+        "components": [
+          {
+            "id": "s1",
+            "label": "Server 1",
+            "icon": "server",
+            "group": "Ensemble"
+          },
+          {
+            "id": "s2",
+            "label": "Server 2",
+            "icon": "server",
+            "group": "Ensemble"
+          },
+          {
+            "id": "s3",
+            "label": "Server 3",
+            "icon": "server",
+            "group": "Ensemble"
+          },
+          {
+            "id": "c",
+            "label": "Client",
+            "icon": "user"
+          }
+        ],
+        "links": [
+          {
+            "from": "c",
+            "to": "s1",
+            "label": "TCP session"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "cue": "ensemble",
+            "caption": "Replicated servers"
+          },
+          {
+            "focus": [
+              "s1"
+            ],
+            "cue": "memory",
+            "caption": "Whole tree in RAM + log"
+          },
+          {
+            "focus": [
+              "c",
+              "s1"
+            ],
+            "cue": "TCP",
+            "caption": "One connection per client"
+          },
+          {
+            "focus": [
+              "c"
+            ],
+            "cue": "watch",
+            "caption": "Watch events pushed back"
+          }
+        ]
+      },
+      "source_quotes": [
+        "an in-memory database containing the entire data tree",
+        "transaction log and snapshots stored persistently",
+        "receives responses and watch events"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "Writes are where it gets strict. ZooKeeper works as an atomic broadcast system. Its ZAB protocol puts every update into one total order, and every server sees that same order. And it shines when reads far outnumber writes.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "c",
+            "label": "Client",
+            "kind": "client"
+          },
+          {
+            "id": "zab",
+            "label": "ZAB",
+            "kind": "service"
+          },
+          {
+            "id": "a",
+            "label": "Server 1",
+            "kind": "server"
+          },
+          {
+            "id": "b",
+            "label": "Server 2",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "c",
+            "to": "zab",
+            "label": "update"
+          },
+          {
+            "from": "zab",
+            "to": "a"
+          },
+          {
+            "from": "zab",
+            "to": "b"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "c",
+              "zab"
+            ],
+            "cue": "Writes",
+            "label": "write"
+          },
+          {
+            "path": [
+              "zab",
+              "a"
+            ],
+            "cue": "ZAB",
+            "label": "#1, #2, #3"
+          },
+          {
+            "path": [
+              "zab",
+              "b"
+            ],
+            "cue": "same",
+            "label": "same order"
+          }
+        ]
+      },
+      "source_quotes": [
+        "updates are totally ordered",
+        "ZooKeeper Atomic Broadcast (ZAB) protocol is the core",
+        "especially fast in \"read-dominant\" workloads"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "takeaway_card",
+      "narration": "It's modeled on Google's Chubby lock service, and it's the same deal: a small, replicated tree that a whole cluster trusts for shared state.",
+      "data": {
+        "takeaway": "ZooKeeper is a small, replicated tree of data with totally ordered writes, so a whole cluster can agree on shared state."
+      },
+      "source_quotes": [
+        "modeled after Google's Chubby lock service"
+      ]
+    }
+  ]
+}
