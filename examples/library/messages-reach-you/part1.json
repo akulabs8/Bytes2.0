@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "title": "SMTP: how email hops between servers",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Simple_Mail_Transfer_Protocol"
+  },
+  "theme": {
+    "accent": "#E879F9"
+  },
+  "series": {
+    "id": "messages-reach-you",
+    "title": "How Messages Reach You",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "You hit send, and your email hops across servers you've never heard of. The protocol behind it dates to 1981.",
+      "data": {
+        "headline": "What really happens after you hit send?",
+        "kicker": "SMTP"
+      },
+      "source_quotes": [
+        "In November 1981, Postel published RFC 788 \"Simple Mail Transfer Protocol\"."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "Your mail app submits the message to your provider on port 587. That server asks DNS for the recipient domain's MX record, connects to that server, and hands over. A delivery agent files it in a mailbox.",
+      "data": {
+        "stages": [
+          {
+            "label": "Submit",
+            "detail": "mail app to provider, port 587",
+            "icon": "phone",
+            "cue": "submits"
+          },
+          {
+            "label": "MX lookup",
+            "detail": "DNS names the recipient's server",
+            "icon": "search",
+            "cue": "MX"
+          },
+          {
+            "label": "Relay",
+            "detail": "server to server, port 25",
+            "icon": "server",
+            "cue": "connects"
+          },
+          {
+            "label": "Deliver",
+            "detail": "delivery agent writes the mailbox",
+            "icon": "database",
+            "cue": "mailbox"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The boundary MTA uses DNS to look up the MX (mail exchanger) record for the recipient's domain",
+        "Communication between mail servers generally uses the standard TCP port 25 designated for SMTP.",
+        "it hands it to a mail delivery agent (MDA) for local delivery"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "The handoff is plain text. Say hello, name the sender with MAIL FROM, each recipient with RCPT TO, then DATA, ending on a lone dot. Replies are codes: 250 means okay.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Sender",
+            "icon": "server"
+          },
+          {
+            "id": "s",
+            "label": "Receiver",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "s",
+            "label": "HELO",
+            "cue": "hello"
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "MAIL FROM",
+            "cue": "sender"
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "RCPT TO",
+            "cue": "recipient"
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "DATA ... .",
+            "cue": "DATA"
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "250 OK: queued",
+            "cue": "250",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "An *SMTP transaction* consists of three command/reply sequences:",
+        "This sequence consists of a new-line (`<CR><LF>`), a single full stop (`.`)",
+        "Each successful reception and execution of a command is acknowledged by the server with a result code"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "Codes starting with two mean yes. Five means permanent failure: bounce it to the sender. Four is temporary, so a good server queues it and retries.",
+      "data": {
+        "layers": [
+          {
+            "label": "2xx: accepted",
+            "note": "positive reply, carry on",
+            "cue": "yes"
+          },
+          {
+            "label": "5xx: rejected",
+            "note": "permanent, send a bounce",
+            "cue": "permanent"
+          },
+          {
+            "label": "4xx: try again",
+            "note": "transient, queue and retry",
+            "cue": "temporary"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Negative replies can be permanent (5xx codes) or transient (4xx codes).",
+        "A **reject** is a permanent failure and the client should send a bounce message",
+        "Fully capable SMTP servers maintain queues of messages for retrying message transmissions that resulted in transient failures."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "Early SMTP had no logins, so every server relayed anyone's mail. In 1998, 55% were open relays. By 2002, under 1%. Now clients sign in first.",
+      "data": {
+        "value": "55%",
+        "label": "of mail servers were open relays, 1998",
+        "bars": [
+          {
+            "label": "1998",
+            "value": 55,
+            "display": "55%"
+          },
+          {
+            "label": "2002",
+            "value": 1,
+            "display": "<1%"
+          }
+        ]
+      },
+      "source_quotes": [
+        "by design every SMTP server was an open mail relay",
+        "55% of mail servers were open relays in 1998",
+        "Modern SMTP servers typically require authentication of clients by credentials before allowing access"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So mail gets pushed hop by hop, and each hop owns it until it's passed on. Next: chat that can't wait.",
+      "data": {
+        "takeaway": "SMTP pushes mail hop by hop: find the MX server, hand off with plain commands, and each hop owns delivery.",
+        "next": "Part 2: instant messaging with XMPP"
+      },
+      "source_quotes": [
+        "each hop is a formal handoff of responsibility for the message"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "title": "WebRTC: browsers that call each other directly",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/WebRTC"
+  },
+  "theme": {
+    "accent": "#E879F9"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A video call in a browser tab, no plugin, no app. How do two browsers talk straight to each other?",
+      "data": {
+        "headline": "Two browsers, talking directly",
+        "kicker": "WebRTC"
+      },
+      "source_quotes": [
+        "eliminating the need to install plugins or download native apps"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "It's mostly three JavaScript APIs. One grabs your camera and mic. The peer connection carries the call: codecs, security, bandwidth. And a data channel sends any bytes, both ways.",
+      "data": {
+        "layers": [
+          {
+            "label": "getUserMedia",
+            "note": "camera and microphone",
+            "cue": "camera"
+          },
+          {
+            "label": "RTCPeerConnection",
+            "note": "codecs, security, bandwidth",
+            "cue": "call"
+          },
+          {
+            "label": "RTCDataChannel",
+            "note": "arbitrary data, both directions",
+            "cue": "bytes"
+          }
+        ]
+      },
+      "source_quotes": [
+        "acquires the audio and video media (e.g., by accessing a device's camera and microphone)",
+        "It performs signal processing, codec handling, peer-to-peer communication, security, and bandwidth management.",
+        "allows bidirectional communication of arbitrary data between peers"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "The catch? WebRTC won't tell peers how to find each other. That signaling is your job, often via a server. Then ICE works around NATs, and media flows browser to browser.",
+      "data": {
+        "components": [
+          {
+            "id": "sig",
+            "label": "Signaling",
+            "icon": "server"
+          },
+          {
+            "id": "a",
+            "label": "Browser A",
+            "icon": "browser"
+          },
+          {
+            "id": "b",
+            "label": "Browser B",
+            "icon": "browser"
+          }
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "sig",
+            "label": "find peer",
+            "dashed": true
+          },
+          {
+            "from": "sig",
+            "to": "b",
+            "label": "find peer",
+            "dashed": true
+          },
+          {
+            "from": "a",
+            "to": "b",
+            "label": "media, direct"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "sig"
+            ],
+            "cue": "signaling",
+            "caption": "Signaling: app's choice"
+          },
+          {
+            "focus": [
+              "a",
+              "b"
+            ],
+            "cue": "ICE",
+            "caption": "ICE gets past NATs"
+          },
+          {
+            "focus": [
+              "a",
+              "b"
+            ],
+            "cue": "flows",
+            "caption": "Media goes peer to peer"
+          }
+        ]
+      },
+      "source_quotes": [
+        "discovering peers to connect to and determine how to establish connections among them",
+        "Signaling may depend on one or more servers.",
+        "ICE, STUN and TURN are the NAT traversal techniques used to connect to remote peers."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "timeline",
+      "narration": "Its roots? In 2010, Google bought GIPS, a voice and video company. In 2011 it released WebRTC as open source. By 2021 it was a W3C Recommendation.",
+      "data": {
+        "events": [
+          {
+            "time": "2010",
+            "label": "Google buys GIPS",
+            "cue": "bought"
+          },
+          {
+            "time": "2011",
+            "label": "WebRTC released as open source",
+            "cue": "released"
+          },
+          {
+            "time": "2021",
+            "label": "W3C Recommendation",
+            "cue": "Recommendation"
+          }
+        ]
+      },
+      "source_quotes": [
+        "In May 2010, Google bought Global IP Solutions or GIPS",
+        "In May 2011, Google released an open-source project for browser-based real-time communication known as WebRTC.",
+        "In January 2021, the WebRTC 1.0 specification transitioned from Candidate Recommendation to Recommendation."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Going direct helps beyond calls: browsers can send files to each other, with no server hosting. The flip side? It can leak your real IP, even through a VPN. And it won't run over Tor.",
+      "data": {
+        "top": {
+          "title": "Direct wins",
+          "badge": "optimized",
+          "points": [
+            "Calls with no plugin",
+            "Files sent browser to browser"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Watch out",
+          "badge": "bottleneck",
+          "points": [
+            "Can leak your real IP",
+            "Can't tunnel over Tor"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "WebRTC allows browsers to stream files directly to one another, reducing or entirely removing the need for server-side file hosting.",
+        "compromised the security of VPN tunnels by exposing a user's true IP address",
+        "WebRTC cannot be tunneled over Tor because Tor doesn't support UDP"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So WebRTC gives you media and a direct pipe. Figuring out who to connect to? That part's still yours.",
+      "data": {
+        "takeaway": "WebRTC gives browsers media capture, a peer connection and a data channel; finding the other peer is your app's job.",
+        "next": null
+      },
+      "source_quotes": [
+        "Applications use Interactive Connectivity Establishment for connections and are responsible for managing sessions"
+      ]
+    }
+  ]
+}

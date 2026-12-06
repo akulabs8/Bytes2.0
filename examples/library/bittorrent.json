@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "title": "BitTorrent: everyone who downloads also uploads",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/BitTorrent"
+  },
+  "theme": {
+    "accent": "#E879F9"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "One big file, one server, a waiting crowd. What if everyone downloading also helped send it? That's BitTorrent's 2001 idea.",
+      "data": {
+        "headline": "What if every downloader also uploaded?",
+        "kicker": "BitTorrent"
+      },
+      "source_quotes": [
+        "designed the protocol in April 2001 with the idea of speeding up download time by enabling files to be downloaded from many sources"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "It starts with a small torrent file: names, sizes, a hash per piece. A tracker lists peers in the swarm. Your client requests pieces, checks each hash, and once complete, becomes a seed.",
+      "data": {
+        "stages": [
+          {
+            "label": "Torrent file",
+            "detail": "names, sizes, piece hashes",
+            "icon": "file",
+            "cue": "torrent"
+          },
+          {
+            "label": "Find peers",
+            "detail": "tracker returns the swarm",
+            "icon": "search",
+            "cue": "tracker"
+          },
+          {
+            "label": "Fetch pieces",
+            "detail": "many peers at once",
+            "icon": "network",
+            "cue": "requests"
+          },
+          {
+            "label": "Verify",
+            "detail": "hash catches any tampering",
+            "icon": "shield",
+            "cue": "checks"
+          },
+          {
+            "label": "Seed",
+            "detail": "complete copy, now uploading",
+            "icon": "check",
+            "cue": "seed"
+          }
+        ]
+      },
+      "source_quotes": [
+        "This file contains metadata about the files to be shared, including file names, sizes, and piece length",
+        "from which it receives a list of seeds and peers currently transferring pieces of the file(s)",
+        "Once a peer completed a download of the complete file, it could in turn function as a seed."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "flow_diagram",
+      "narration": "The trick: the file's cut into equal pieces, and once you hold one, you can serve it. The seed might send a single copy while the swarm spreads the rest.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "seed",
+            "label": "Seed",
+            "kind": "server"
+          },
+          {
+            "id": "a",
+            "label": "Peer A",
+            "kind": "client"
+          },
+          {
+            "id": "b",
+            "label": "Peer B",
+            "kind": "client"
+          },
+          {
+            "id": "c",
+            "label": "Peer C",
+            "kind": "client"
+          }
+        ],
+        "edges": [
+          {
+            "from": "seed",
+            "to": "a",
+            "label": "piece 1"
+          },
+          {
+            "from": "a",
+            "to": "b",
+            "label": "piece 1"
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": "piece 1"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "seed",
+              "a"
+            ],
+            "cue": "pieces",
+            "label": "piece"
+          },
+          {
+            "path": [
+              "a",
+              "b"
+            ],
+            "cue": "serve",
+            "label": "A serves it"
+          },
+          {
+            "path": [
+              "b",
+              "c"
+            ],
+            "cue": "spreads",
+            "label": "swarm spreads"
+          }
+        ]
+      },
+      "source_quotes": [
+        "As each peer receives a new piece of the file, it becomes a source (of that piece) for other peers",
+        "it is entirely possible for the seed to send only a single copy of the file itself"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "A normal download is one connection, one machine, bytes in order. BitTorrent sends many small requests to many peers, often rarest first. It survives flash crowds, but starts slower.",
+      "data": {
+        "top": {
+          "title": "Swarm",
+          "badge": "optimized",
+          "points": [
+            "Many peers, small requests",
+            "Often rarest first",
+            "Handles flash crowds"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "One server",
+          "badge": "bottleneck",
+          "points": [
+            "One TCP connection",
+            "Bytes in order",
+            "Fast start, easy overload"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "BitTorrent makes many small data requests over different IP connections to different machines",
+        "server-client downloading is typically made via a single TCP connection to a single machine",
+        "downloads can take time to rise to full speed because it may take time for enough peer connections to be established"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "sequence",
+      "narration": "Who gets your upload? Peers that send data back: tit for tat. But newcomers have nothing to trade, so some bandwidth goes to random peers, which also finds better partners.",
+      "data": {
+        "actors": [
+          {
+            "id": "you",
+            "label": "You",
+            "icon": "user"
+          },
+          {
+            "id": "p",
+            "label": "Partner",
+            "icon": "user"
+          },
+          {
+            "id": "n",
+            "label": "Newcomer",
+            "icon": "user"
+          }
+        ],
+        "messages": [
+          {
+            "from": "you",
+            "to": "p",
+            "label": "piece",
+            "cue": "upload"
+          },
+          {
+            "from": "p",
+            "to": "you",
+            "label": "piece back",
+            "cue": "back",
+            "dashed": true
+          },
+          {
+            "from": "you",
+            "to": "n",
+            "label": "free piece",
+            "cue": "random"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Clients may prefer to send data to peers that send data back to them (a \"tit for tat\" exchange scheme)",
+        "newly joined peers are unable to receive any data because they do not have any pieces yet to trade themselves",
+        "the client reserves a portion of its available bandwidth for sending pieces to random peers"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So the more people want a file, the more sources it has. Demand becomes capacity.",
+      "data": {
+        "takeaway": "BitTorrent splits a file into hashed pieces, and every downloader serves what it has, so demand adds capacity.",
+        "next": null
+      },
+      "source_quotes": [
+        "As more peers join the swarm, the likelihood of a successful download by any particular node increases."
+      ]
+    }
+  ]
+}

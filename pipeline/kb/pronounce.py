@@ -233,6 +233,16 @@ PRONUNCIATIONS: dict[str, str] = {
     "avro": "av roh",
     "x86": "x eighty six",
     "ecma": "eck ma",
+    "smtp": "S M T P",
+    "xmpp": "X M P P",
+    "helo": "hello",
+    "rcpt": "R C P T",
+    "jid": "J I D",
+    "sasl": "sazz ul",
+    "webrtc": "web R T C",
+    "dht": "D H T",
+    "dhts": "D H Ts",
+    "gnutella": "nuh tell uh",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

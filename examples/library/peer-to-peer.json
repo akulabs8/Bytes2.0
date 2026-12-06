@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "title": "Peer-to-peer: a network where everyone serves",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Peer-to-peer"
+  },
+  "theme": {
+    "accent": "#E879F9"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Normally a server gives and you take. In peer-to-peer, every machine does both. So how does a network run with nobody in charge?",
+      "data": {
+        "headline": "A network where everyone is the server",
+        "kicker": "Peer-to-peer"
+      },
+      "source_quotes": [
+        "participants act as both resource provider and resource requesters"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "With one central server, every new client brings demand but no resources, and if the server dies, everything does. In peer-to-peer, each newcomer adds capacity, and one broken peer doesn't sink the network.",
+      "data": {
+        "top": {
+          "title": "Client-server",
+          "badge": "bottleneck",
+          "points": [
+            "Clients bring only demand",
+            "Server down, all down"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Peer-to-peer",
+          "badge": "optimized",
+          "points": [
+            "Each peer adds capacity",
+            "No single point of failure"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "clients share only their demands with the system, but not their resources",
+        "if the central server fails, the entire network is taken down",
+        "As nodes arrive and demand on the system increases, the total capacity of the system also increases"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "Peers build a virtual overlay on the real network. Each logical link is a path through the internet below. It's how peers discover each other and index what's shared.",
+      "data": {
+        "components": [
+          {
+            "id": "a",
+            "label": "Peer A",
+            "icon": "user",
+            "group": "Overlay"
+          },
+          {
+            "id": "b",
+            "label": "Peer B",
+            "icon": "user",
+            "group": "Overlay"
+          },
+          {
+            "id": "c",
+            "label": "Peer C",
+            "icon": "user",
+            "group": "Overlay"
+          },
+          {
+            "id": "net",
+            "label": "TCP/IP network",
+            "icon": "cloud"
+          }
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "b",
+            "label": "logical link"
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": "logical link"
+          },
+          {
+            "from": "a",
+            "to": "net",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "net",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "a",
+              "b",
+              "c"
+            ],
+            "cue": "overlay",
+            "caption": "Virtual overlay of peers"
+          },
+          {
+            "focus": [
+              "net"
+            ],
+            "cue": "path",
+            "caption": "Links ride the real network"
+          },
+          {
+            "focus": [
+              "a",
+              "b",
+              "c"
+            ],
+            "cue": "discover",
+            "caption": "Discovery and indexing"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Peer-to-peer networks generally implement some form of virtual overlay network on top of the physical network topology",
+        "each of which corresponds to a path through the underlying physical network",
+        "Overlays are used for indexing and peer discovery"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "The big choice is wiring. Unstructured links are random, so searches flood the network. Structured overlays, usually DHTs, find even rare data. Hybrids keep a server to help peers meet.",
+      "data": {
+        "layers": [
+          {
+            "label": "Unstructured",
+            "note": "random links, flooded searches",
+            "cue": "Unstructured"
+          },
+          {
+            "label": "Structured (DHT)",
+            "note": "finds even rare data",
+            "cue": "Structured"
+          },
+          {
+            "label": "Hybrid",
+            "note": "server helps peers find each other",
+            "cue": "Hybrids"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the search query must be flooded through the network to find as many peers as possible that share the data",
+        "search the network for a file/resource, even if the resource is extremely rare",
+        "A common hybrid model is to have a central server that helps peers find each other."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "It works at scale. Windows 10 spreads its updates between users' PCs, locally or across the internet. Microsoft reported that cut internet bandwidth use by 30 to 50%.",
+      "data": {
+        "value": "30-50%",
+        "label": "less internet bandwidth for Windows updates",
+        "bars": []
+      },
+      "source_quotes": [
+        "uses a proprietary peer-to-peer technology called \"Delivery Optimization\" to deploy operating system updates",
+        "this led to a 30%-50% reduction in Internet bandwidth usage"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So every node gives as well as takes. The catch? Freeloaders, who use what others share but never share back.",
+      "data": {
+        "takeaway": "In peer-to-peer, every node both serves and requests, so capacity grows with users and no single failure stops it.",
+        "next": null
+      },
+      "source_quotes": [
+        "who utilize resources shared by other nodes, but who do not share anything themselves"
+      ]
+    }
+  ]
+}

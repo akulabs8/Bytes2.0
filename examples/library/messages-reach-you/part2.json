@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "title": "XMPP: chat that federates like email",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/XMPP"
+  },
+  "theme": {
+    "accent": "#E879F9"
+  },
+  "series": {
+    "id": "messages-reach-you",
+    "title": "How Messages Reach You",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Email can wait in a queue. Chat can't. So how does XMPP, first called Jabber, deliver in near real time with no single company in the middle?",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "How Messages Reach You",
+        "heading": "Chat that federates like email",
+        "recap": [
+          "Your app submits mail to your server",
+          "An MX lookup finds the next server",
+          "Each hop takes responsibility"
+        ]
+      },
+      "source_quotes": [
+        "originally named **Jabber**",
+        "it enables the near-real-time exchange of structured data between two or more network entities"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "It's built like email: anyone can run a server, and none is in charge. Alice's client talks to her server. For Charles on another domain, her server links to his, which delivers it.",
+      "data": {
+        "components": [
+          {
+            "id": "a",
+            "label": "Alice",
+            "icon": "user",
+            "group": "example.com"
+          },
+          {
+            "id": "sa",
+            "label": "Server A",
+            "icon": "server",
+            "group": "example.com"
+          },
+          {
+            "id": "sb",
+            "label": "Server B",
+            "icon": "server",
+            "group": "example.net"
+          },
+          {
+            "id": "c",
+            "label": "Charles",
+            "icon": "user",
+            "group": "example.net"
+          }
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "sa",
+            "label": "port 5222"
+          },
+          {
+            "from": "sa",
+            "to": "sb",
+            "label": "port 5269"
+          },
+          {
+            "from": "sb",
+            "to": "c",
+            "label": "deliver"
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "a",
+              "sa"
+            ],
+            "cue": "client",
+            "caption": "Client to own server: 5222"
+          },
+          {
+            "focus": [
+              "sa",
+              "sb"
+            ],
+            "cue": "domain",
+            "caption": "Server to server: 5269"
+          },
+          {
+            "focus": [
+              "sb",
+              "c"
+            ],
+            "cue": "delivers",
+            "caption": "Delivered or held"
+          }
+        ]
+      },
+      "source_quotes": [
+        "anyone can run their own XMPP server and there is no central master server",
+        "The XMPP client communicates with the server over a TLS-encrypted TCP stream on port 5222.",
+        "XMPP servers communicate with each other over a TLS-encrypted TCP stream on port 5269."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "Addresses look like email: a username, then the server's domain. Add a resource, like slash mobile, to target one device. Otherwise, the device with the highest priority wins.",
+      "data": {
+        "layers": [
+          {
+            "label": "alice",
+            "note": "the username",
+            "cue": "username"
+          },
+          {
+            "label": "@example.com",
+            "note": "server she's registered with",
+            "cue": "domain"
+          },
+          {
+            "label": "/mobile",
+            "note": "resource: one specific device",
+            "cue": "resource"
+          },
+          {
+            "label": "Priority",
+            "note": "bare address picks highest number",
+            "cue": "priority"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The JID is structured like an email address with a username and a domain name",
+        "A resource identifies a particular client belonging to the user",
+        "The highest priority is the one with largest numerical value."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "What if Beth's offline? Her server holds the message, Alice sees she's away, and Beth gets it later. After that, each side hears the other's status changes. That's presence.",
+      "data": {
+        "actors": [
+          {
+            "id": "a",
+            "label": "Alice",
+            "icon": "user"
+          },
+          {
+            "id": "s",
+            "label": "Server",
+            "icon": "server"
+          },
+          {
+            "id": "b",
+            "label": "Beth",
+            "icon": "phone"
+          }
+        ],
+        "messages": [
+          {
+            "from": "a",
+            "to": "s",
+            "label": "message for Beth",
+            "cue": "holds"
+          },
+          {
+            "from": "s",
+            "to": "a",
+            "label": "Beth is offline",
+            "cue": "away",
+            "dashed": true
+          },
+          {
+            "from": "s",
+            "to": "b",
+            "label": "held, sent later",
+            "cue": "later"
+          },
+          {
+            "from": "s",
+            "to": "a",
+            "label": "presence update",
+            "cue": "status",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "If Beth is online, the server delivers the message instantly, otherwise it will be held for delivery later.",
+        "If Beth is offline, this status is visible to Alice.",
+        "each party is subsequently informed of changes to the other's status"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Login and encryption are built in, and it can ride HTTP past firewalls. The catch? XML is text, so it's chattier than binary, and big files go out of band.",
+      "data": {
+        "top": {
+          "title": "Built in",
+          "badge": "optimized",
+          "points": [
+            "SASL login, TLS encryption",
+            "HTTP fallback past firewalls"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Costs",
+          "badge": "bottleneck",
+          "points": [
+            "Text XML adds overhead",
+            "Binary must be base64",
+            "Big files go out-of-band"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "secure authentication (SASL) and point-to-point encryption (TLS) have been built into the core XMPP specifications",
+        "normal XMPP has a higher network overhead compared to purely binary solutions",
+        "any significant amount of binary data (e.g., file transfers) is best transmitted out-of-band"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So XMPP takes email's shape, federated servers and readable addresses, and makes it live, with presence on top.",
+      "data": {
+        "takeaway": "XMPP routes chat like email, through servers anyone can run, but delivers instantly and shows who's online.",
+        "next": null
+      },
+      "source_quotes": [
+        "The architecture of the XMPP network is similar to email"
+      ]
+    }
+  ]
+}

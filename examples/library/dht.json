@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "title": "Distributed hash tables: lookups with no central index",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Distributed_hash_table"
+  },
+  "theme": {
+    "accent": "#E879F9"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A hash table spread over millions of machines, and nobody keeps the master list. So how does any node find a key?",
+      "data": {
+        "headline": "Find any key without a central index",
+        "kicker": "Distributed hash tables"
+      },
+      "source_quotes": [
+        "any participating node can efficiently retrieve the value associated with a given key"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "timeline",
+      "narration": "Early file sharing tried two extremes. Napster had one central index, an easy target. Gnutella flooded every search to every machine. DHTs wanted both: no center, guaranteed results.",
+      "data": {
+        "events": [
+          {
+            "time": "Napster",
+            "label": "One central index server",
+            "cue": "Napster"
+          },
+          {
+            "time": "Gnutella",
+            "label": "Every search hits everyone",
+            "cue": "Gnutella"
+          },
+          {
+            "time": "DHTs",
+            "label": "Decentralized and guaranteed",
+            "cue": "DHTs"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Napster, the first large-scale P2P content delivery system, required a central index server",
+        "each search would result in a message being broadcast to every machine in the network",
+        "to attain both the decentralization of Freenet and Gnutella, and the efficiency and guaranteed results of Napster"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "To store a file, hash its name with SHA-1 into a 160-bit key and send a put to any node. It's passed node to node until it reaches the key's owner. A get takes the same route.",
+      "data": {
+        "stages": [
+          {
+            "label": "Hash the name",
+            "detail": "SHA-1 gives a 160-bit key",
+            "icon": "code",
+            "cue": "Hash"
+          },
+          {
+            "label": "put(k, data)",
+            "detail": "sent to any node",
+            "icon": "network",
+            "cue": "put"
+          },
+          {
+            "label": "Forward",
+            "detail": "node to node, overlay hops",
+            "icon": "server",
+            "cue": "passed"
+          },
+          {
+            "label": "Owner stores",
+            "detail": "the one node for k",
+            "icon": "database",
+            "cue": "owner"
+          },
+          {
+            "label": "get(k)",
+            "detail": "same hash, same route",
+            "icon": "search",
+            "cue": "get"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the SHA-1 hash of filename is generated, producing a 160-bit key k",
+        "The message is forwarded from node to node through the overlay network until it reaches the single node responsible for key k",
+        "Any other client can then retrieve the contents of the file by again hashing filename"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "How does it find the way? Each node knows just a few neighbors, and at every hop it picks the one with the nearest ID. When nobody's nearer, you've arrived.",
+      "data": {
+        "layout": "ring",
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "Start node",
+            "kind": "client"
+          },
+          {
+            "id": "n2",
+            "label": "Node 2",
+            "kind": "service"
+          },
+          {
+            "id": "n3",
+            "label": "Node 3",
+            "kind": "service"
+          },
+          {
+            "id": "n4",
+            "label": "Node 4",
+            "kind": "service"
+          },
+          {
+            "id": "own",
+            "label": "Owner of k",
+            "kind": "key"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n1",
+            "to": "n3",
+            "label": "closer"
+          },
+          {
+            "from": "n3",
+            "to": "own",
+            "label": "closest"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "n1",
+              "n3"
+            ],
+            "cue": "picks",
+            "label": "closer to k"
+          },
+          {
+            "path": [
+              "n3",
+              "own"
+            ],
+            "cue": "arrived",
+            "label": "owner found"
+          }
+        ]
+      },
+      "source_quotes": [
+        "at each step, forward the message to the neighbor whose ID is closest to k",
+        "When there is no such neighbor, then we must have arrived at the closest node, which is the owner of k"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "Why does it scale? Each node tracks about log n peers, and a join or exit only moves neighboring keys. The catch: exact-match lookups only, no keyword search.",
+      "data": {
+        "value": "O(log n)",
+        "label": "peers each node usually coordinates with",
+        "bars": []
+      },
+      "source_quotes": [
+        "most commonly, O(log *n*) of the *n* participants",
+        "removal or addition of one node changes only the set of keys owned by the nodes with adjacent IDs",
+        "DHTs only directly support exact-match search, rather than keyword search"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So a DHT turns a crowd of peers into one lookup table. BitTorrent's trackerless mode runs on one.",
+      "data": {
+        "takeaway": "A DHT hashes each key to one owner node and routes there hop by hop, so nobody needs a central index.",
+        "next": null
+      },
+      "source_quotes": [
+        "Notable distributed networks that use DHTs include BitTorrent's distributed tracker"
+      ]
+    }
+  ]
+}
