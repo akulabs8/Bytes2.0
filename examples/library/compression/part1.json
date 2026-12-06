@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "title": "Huffman coding: short codes for common symbols",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Huffman_coding"
+  },
+  "theme": {
+    "accent": "#FB923C"
+  },
+  "series": {
+    "id": "compression",
+    "title": "Making Data Smaller",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "In 1951, an MIT student chose a term paper over a final exam. His answer still shrinks files today. Why should common letters cost fewer bits?",
+      "data": {
+        "headline": "Why common symbols get shorter codes",
+        "kicker": "Huffman coding"
+      },
+      "source_quotes": [
+        "given the choice of a term paper or a final exam",
+        "commonly used for lossless data compression"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "stat",
+      "narration": "Four symbols normally cost two bits each. Give the frequent ones shorter codes, and one example averages 1.85 bits. The theoretical floor's 1.74.",
+      "data": {
+        "value": "1.85",
+        "label": "bits per symbol, down from two",
+        "bars": [
+          {
+            "label": "Fixed width",
+            "value": 2,
+            "display": "2"
+          },
+          {
+            "label": "Huffman",
+            "value": 1.85,
+            "display": "1.85"
+          },
+          {
+            "label": "Entropy floor",
+            "value": 1.74,
+            "display": "1.74"
+          }
+        ]
+      },
+      "source_quotes": [
+        "represent a signal made of 4 symbols is by using 2 bits/symbol",
+        "the average length is lowered to 1.85 bits/symbol",
+        "the entropy of the source is 1.74 bits/symbol"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "It's greedy. Put every symbol in a priority queue by frequency. Pop the two rarest, join them under a node holding their sum, and push it back. Repeat until only the root's left.",
+      "data": {
+        "stages": [
+          {
+            "label": "Queue leaves",
+            "detail": "one per symbol, by weight",
+            "icon": "queue",
+            "cue": "queue"
+          },
+          {
+            "label": "Pop two rarest",
+            "detail": "lowest probability first",
+            "icon": "search",
+            "cue": "rarest"
+          },
+          {
+            "label": "Merge",
+            "detail": "new node, weights summed",
+            "icon": "graph",
+            "cue": "sum"
+          },
+          {
+            "label": "Repeat to root",
+            "detail": "one node left: the tree",
+            "icon": "check",
+            "cue": "root"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Create a leaf node for each symbol and add it to the priority queue.",
+        "Remove the two nodes of highest priority (lowest probability) from the queue",
+        "probability equal to the sum of the two nodes' probabilities"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "To decode, walk from the root: left is zero, right is one. No code starts another, so you need no separators. Hit a leaf, emit its symbol, start over.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "root",
+            "label": "Root",
+            "kind": "service"
+          },
+          {
+            "id": "inner",
+            "label": "Inner node",
+            "kind": "cache"
+          },
+          {
+            "id": "leaf",
+            "label": "Leaf",
+            "kind": "key"
+          },
+          {
+            "id": "out",
+            "label": "Output",
+            "kind": "database"
+          }
+        ],
+        "edges": [
+          {
+            "from": "root",
+            "to": "inner",
+            "label": "0"
+          },
+          {
+            "from": "inner",
+            "to": "leaf",
+            "label": "1"
+          },
+          {
+            "from": "leaf",
+            "to": "out",
+            "label": "symbol"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "root",
+              "inner",
+              "leaf"
+            ],
+            "cue": "walk",
+            "label": "0 1"
+          },
+          {
+            "path": [
+              "leaf",
+              "out"
+            ],
+            "cue": "emit",
+            "label": "symbol"
+          }
+        ]
+      },
+      "source_quotes": [
+        "bit '0' represents following the left child and bit '1' represents following the right child",
+        "the bit string representing some particular symbol is never a prefix of the bit string representing any other symbol"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Is it perfect? Coding one symbol at a time, it's optimal, and usually fast. But arithmetic coding often squeezes harder. And the decoder needs the tree too.",
+      "data": {
+        "top": {
+          "title": "Strengths",
+          "badge": "optimized",
+          "points": [
+            "Optimal symbol by symbol",
+            "Usually fast"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Costs",
+          "badge": "bottleneck",
+          "points": [
+            "Arithmetic coding can beat it",
+            "Decoder needs the tree"
+          ],
+          "metrics": [
+            {
+              "label": "Tree overhead",
+              "value": "2-320 B"
+            }
+          ]
+        }
+      },
+      "source_quotes": [
+        "optimal among methods encoding symbols separately",
+        "Other methods such as arithmetic coding often have better compression capability.",
+        "The overhead using such a method ranges from roughly 2 to 320 bytes"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So merge the rarest pair until one tree remains, then read the codes off it. Next up: reusing whole repeats.",
+      "data": {
+        "takeaway": "Keep merging the two rarest symbols into one tree, and the common ones end up with the shortest codes.",
+        "next": "Part 2: turn repeats into back-references"
+      },
+      "source_quotes": [
+        "more common symbols are generally represented using fewer bits than less common symbols"
+      ]
+    }
+  ]
+}

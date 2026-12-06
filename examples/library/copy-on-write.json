@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "title": "Copy-on-write: share until someone writes",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Copy-on-write"
+  },
+  "theme": {
+    "accent": "#FB923C"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Fork a process, and the child starts as a copy. Does the kernel duplicate all that memory? Not if it's smart.",
+      "data": {
+        "headline": "Don't copy until someone writes",
+        "kicker": "Copy-on-write"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "Here's the waste. A parent forks. The child usually changes nothing and immediately runs a new program, replacing its address space. A full copy would just be thrown away.",
+      "data": {
+        "actors": [
+          {
+            "id": "p",
+            "label": "Parent",
+            "icon": "cpu"
+          },
+          {
+            "id": "k",
+            "label": "Kernel",
+            "icon": "server"
+          },
+          {
+            "id": "c",
+            "label": "Child",
+            "icon": "cpu"
+          }
+        ],
+        "messages": [
+          {
+            "from": "p",
+            "to": "k",
+            "label": "fork()",
+            "cue": "forks",
+            "dashed": false
+          },
+          {
+            "from": "k",
+            "to": "c",
+            "label": "new process",
+            "cue": "child",
+            "dashed": false
+          },
+          {
+            "from": "c",
+            "to": "k",
+            "label": "run new program",
+            "cue": "program",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "the new process does not modify any memory and immediately executes a new process, replacing the address space entirely"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "So pages are shared instead, read-only, with a reference count. A write traps into the kernel, which copies the page and updates the page table. Then the write goes through.",
+      "data": {
+        "stages": [
+          {
+            "label": "Share read-only",
+            "detail": "pages counted by references",
+            "icon": "lock",
+            "cue": "shared"
+          },
+          {
+            "label": "Write traps",
+            "detail": "kernel intercepts the write",
+            "icon": "alert",
+            "cue": "traps"
+          },
+          {
+            "label": "Copy the page",
+            "detail": "skipped if one reference",
+            "icon": "file",
+            "cue": "copies"
+          },
+          {
+            "label": "Remap and write",
+            "detail": "page table points to copy",
+            "icon": "check",
+            "cue": "updates"
+          }
+        ]
+      },
+      "source_quotes": [
+        "marking certain pages of memory as read-only and keeping a count of the number of references to the page",
+        "the operating-system kernel intercepts the write attempt and allocates a new physical page"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "code_spotlight",
+      "narration": "Libraries do it too. Assign one C++ string to another, and they share a buffer. Append to y, and only then does it get its own. C++11 later banned this for strings.",
+      "data": {
+        "language": "cpp",
+        "filename": null,
+        "code": "std::string x(\"Hello\");\nstd::string y = x;\n// x and y share one buffer\ny += \", World!\";\n// y gets its own buffer now",
+        "highlights": [
+          {
+            "startLine": 2,
+            "endLine": 3,
+            "cue": "buffer",
+            "note": "Assignment shares the buffer"
+          },
+          {
+            "startLine": 4,
+            "endLine": 5,
+            "cue": "Append",
+            "note": "First write makes the copy"
+          }
+        ]
+      },
+      "source_quotes": [
+        "x and y use the same buffer.",
+        "C++11 disallowed copy-on-write string implementations"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "File systems too. A classic one overwrites blocks in place. ZFS and Btrfs write changed blocks elsewhere and repoint the metadata, so old versions survive and snapshots are cheap.",
+      "data": {
+        "top": {
+          "title": "In place",
+          "badge": "neutral",
+          "points": [
+            "Overwrite the old blocks",
+            "Old version is gone"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Copy-on-write",
+          "badge": "optimized",
+          "points": [
+            "Changed blocks go elsewhere",
+            "Metadata repointed",
+            "Cheap snapshots"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "only the affected blocks are written to new locations, and metadata is updated to point to them",
+        "file systems like ZFS, Btrfs"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So share by default and copy on first write. Fork, Docker layers and snapshots all lean on it. Just know a snapshot isn't a full backup.",
+      "data": {
+        "takeaway": "Share data until someone writes to it, then copy just the piece they touched.",
+        "next": null
+      },
+      "source_quotes": [
+        "allows the two images to share layers until one is edited",
+        "they are considered a weak form of incremental backup and cannot replace a full backup"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "title": "The page cache: where your free RAM really goes",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Page_cache"
+  },
+  "theme": {
+    "accent": "#FB923C"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your OS may call memory free when it's really holding pieces of your files. That's not a bug. It's the page cache.",
+      "data": {
+        "headline": "Your free RAM is secretly busy",
+        "kicker": "The page cache"
+      },
+      "source_quotes": [
+        "report such memory as \"free\" or \"available\""
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Disks are slow, and random reads mean costly seeks. So the kernel keeps file pages in spare RAM. Apps read files as usual, but repeats come from memory.",
+      "data": {
+        "components": [
+          {
+            "id": "app",
+            "label": "App",
+            "icon": "code",
+            "group": null
+          },
+          {
+            "id": "pc",
+            "label": "Page cache",
+            "icon": "cache",
+            "group": "Spare RAM"
+          },
+          {
+            "id": "disk",
+            "label": "Disk",
+            "icon": "storage",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "app",
+            "to": "pc",
+            "label": "read()",
+            "dashed": false
+          },
+          {
+            "from": "pc",
+            "to": "disk",
+            "label": "on a miss",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "disk"
+            ],
+            "cue": "seeks",
+            "caption": "Disk access is slow"
+          },
+          {
+            "focus": [
+              "pc"
+            ],
+            "cue": "RAM",
+            "caption": "File pages kept in RAM"
+          },
+          {
+            "focus": [
+              "app",
+              "pc"
+            ],
+            "cue": "memory",
+            "caption": "Mostly invisible to apps"
+          }
+        ]
+      },
+      "source_quotes": [
+        "random accesses require expensive disk seeks",
+        "mostly transparent to applications"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Writes land there too. If the page is cached, the change happens in RAM, marked dirty, to flush later. Overwriting a whole page? The kernel won't even read it from disk.",
+      "data": {
+        "actors": [
+          {
+            "id": "app",
+            "label": "App",
+            "icon": "code"
+          },
+          {
+            "id": "pc",
+            "label": "Page cache",
+            "icon": "cache"
+          },
+          {
+            "id": "disk",
+            "label": "Disk",
+            "icon": "storage"
+          }
+        ],
+        "messages": [
+          {
+            "from": "app",
+            "to": "pc",
+            "label": "write: page cached",
+            "cue": "cached",
+            "dashed": false
+          },
+          {
+            "from": "pc",
+            "to": "disk",
+            "label": "flush dirty later",
+            "cue": "flush",
+            "dashed": true
+          },
+          {
+            "from": "app",
+            "to": "pc",
+            "label": "full-page write",
+            "cue": "whole",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "is not even read from disk, but allocated and immediately marked dirty"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Need memory back? Clean pages already match the disk, so the kernel just drops them. Dirty pages must be flushed first. So clean ones usually go.",
+      "data": {
+        "top": {
+          "title": "Clean pages",
+          "badge": "optimized",
+          "points": [
+            "Identical copy on disk",
+            "Drop and reuse instantly"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Dirty pages",
+          "badge": "bottleneck",
+          "points": [
+            "Changed since loaded",
+            "Flush before freeing"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "non-dirty pages in the page cache have identical copies",
+        "flushed to disk before they can be freed"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Programs ride it too. Apps and libraries are mapped from the page cache, so processes share one copy. Code you never run eventually falls out of memory.",
+      "data": {
+        "layers": [
+          {
+            "label": "Binaries mapped",
+            "note": "via mmap on Unix",
+            "cue": "mapped"
+          },
+          {
+            "label": "Shared copy",
+            "note": "one copy, many processes",
+            "cue": "share"
+          },
+          {
+            "label": "Unused code evicted",
+            "note": "memory reclaimed over time",
+            "cue": "falls"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the binary files are shared between separate processes"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So idle RAM isn't wasted. It caches your files, absorbs your writes, and gives itself back the moment an app needs it.",
+      "data": {
+        "takeaway": "The kernel turns idle RAM into a file cache, then hands it back whenever applications ask.",
+        "next": null
+      },
+      "source_quotes": [
+        "easily reclaimed when applications request it"
+      ]
+    }
+  ]
+}

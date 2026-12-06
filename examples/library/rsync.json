@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "title": "rsync: send only the bytes that changed",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Rsync"
+  },
+  "theme": {
+    "accent": "#FB923C"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "You edit one line of a huge file. Now the copy on another machine is stale. Resend all of it? Since 1996, rsync says no.",
+      "data": {
+        "headline": "Sync a big file by sending almost nothing",
+        "kicker": "rsync"
+      },
+      "source_quotes": [
+        "The rsync algorithm is a type of delta encoding, and is used for minimizing network usage."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "First, the cheap test. By default, rsync compares modified time and size. It only reads directory info, so it's quick. But an edit that changes neither slips past.",
+      "data": {
+        "top": {
+          "title": "Quick check",
+          "badge": "optimized",
+          "points": [
+            "Compare time and size",
+            "Reads directory info only"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Blind spot",
+          "badge": "bottleneck",
+          "points": [
+            "Same time and size",
+            "Edit goes unnoticed"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "checking the modification time and size of each file",
+        "it is quick, but it will miss unusual modifications which change neither"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Then the clever part. The receiver cuts its copy into chunks and sends two checksums for each: a cheap rolling one, plus MD5. The sender replies with matches as locations.",
+      "data": {
+        "actors": [
+          {
+            "id": "r",
+            "label": "Receiver",
+            "icon": "server"
+          },
+          {
+            "id": "s",
+            "label": "Sender",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "r",
+            "to": "s",
+            "label": "rolling sum + MD5",
+            "cue": "checksums",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "r",
+            "label": "matches as offsets",
+            "cue": "locations",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "The recipient splits its copy of the file into chunks and computes two checksums for each chunk",
+        "a weaker but easier to compute 'rolling checksum'"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "Why roll? The receiver sums only chunk boundaries, but the sender tries every starting byte. A rolling hit is a candidate, and MD5 confirms it. So insertions don't break matching.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "f",
+            "label": "Sender file",
+            "kind": "client"
+          },
+          {
+            "id": "roll",
+            "label": "Rolling sum",
+            "kind": "service"
+          },
+          {
+            "id": "tbl",
+            "label": "Chunk sums",
+            "kind": "key"
+          },
+          {
+            "id": "md5",
+            "label": "MD5 check",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "f",
+            "to": "roll",
+            "label": "every offset"
+          },
+          {
+            "from": "roll",
+            "to": "tbl",
+            "label": "lookup"
+          },
+          {
+            "from": "tbl",
+            "to": "md5",
+            "label": "candidate"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "f",
+              "roll"
+            ],
+            "cue": "every",
+            "label": "window"
+          },
+          {
+            "path": [
+              "roll",
+              "tbl"
+            ],
+            "cue": "candidate",
+            "label": "hit?"
+          },
+          {
+            "path": [
+              "tbl",
+              "md5"
+            ],
+            "cue": "confirms",
+            "label": "verify"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the sender calculates the checksum for all sections starting at any address",
+        "the sender uses the more computationally expensive MD5 hash to verify",
+        "This allows efficient transmission of files which differ by insertions and deletions."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "The idea spread. rdiff writes the difference as a delta file. librsync powers Dropbox and duplicity. And zsync ships fast-changing Ubuntu ISOs over plain HTTP.",
+      "data": {
+        "layers": [
+          {
+            "label": "rdiff",
+            "note": "deltas from file A to B",
+            "cue": "rdiff"
+          },
+          {
+            "label": "librsync",
+            "note": "used by Dropbox, duplicity",
+            "cue": "librsync"
+          },
+          {
+            "label": "zsync",
+            "note": "Ubuntu beta ISOs over HTTP",
+            "cue": "zsync"
+          }
+        ]
+      },
+      "source_quotes": [
+        "uses the rsync algorithm to generate delta files",
+        "It is used by Dropbox, rdiff-backup, duplicity, and other utilities.",
+        "zsync is used by Linux distributions such as Ubuntu"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So: checksum the old copy in chunks, roll a cheap sum over the new one, and confirm hits with a strong hash. Only the gaps travel.",
+      "data": {
+        "takeaway": "Checksum the old copy's chunks, roll a cheap checksum over the new file, verify hits with MD5, and send the rest.",
+        "next": null
+      },
+      "source_quotes": [
+        "this section is a candidate for not transmitting the content of the section, but only the location in the recipient's file instead"
+      ]
+    }
+  ]
+}

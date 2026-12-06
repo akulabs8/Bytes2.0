@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "title": "Memory-mapped files: read a file like an array",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Memory-mapped_file"
+  },
+  "theme": {
+    "accent": "#FB923C"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "What if reading a file were just reading an array? No read calls, no buffers to fill. That's a memory-mapped file.",
+      "data": {
+        "headline": "Treat a file like plain memory",
+        "kicker": "Memory-mapped files"
+      },
+      "source_quotes": [
+        "permits applications to treat the mapped portion as if it were primary memory"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Map a file, and a range of virtual memory lines up with it, byte for byte. That range is usually the kernel's page cache, so nothing gets copied.",
+      "data": {
+        "components": [
+          {
+            "id": "app",
+            "label": "Your process",
+            "icon": "code",
+            "group": null
+          },
+          {
+            "id": "vm",
+            "label": "Mapped range",
+            "icon": "cpu",
+            "group": "Kernel"
+          },
+          {
+            "id": "pc",
+            "label": "Page cache",
+            "icon": "cache",
+            "group": "Kernel"
+          },
+          {
+            "id": "file",
+            "label": "File on disk",
+            "icon": "storage",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "app",
+            "to": "vm",
+            "label": "load / store",
+            "dashed": false
+          },
+          {
+            "from": "vm",
+            "to": "pc",
+            "label": "same pages",
+            "dashed": false
+          },
+          {
+            "from": "pc",
+            "to": "file",
+            "label": "page in/out",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "app",
+              "vm"
+            ],
+            "cue": "virtual",
+            "caption": "File bytes = memory bytes"
+          },
+          {
+            "focus": [
+              "vm",
+              "pc"
+            ],
+            "cue": "cache",
+            "caption": "The mapping is the cache"
+          },
+          {
+            "focus": [
+              "app"
+            ],
+            "cue": "copied",
+            "caption": "No copy in user space"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a direct byte-for-byte correspondence with some portion of a file",
+        "meaning that no copies need to be created in user space"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Why faster? Each read call crosses into the kernel, which costs far more than touching memory. But mapping isn't free: you pay in minor page faults, and it's sometimes slower.",
+      "data": {
+        "top": {
+          "title": "read and write",
+          "badge": "bottleneck",
+          "points": [
+            "A system call each time",
+            "Copies into your buffer"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "mmap",
+          "badge": "optimized",
+          "points": [
+            "Plain memory access",
+            "No extra copy",
+            "Pays in page faults"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "a system call is orders of magnitude slower",
+        "The memory-mapped approach has its cost in minor page faults"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "Loading is lazy. Touch an address, take a page fault, and the kernel loads just that page. That's how programs start: only code that runs gets read in.",
+      "data": {
+        "stages": [
+          {
+            "label": "Touch address",
+            "detail": "page not loaded yet",
+            "icon": "code",
+            "cue": "Touch"
+          },
+          {
+            "label": "Page fault",
+            "detail": "kernel takes over",
+            "icon": "alert",
+            "cue": "fault"
+          },
+          {
+            "label": "Load one page",
+            "detail": "only what was referenced",
+            "icon": "file",
+            "cue": "loads"
+          },
+          {
+            "label": "Run",
+            "detail": "untouched parts stay on disk",
+            "icon": "check",
+            "cue": "runs"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the file is loaded into physical memory in subsets (one page each), and only when that page is actually referenced",
+        "the process loader in most modern operating systems"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "The catches? Maps align to pages, so a five KiB file takes eight. On 32-bit, you can address only four GiB at a time. Disk errors arrive as signals, like SIGBUS.",
+      "data": {
+        "layers": [
+          {
+            "label": "Page-size slack",
+            "note": "5 KiB file uses 8 KiB",
+            "cue": "pages"
+          },
+          {
+            "label": "32-bit address limit",
+            "note": "4 GiB mapped at once",
+            "cue": "address"
+          },
+          {
+            "label": "I/O errors = signals",
+            "note": "SIGSEGV or SIGBUS on POSIX",
+            "cue": "signals"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a 5 KiB file will allocate 8 KiB and thus 3 KiB are wasted",
+        "can only directly address 4 GiB or smaller portions of files",
+        "reported to the application as the SIGSEGV/SIGBUS signals on POSIX"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So map big files you update in place, or share between processes. But on tiny files, or blazing NVMe drives, the overhead can bite.",
+      "data": {
+        "takeaway": "Map a file to use it like memory: no read calls, no copies, pages load on demand. Mind the page faults.",
+        "next": null
+      },
+      "source_quotes": [
+        "Two or more applications can simultaneously map a single physical file into memory",
+        "Extremely fast devices, such as modern NVM Express SSDs, are capable of making the overhead a real concern."
+      ]
+    }
+  ]
+}

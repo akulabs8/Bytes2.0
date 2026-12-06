@@ -186,6 +186,17 @@ PRONUNCIATIONS: dict[str, str] = {
     "xeon": "zee on",
     "opteron": "op ter on",
     "bugzilla": "bug zilla",
+    "lz77": "L Z seventy seven",
+    "lz78": "L Z seventy eight",
+    "lzss": "L Z S S",
+    "rsync": "R sync",
+    "mmap": "em map",
+    "librsync": "lib R sync",
+    "zsync": "Z sync",
+    "rdiff": "R diff",
+    "btrfs": "butter F S",
+    "nvme": "N V M E",
+    "sigbus": "sig bus",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

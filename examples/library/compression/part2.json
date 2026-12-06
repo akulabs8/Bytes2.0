@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "title": "LZ77 and LZ78: replace repeats with references",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/LZ77_and_LZ78"
+  },
+  "theme": {
+    "accent": "#FB923C"
+  },
+  "series": {
+    "id": "compression",
+    "title": "Making Data Smaller",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Huffman gave frequent symbols short codes. But real data repeats whole phrases. Why not point back at them?",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Making Data Smaller",
+        "heading": "Repeats become references",
+        "recap": [
+          "Frequent symbols get shorter codes",
+          "Merge the two rarest, repeat"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "LZ77 keeps a sliding window of recent data, say the last 32 kilobytes. Spot a repeat in there? Emit a pair: how far back, and how long. The decoder keeps the same window.",
+      "data": {
+        "components": [
+          {
+            "id": "in",
+            "label": "Input",
+            "icon": "file",
+            "group": null
+          },
+          {
+            "id": "win",
+            "label": "Sliding window",
+            "icon": "cache",
+            "group": null
+          },
+          {
+            "id": "enc",
+            "label": "Encoder",
+            "icon": "code",
+            "group": null
+          },
+          {
+            "id": "dec",
+            "label": "Decoder",
+            "icon": "cpu",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "in",
+            "to": "win",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "win",
+            "to": "enc",
+            "label": "find match",
+            "dashed": false
+          },
+          {
+            "from": "enc",
+            "to": "dec",
+            "label": "back, length",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "in",
+              "win"
+            ],
+            "cue": "window",
+            "caption": "Last 2-32 KB of data"
+          },
+          {
+            "focus": [
+              "enc"
+            ],
+            "cue": "pair",
+            "caption": "Emit distance + length"
+          },
+          {
+            "focus": [
+              "dec",
+              "win"
+            ],
+            "cue": "decoder",
+            "caption": "Decoder mirrors the window"
+          }
+        ]
+      },
+      "source_quotes": [
+        "replacing repeated occurrences of data with references to a single copy of that data",
+        "such as the last 2 KB, 4 KB, or 32 KB",
+        "the decoder needs to keep this data to interpret the matches the encoder refers to"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "code_spotlight",
+      "narration": "The loop: find the longest match in the window. Note its distance, its length, and the next character. No match? Both are zero. Emit the triple, then slide forward.",
+      "data": {
+        "language": "pseudocode",
+        "filename": null,
+        "code": "while input is not empty:\n  match := longest match in window\n  if match exists:\n    d := distance to start of match\n    l := length of match\n    c := char following match\n  else:\n    d, l := 0, 0\n    c := first char of input\n  output (d, l, c)\n  slide window by l + 1 chars",
+        "highlights": [
+          {
+            "startLine": 2,
+            "endLine": 2,
+            "cue": "longest",
+            "note": "Search the recent window"
+          },
+          {
+            "startLine": 3,
+            "endLine": 6,
+            "cue": "distance",
+            "note": "How far back, how long"
+          },
+          {
+            "startLine": 7,
+            "endLine": 9,
+            "cue": "zero",
+            "note": "No match: a plain literal"
+          },
+          {
+            "startLine": 10,
+            "endLine": 11,
+            "cue": "slide",
+            "note": "Emit, then move the window"
+          }
+        ]
+      },
+      "source_quotes": [
+        "match := longest repeated occurrence of input that begins in window",
+        "the length and distance of the longest match found in the buffer, and the literal that followed that match"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "LZ78 builds a dictionary instead. Take A, A, B, B, A. First, A is entry one. Entry one plus B makes two, and B alone is three. Output: zero A, one B, zero B.",
+      "data": {
+        "layers": [
+          {
+            "label": "1 = (0, A)",
+            "note": "just A",
+            "cue": "First"
+          },
+          {
+            "label": "2 = (1, B)",
+            "note": "entry 1 plus B",
+            "cue": "two"
+          },
+          {
+            "label": "3 = (0, B)",
+            "note": "just B",
+            "cue": "three"
+          },
+          {
+            "label": "Out: 0A 1B 0B",
+            "note": "last A waits",
+            "cue": "output"
+          }
+        ]
+      },
+      "source_quotes": [
+        "replacing the second and subsequent occurrence of the sequence in the data stream with a reference to the dictionary entry",
+        "the output sequence of the compressed data would be `0A1B0B`",
+        "Note that the last `A` is not represented yet"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "Here's where the series meets. DEFLATE runs LZSS, an LZ77 variant, to swap repeats for references. Then Huffman squeezes what's left. ZIP and PNG both use it.",
+      "data": {
+        "stages": [
+          {
+            "label": "Raw bytes",
+            "detail": null,
+            "icon": "file",
+            "cue": null
+          },
+          {
+            "label": "LZSS",
+            "detail": "repeats become references",
+            "icon": "search",
+            "cue": "LZSS"
+          },
+          {
+            "label": "Huffman",
+            "detail": "frequent symbols, short codes",
+            "icon": "code",
+            "cue": "Huffman"
+          },
+          {
+            "label": "ZIP and PNG",
+            "detail": "where DEFLATE ships",
+            "icon": "storage",
+            "cue": "ZIP"
+          }
+        ]
+      },
+      "source_quotes": [
+        "it combines LZSS with Huffman coding.",
+        "LZSS improves on LZ77",
+        "the DEFLATE algorithm used in PNG and ZIP"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "That's the series. Point back at what you've already seen, then give frequent symbols short codes. Two ideas, one everyday format.",
+      "data": {
+        "takeaway": "Replace repeats with back-references, then Huffman-code what's left. That's DEFLATE, inside ZIP and PNG.",
+        "next": null
+      },
+      "source_quotes": [
+        "formed the basis of several ubiquitous compression schemes"
+      ]
+    }
+  ]
+}
