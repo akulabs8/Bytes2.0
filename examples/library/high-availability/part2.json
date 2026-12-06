@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "title": "Single points of failure",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Single_point_of_failure"
+  },
+  "theme": {
+    "accent": "#FB7185"
+  },
+  "series": {
+    "id": "high-availability",
+    "title": "Counting the Nines",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Each extra nine meant ten times less downtime. The first rule for earning them? Find the part whose failure stops everything.",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Counting the Nines",
+        "heading": "Hunting single points of failure",
+        "recap": [
+          "Each nine: ten times less downtime",
+          "Measure it the way users feel it"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "That's a single point of failure. Picture a tree crew with one woodchipper. It breaks, jobs get cancelled. The fixes come in levels: spare parts, a second chipper, or enough gear to replace the whole site.",
+      "data": {
+        "layers": [
+          {
+            "label": "Spare parts",
+            "note": "repair it on the spot",
+            "cue": "spare"
+          },
+          {
+            "label": "Second chipper",
+            "note": "swap the whole machine",
+            "cue": "second"
+          },
+          {
+            "label": "Full backup kit",
+            "note": "replace everything on site",
+            "cue": "whole"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a part of a system that would stop the entire system from working if it were to fail",
+        "they may have a second wood chipper that they can bring to the job site"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "Servers get the same levels. Inside each box, extra power supplies and drives. Across boxes, a load balancer with spare servers ready. Across sites, the whole cluster copied elsewhere.",
+      "data": {
+        "components": [
+          {
+            "id": "lb",
+            "label": "Load balancer",
+            "icon": "gateway",
+            "group": null
+          },
+          {
+            "id": "a",
+            "label": "Server A",
+            "icon": "server",
+            "group": "Site 1"
+          },
+          {
+            "id": "b",
+            "label": "Spare server",
+            "icon": "server",
+            "group": "Site 1"
+          },
+          {
+            "id": "site",
+            "label": "Second site",
+            "icon": "cloud",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "lb",
+            "to": "a",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "lb",
+            "to": "b",
+            "label": "if A fails",
+            "dashed": true
+          },
+          {
+            "from": "a",
+            "to": "site",
+            "label": "replicate",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "a"
+            ],
+            "cue": "Inside",
+            "caption": "Extra power supplies, drives"
+          },
+          {
+            "focus": [
+              "lb",
+              "b"
+            ],
+            "cue": "balancer",
+            "caption": "Spares take over the work"
+          },
+          {
+            "focus": [
+              "site"
+            ],
+            "cue": "sites",
+            "caption": "Whole cluster copied"
+          }
+        ]
+      },
+      "source_quotes": [
+        "multiple power supplies, hard drives, and other components",
+        "spare servers waiting to take on the work of another server if it fails",
+        "the entire cluster may be replicated at another location"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "The internet goes furthest. Packet switching gives any two points many paths. If one router dies, packets route around the damage.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Point A",
+            "kind": "client"
+          },
+          {
+            "id": "r1",
+            "label": "Router 1",
+            "kind": "service"
+          },
+          {
+            "id": "r2",
+            "label": "Router 2",
+            "kind": "service"
+          },
+          {
+            "id": "b",
+            "label": "Point B",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "r1",
+            "label": null
+          },
+          {
+            "from": "a",
+            "to": "r2",
+            "label": null
+          },
+          {
+            "from": "r1",
+            "to": "b",
+            "label": null
+          },
+          {
+            "from": "r2",
+            "to": "b",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "a",
+              "r1",
+              "b"
+            ],
+            "cue": "paths",
+            "label": "usual path"
+          },
+          {
+            "path": [
+              "a",
+              "r2",
+              "b"
+            ],
+            "cue": "around",
+            "label": "detour"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Multiple paths between any two points on the network allow those points to continue communicating with each other",
+        "designed to have no single point of failure"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Two traps, though. Moving your backup site to a cloud provider may just move the weak spot. And the most stubborn one? People: operator slips and phishing.",
+      "data": {
+        "top": {
+          "title": "Cloud backup",
+          "badge": "neutral",
+          "points": [
+            "May just move the SPOF"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Human error",
+          "badge": "bottleneck",
+          "points": [
+            "Operator mistakes",
+            "Phishing attacks"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "doing so simply moves the SPOF",
+        "the most consistent form of SPOFs in complex systems tends to remain user error"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So find every part that can stop the whole system, and back it up: in the box, across machines, across sites.",
+      "data": {
+        "takeaway": "Find every part that can stop the whole system, then back it up at component, machine and site level.",
+        "next": null
+      },
+      "source_quotes": [
+        "Systems can be made robust by adding redundancy in all potential SPOFs."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "title": "MTBF and repair time: what the averages mean",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Mean_time_between_failures"
+  },
+  "theme": {
+    "accent": "#FB7185"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A spec sheet lists a part's MTBF. Does half of them last that long? Not even close. Here's what that number really tells you.",
+      "data": {
+        "headline": "What MTBF really promises",
+        "kicker": "Reliability metrics"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "stat",
+      "narration": "MTBF is the average uptime between failures, for things you repair. Run three identical systems. They fail at 100, 120 and 130 hours. Average them: about 117.",
+      "data": {
+        "value": "~117 h",
+        "label": "MTBF of three test systems",
+        "bars": [
+          {
+            "label": "System 1",
+            "value": 100,
+            "display": "100 h"
+          },
+          {
+            "label": "System 2",
+            "value": 120,
+            "display": "120 h"
+          },
+          {
+            "label": "System 3",
+            "value": 130,
+            "display": "130 h"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The first system fails after 100 hours, the second after 120 hours and the third after 130 hours.",
+        "which is 116.667 hours"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Then, how long are you down? MTTR is the narrow, technical repair time. Mean down time is broader. It adds waiting, like business days or parts in shipping.",
+      "data": {
+        "top": {
+          "title": "MTTR",
+          "badge": "neutral",
+          "points": [
+            "Technical repair time"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Mean down time",
+          "badge": "bottleneck",
+          "points": [
+            "Repair plus logistics",
+            "Waiting for parts"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "MTTR is usually understood as more narrow and more technical",
+        "MDT usually includes organizational and logistical factors"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "architecture",
+      "narration": "Now wire two parts together. In series, either failure takes the system down. In parallel, both must fail: the second while the first's still being repaired. So faster repairs shrink that window.",
+      "data": {
+        "components": [
+          {
+            "id": "a",
+            "label": "Part A",
+            "icon": "server",
+            "group": "Series"
+          },
+          {
+            "id": "b",
+            "label": "Part B",
+            "icon": "server",
+            "group": "Series"
+          },
+          {
+            "id": "c",
+            "label": "Part C",
+            "icon": "server",
+            "group": "Parallel"
+          },
+          {
+            "id": "d",
+            "label": "Part D",
+            "icon": "server",
+            "group": "Parallel"
+          }
+        ],
+        "links": [
+          {
+            "from": "a",
+            "to": "b",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "a",
+              "b"
+            ],
+            "cue": "series",
+            "caption": "Either fails: system down"
+          },
+          {
+            "focus": [
+              "c",
+              "d"
+            ],
+            "cue": "parallel",
+            "caption": "Both must fail"
+          },
+          {
+            "focus": [
+              "d"
+            ],
+            "cue": "window",
+            "caption": "Risk window: repair time"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the two components are in series if the failure of *either* causes the failure of the network",
+        "the faster the first component is repaired, the less is the \"vulnerability window\" for the other component to fail"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "Here's the surprise. With a steady failure rate, only about 37% of units survive to the MTBF. 63% fail first. Assume half, like many engineers do, and you'll design badly.",
+      "data": {
+        "value": "37%",
+        "label": "of units survive to their MTBF",
+        "bars": [
+          {
+            "label": "Survive",
+            "value": 37,
+            "display": "37%"
+          },
+          {
+            "label": "Fail earlier",
+            "value": 63,
+            "display": "63%"
+          }
+        ]
+      },
+      "source_quotes": [
+        "or about 37% (i.e., it will fail earlier with probability 63%)",
+        "many engineers assume that 50% of items will have failed",
+        "This inaccuracy can lead to bad design decisions."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So treat MTBF as an average, not a lifespan. And keep repairs quick, so a backup isn't left alone for long.",
+      "data": {
+        "takeaway": "MTBF is an average, not a promise: most units fail before it, and fast repairs protect redundant pairs.",
+        "next": null
+      },
+      "source_quotes": [
+        "This value should only be understood conditionally as the “mean lifetime” (an average value)"
+      ]
+    }
+  ]
+}

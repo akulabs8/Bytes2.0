@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "title": "Graceful degradation: fail a little, not all at once",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Fault_tolerance"
+  },
+  "theme": {
+    "accent": "#FB7185"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "The grid goes down. Does the building go dark? Not if it degrades gracefully. The lights dim, the elevators slow, but things keep working.",
+      "data": {
+        "headline": "Fail a little, not all at once",
+        "kicker": "Graceful degradation"
+      },
+      "source_quotes": [
+        "a building may operate lighting at reduced levels or elevators at reduced speeds"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "There are three ways to take a fault. Fault tolerant: a backup generator keeps full voltage and nobody notices. Degrade gracefully: keep going, just at a lower level. Fail safe: stop, but cleanly, so no data's corrupted.",
+      "data": {
+        "layers": [
+          {
+            "label": "Fault tolerant",
+            "note": "same performance, no one notices",
+            "cue": "tolerant"
+          },
+          {
+            "label": "Graceful degradation",
+            "note": "keeps running, reduced level",
+            "cue": "gracefully"
+          },
+          {
+            "label": "Fail safe",
+            "note": "clean exit, data protected",
+            "cue": "safe"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a building with a backup electrical generator will provide the same voltage to wall outlets",
+        "operates at a reduced level of performance after some component fails",
+        "executing a graceful exit (as opposed to an uncontrolled crash) to prevent data corruption"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "In software, think video. When the network can't carry the high-res stream, you get a lower-resolution one instead. It's blurrier, but it plays.",
+      "data": {
+        "top": {
+          "title": "Enough bandwidth",
+          "badge": "optimized",
+          "points": [
+            "High-resolution stream"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Thin bandwidth",
+          "badge": "neutral",
+          "points": [
+            "Lower-resolution stream",
+            "Video keeps playing"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "a lower-resolution version might be streamed in place of the high-resolution version"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "architecture",
+      "narration": "The web's built for this too. With progressive enhancement, older browsers get a basic page that works, and capable ones get the enhanced version. And browsers ignore HTML tags they don't know.",
+      "data": {
+        "components": [
+          {
+            "id": "p",
+            "label": "Web page",
+            "icon": "file",
+            "group": null
+          },
+          {
+            "id": "b",
+            "label": "Basic version",
+            "icon": "file",
+            "group": null
+          },
+          {
+            "id": "e",
+            "label": "Enhanced",
+            "icon": "code",
+            "group": null
+          },
+          {
+            "id": "o",
+            "label": "Older browser",
+            "icon": "phone",
+            "group": null
+          },
+          {
+            "id": "n",
+            "label": "Modern browser",
+            "icon": "browser",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "p",
+            "to": "b",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "p",
+            "to": "e",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "b",
+            "to": "o",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "e",
+            "to": "n",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "b",
+              "o"
+            ],
+            "cue": "basic",
+            "caption": "Everyone gets a working page"
+          },
+          {
+            "focus": [
+              "e",
+              "n"
+            ],
+            "cue": "enhanced",
+            "caption": "Extras where supported"
+          },
+          {
+            "focus": [
+              "p"
+            ],
+            "cue": "ignore",
+            "caption": "Unknown tags are skipped"
+          }
+        ]
+      },
+      "source_quotes": [
+        "web pages are available in a basic functional format for older, small-screen, or limited-capability web browsers",
+        "allowing Web browsers to ignore new and unsupported HTML entities"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "Cars do it with brakes. Most modern cars split the footbrake's hydraulics diagonally into two circuits. Lose one, and you keep half your braking, with less dangerous pull to one side.",
+      "data": {
+        "value": "50%",
+        "label": "braking lost if one circuit fails",
+        "bars": [
+          {
+            "label": "Both circuits",
+            "value": 100,
+            "display": "100%"
+          },
+          {
+            "label": "One circuit",
+            "value": 50,
+            "display": "50%"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the footbrake hydraulic brake circuit is diagonally divided to give two smaller points of failure",
+        "the loss of either only reducing brake power by 50%"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So when a part breaks, drop to a lower level of service instead of stopping. Slower beats dead.",
+      "data": {
+        "takeaway": "When a component fails, keep serving at a reduced level instead of failing completely.",
+        "next": null
+      },
+      "source_quotes": [
+        "graceful degradation of performance is termed 'resilient'"
+      ]
+    }
+  ]
+}

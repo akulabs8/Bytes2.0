@@ -216,6 +216,8 @@ PRONUNCIATIONS: dict[str, str] = {
     "datanode": "data node",
     "datanodes": "data nodes",
     "hbase": "H base",
+    "mtbf": "M T B F",
+    "mttr": "M T T R",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

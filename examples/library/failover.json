@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "title": "Failover: the standby takes over",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Failover"
+  },
+  "theme": {
+    "accent": "#FB7185"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your main server dies at three in the morning. Nobody's awake. So who picks up the work? A standby machine, all on its own.",
+      "data": {
+        "headline": "When the main server dies at 3 a.m.",
+        "kicker": "Failover"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "That's failover. Switchover is the same move, with one difference. Failover is automatic and usually comes without warning. Switchover needs a human to make the call.",
+      "data": {
+        "top": {
+          "title": "Failover",
+          "badge": "optimized",
+          "points": [
+            "Automatic",
+            "Usually no warning"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Switchover",
+          "badge": "neutral",
+          "points": [
+            "Needs a human"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "failover is automatic and usually operates without warning, while switchover requires human intervention"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "How does the standby know? The two servers trade a regular pulse. While it keeps coming, the second machine stays offline. The moment that pulse changes, it takes over the work.",
+      "data": {
+        "actors": [
+          {
+            "id": "m",
+            "label": "Main server",
+            "icon": "server"
+          },
+          {
+            "id": "s",
+            "label": "Standby",
+            "icon": "server"
+          },
+          {
+            "id": "u",
+            "label": "Clients",
+            "icon": "user"
+          }
+        ],
+        "messages": [
+          {
+            "from": "m",
+            "to": "s",
+            "label": "regular pulse",
+            "cue": "pulse",
+            "dashed": true
+          },
+          {
+            "from": "s",
+            "to": "u",
+            "label": "take over work",
+            "cue": "takes",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "as soon as it detects an alteration in the heartbeat"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "timeline",
+      "narration": "It's an old idea. 1950s papers describe hot standby, ready instantly, and cold, which must start first. A 1957 conference paper covers emergency and scheduled switching. The word failover appears in a 1962 NASA report.",
+      "data": {
+        "events": [
+          {
+            "time": "1950s",
+            "label": "Hot and cold standby",
+            "cue": "hot"
+          },
+          {
+            "time": "1957",
+            "label": "Emergency and scheduled",
+            "cue": "emergency"
+          },
+          {
+            "time": "1962",
+            "label": "'Failover' in NASA report",
+            "cue": "NASA"
+          }
+        ]
+      },
+      "source_quotes": [
+        "delayed switchover to a system that needs starting (cold)",
+        "a 1962 declassified NASA report"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "Then there's the trip back, called failback. The standby takes over, the first machine gets fixed, it takes its role back, and the standby returns to waiting.",
+      "data": {
+        "stages": [
+          {
+            "label": "Standby serves",
+            "detail": "work moves over",
+            "icon": "server",
+            "cue": "over"
+          },
+          {
+            "label": "Fix primary",
+            "detail": "repair the first node",
+            "icon": "tool",
+            "cue": "fixed"
+          },
+          {
+            "label": "Primary returns",
+            "detail": "takes its role back",
+            "icon": "check",
+            "cue": "role"
+          },
+          {
+            "label": "Standby waits",
+            "detail": "back to standby",
+            "icon": "clock",
+            "cue": "waiting"
+          }
+        ]
+      },
+      "source_quotes": [
+        "having the standby system go from functioning back to standby"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So keep a standby watching the pulse, let it take over automatically, and fail back once the main one's fixed.",
+      "data": {
+        "takeaway": "A standby watches the primary's heartbeat, takes over automatically when it changes, then fails back after repair.",
+        "next": null
+      },
+      "source_quotes": [
+        "high availability and a high degree of reliability"
+      ]
+    }
+  ]
+}

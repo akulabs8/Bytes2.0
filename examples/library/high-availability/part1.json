@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "title": "Availability and the nines",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/High_availability"
+  },
+  "theme": {
+    "accent": "#FB7185"
+  },
+  "series": {
+    "id": "high-availability",
+    "title": "Counting the Nines",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your service is up 99.9% of the time. Sounds great. That still leaves about nine hours dark each year. So what does each nine buy?",
+      "data": {
+        "headline": "What each extra nine really buys",
+        "kicker": "High availability"
+      },
+      "source_quotes": [
+        "Availability is usually expressed as a percentage of uptime in a given year."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "stat",
+      "narration": "Each nine you add cuts allowed downtime by ten. Two nines: almost four days a year. Three: nine hours. Four: fifty-three minutes. Five nines? About five minutes.",
+      "data": {
+        "value": "5.3 min",
+        "label": "downtime a year at five nines",
+        "bars": [
+          {
+            "label": "Two nines",
+            "value": 88.8,
+            "display": "3.7 days"
+          },
+          {
+            "label": "Three nines",
+            "value": 9,
+            "display": "9 hrs"
+          },
+          {
+            "label": "Four nines",
+            "value": 0.88,
+            "display": "53 min"
+          },
+          {
+            "label": "Five nines",
+            "value": 0.088,
+            "display": "5.3 min"
+          }
+        ]
+      },
+      "source_quotes": [
+        "As the number of nines gets larger, the availability targets get exponentially more stringent.",
+        "4 nines is 50 minutes and 3 nines is 500 minutes"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Careful with half steps. 99.95% gets called three and a half nines. It's really about 3.3. From 99.9 to 99.95 halves downtime. Reaching 99.99 cuts it by five.",
+      "data": {
+        "top": {
+          "title": "99.9 to 99.95%",
+          "badge": "neutral",
+          "points": [
+            "Downtime cut in half"
+          ],
+          "metrics": [
+            {
+              "label": "Downtime cut",
+              "value": "2x"
+            }
+          ]
+        },
+        "bottom": {
+          "title": "99.95 to 99.99%",
+          "badge": "optimized",
+          "points": [
+            "Downtime cut by five"
+          ],
+          "metrics": [
+            {
+              "label": "Downtime cut",
+              "value": "5x"
+            }
+          ]
+        }
+      },
+      "source_quotes": [
+        "99.95% availability is 3.3 nines, not 3.5 nines.",
+        "going from 99.95% to 99.99% availability is a factor of 5"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "timeline",
+      "narration": "And who's counting? A server stays up all year. But a network failure cuts users off for nine hours at peak. The admin claims 100%. Users got three nines.",
+      "data": {
+        "events": [
+          {
+            "time": "Day 1",
+            "label": "Server up all year",
+            "cue": "year"
+          },
+          {
+            "time": "Peak",
+            "label": "Network failure hits",
+            "cue": "failure"
+          },
+          {
+            "time": "+9 hrs",
+            "label": "Users reach it again",
+            "cue": "nine"
+          },
+          {
+            "time": "Day 365",
+            "label": "Admin claims 100%",
+            "cue": "claims"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the user community will see the system as unavailable, whereas the system administrator will claim 100% uptime",
+        "approximately 99.9% available, or three nines"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "So how do you earn nines? Three rules. Remove single points of failure. Make the switchover itself reliable. And detect failures as they happen.",
+      "data": {
+        "layers": [
+          {
+            "label": "No single points",
+            "note": "add redundancy everywhere",
+            "cue": "single"
+          },
+          {
+            "label": "Reliable crossover",
+            "note": "the switch can't fail",
+            "cue": "switchover"
+          },
+          {
+            "label": "Detect failures",
+            "note": "as they happen",
+            "cue": "detect"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Elimination of single points of failure.",
+        "In redundant systems, the crossover point itself tends to become a single point of failure.",
+        "Detection of failures as they occur."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Each nine means ten times less downtime, counted the way users feel it. Next: hunting single points of failure.",
+      "data": {
+        "takeaway": "Each extra nine cuts allowed downtime tenfold, so measure availability the way your users experience it.",
+        "next": "Part 2: hunting single points of failure"
+      },
+      "source_quotes": [
+        "a true availability measure is holistic"
+      ]
+    }
+  ]
+}

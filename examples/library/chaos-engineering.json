@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "title": "Chaos engineering: break it on purpose",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Chaos_engineering"
+  },
+  "theme": {
+    "accent": "#FB7185"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "What if you broke your own servers on purpose, in the middle of the workday? That's chaos engineering. And it's how you learn to trust production.",
+      "data": {
+        "headline": "Break your servers before failure does",
+        "kicker": "Chaos engineering"
+      },
+      "source_quotes": [
+        "experimenting on a system in order to build confidence in the system's capability to withstand turbulent conditions in production"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "timeline",
+      "narration": "It's older than you'd think. In 1983, Apple's Monkey fired random clicks and keys at the first Mac. Amazon started Game day in 2003. Google built DiRT in 2006. Then Netflix, in 2011.",
+      "data": {
+        "events": [
+          {
+            "time": "1983",
+            "label": "Apple's Monkey",
+            "cue": "Apple"
+          },
+          {
+            "time": "2003",
+            "label": "Amazon Game day",
+            "cue": "Amazon"
+          },
+          {
+            "time": "2006",
+            "label": "Google DiRT",
+            "cue": "Google"
+          },
+          {
+            "time": "2011",
+            "label": "Netflix Chaos Monkey",
+            "cue": "Netflix"
+          }
+        ]
+      },
+      "source_quotes": [
+        "randomly generated user interface events at high speed",
+        "purposefully creating major failures on a regular basis",
+        "called \"DiRT\" (Disaster Recovery Testing)"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Netflix's Chaos Monkey picks a random server and disables it, during normal working hours. Then you watch how the remaining systems cope. The goal? Customers don't notice a thing.",
+      "data": {
+        "actors": [
+          {
+            "id": "m",
+            "label": "Chaos Monkey",
+            "icon": "tool"
+          },
+          {
+            "id": "s",
+            "label": "Server",
+            "icon": "server"
+          },
+          {
+            "id": "r",
+            "label": "Other nodes",
+            "icon": "server"
+          },
+          {
+            "id": "u",
+            "label": "Customers",
+            "icon": "user"
+          }
+        ],
+        "messages": [
+          {
+            "from": "m",
+            "to": "s",
+            "label": "disable at random",
+            "cue": "random",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "r",
+            "label": "outage",
+            "cue": "remaining",
+            "dashed": true
+          },
+          {
+            "from": "r",
+            "to": "u",
+            "label": "still serving",
+            "cue": "Customers",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "a program that randomly chooses a server and disables it during its usual hours of activity",
+        "test how the remaining systems respond to the outage"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Why do something so crazy? It flips the mindset. Instead of assuming nothing breaks, you assume breakdowns are inevitable. Knowing failure's coming pushed engineers to build redundancy and automation.",
+      "data": {
+        "top": {
+          "title": "Old model",
+          "badge": "bottleneck",
+          "points": [
+            "Assumes no breakdowns",
+            "Resilience is optional"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Chaos model",
+          "badge": "optimized",
+          "points": [
+            "Breakdowns are inevitable",
+            "Resilience is an obligation",
+            "Redundancy and automation"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "a model where breakdowns were considered to be inevitable",
+        "built-in resilience to be an obligation rather than an option",
+        "build redundancy and process automation to survive such incidents"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Then it grew into the Simian Army. At the top, Chaos Kong drops a whole AWS region. Chaos Gorilla takes out an availability zone. And Chaos Monkey handles single machines.",
+      "data": {
+        "layers": [
+          {
+            "label": "Chaos Kong",
+            "note": "drops a full region",
+            "cue": "Kong"
+          },
+          {
+            "label": "Chaos Gorilla",
+            "note": "drops an availability zone",
+            "cue": "Gorilla"
+          },
+          {
+            "label": "Chaos Monkey",
+            "note": "disables single servers",
+            "cue": "Monkey"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Chaos Kong drops a full AWS \"Region\"",
+        "Chaos Gorilla drops a full Amazon \"Availability Zone\""
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So kill random instances on a regular schedule. If customers never notice, your redundancy really works.",
+      "data": {
+        "takeaway": "Break things on purpose, regularly, so you know your redundancy holds before a real failure tests it.",
+        "next": null
+      },
+      "source_quotes": [
+        "By regularly \"killing\" random instances of a software service, it is possible to test a redundant architecture"
+      ]
+    }
+  ]
+}
