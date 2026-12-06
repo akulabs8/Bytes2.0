@@ -15,7 +15,7 @@ const parse = (v: string) => {
 
 export const Stat: React.FC<TemplateProps<Extract<Scene, { template: "stat" }>>> = ({ scene, accent }) => {
   const frame = useCurrentFrame();
-  const { value, label, bars } = scene.data;
+  const { value, label, bars = [] } = scene.data;
   const pop = usePop(2, 12);
   const p = parse(value);
   const k = interpolate(frame, [4, 34], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });

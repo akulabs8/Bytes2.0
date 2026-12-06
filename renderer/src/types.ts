@@ -68,7 +68,7 @@ export type Layer = { label: string; note?: string | null; cue?: string | null }
 export type LayerStackData = { layers: Layer[] };
 
 export type StatBar = { label: string; value: number; display: string };
-export type StatData = { value: string; label: string; bars: StatBar[] };
+export type StatData = { value: string; label: string; bars?: StatBar[] };
 
 export type TimelineEvent = { time: string; label: string; cue?: string | null };
 export type TimelineData = { events: TimelineEvent[] };
