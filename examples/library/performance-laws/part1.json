@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "title": "Little's law: the one rule behind every queue",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Little%27s_law"
+  },
+  "theme": {
+    "accent": "#FBBF24"
+  },
+  "series": {
+    "id": "performance-laws",
+    "title": "Laws of Performance",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Every queue comes down to three numbers: how many are inside, how fast they arrive, how long they stay. Know two? You've got the third.",
+      "data": {
+        "headline": "One rule ties every queue together",
+        "kicker": "Little's law"
+      },
+      "source_quotes": [
+        "The result applies to any system"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "stat",
+      "narration": "The rule: average number inside equals arrival rate times average stay. Ten shoppers an hour, each staying half an hour? About five inside. Double the arrivals, expect ten.",
+      "data": {
+        "value": "5",
+        "label": "customers inside the shop, on average",
+        "bars": [
+          {
+            "label": "10 per hour",
+            "value": 5,
+            "display": "5 inside"
+          },
+          {
+            "label": "20 per hour",
+            "value": 10,
+            "display": "10 inside"
+          }
+        ]
+      },
+      "source_quotes": [
+        "customers arrive at the rate of 10 per hour and stay an average of 0.5 hour",
+        "the average number of customers in the store at any time to be 5",
+        "host an average of 10 occupants"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "The wild part is what it ignores. How arrivals are spread out, how long service takes, even serving order. None of it matters. It just needs a system that's stable long-run.",
+      "data": {
+        "layers": [
+          {
+            "label": "Arrival pattern",
+            "note": "doesn't matter",
+            "cue": "arrivals"
+          },
+          {
+            "label": "Service times",
+            "note": "doesn't matter",
+            "cue": "service"
+          },
+          {
+            "label": "Service order",
+            "note": "doesn't matter",
+            "cue": "order"
+          },
+          {
+            "label": "Long-run stability",
+            "note": "the one requirement",
+            "cue": "stable"
+          }
+        ]
+      },
+      "source_quotes": [
+        "not influenced by the arrival process distribution, the service distribution, the service order",
+        "The only requirement is that the system be ergodic."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "And it nests. Zoom in on the checkout counter and its line. Two customers there on average, ten arriving an hour? Each spends a fifth of an hour checking out.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "in",
+            "label": "Entrance",
+            "kind": "client"
+          },
+          {
+            "id": "browse",
+            "label": "Browsing",
+            "kind": "service"
+          },
+          {
+            "id": "counter",
+            "label": "Counter",
+            "kind": "queue"
+          },
+          {
+            "id": "out",
+            "label": "Exit",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "in",
+            "to": "browse",
+            "label": null
+          },
+          {
+            "from": "browse",
+            "to": "counter",
+            "label": null
+          },
+          {
+            "from": "counter",
+            "to": "out",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "in",
+              "browse",
+              "counter"
+            ],
+            "cue": "counter",
+            "label": "10/hour"
+          },
+          {
+            "path": [
+              "counter",
+              "out"
+            ],
+            "cue": "checking",
+            "label": "0.2 h"
+          }
+        ]
+      },
+      "source_quotes": [
+        "there are on average 2 customers in the queue and at the counter",
+        "customers must be spending 0.2 hours on average checking out"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "Servers too. Can't measure response time? Nine jobs waiting, plus one being served, makes ten. Throughput's fifty a second. Ten over fifty: a 0.2 second response.",
+      "data": {
+        "stages": [
+          {
+            "label": "9 jobs waiting",
+            "detail": "from the queue depth meter",
+            "icon": "queue",
+            "cue": "nine"
+          },
+          {
+            "label": "+1 in service",
+            "detail": "ten in the system",
+            "icon": "server",
+            "cue": "one"
+          },
+          {
+            "label": "50 jobs/second",
+            "detail": "measured throughput",
+            "icon": "chart",
+            "cue": "fifty"
+          },
+          {
+            "label": "0.2 s response",
+            "detail": "ten divided by fifty",
+            "icon": "clock",
+            "cue": "response"
+          }
+        ]
+      },
+      "source_quotes": [
+        "A queue depth meter shows an average of nine jobs waiting to be serviced.",
+        "Add one for the job being serviced",
+        "a mean throughput of 50 per second"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So: inside equals arrival rate times time spent. Measure two, get the third. Next, why more cores can't rescue serial code.",
+      "data": {
+        "takeaway": "Average items in a system equal arrival rate times average time spent, so any two numbers give you the third.",
+        "next": "Part 2: Amdahl's law and the serial bottleneck"
+      },
+      "source_quotes": [
+        "multiplied by the average time that a customer spends in the system"
+      ]
+    }
+  ]
+}

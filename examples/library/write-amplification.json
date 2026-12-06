@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "title": "Write amplification: your SSD writes more than you do",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Write_amplification"
+  },
+  "theme": {
+    "accent": "#FBBF24"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "You save a small file. Your SSD may physically write a multiple of that. That hidden multiplier eats both its speed and its lifespan.",
+      "data": {
+        "headline": "Your SSD writes more than you asked",
+        "kicker": "Write amplification"
+      },
+      "source_quotes": [
+        "the actual amount of information physically written to the storage media is a multiple of the logical amount intended to be written"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "A hard disk overwrites in place. Flash can't. It must erase before rewriting, and while writes go in small pages, erases hit much bigger blocks.",
+      "data": {
+        "top": {
+          "title": "Hard disk",
+          "badge": "neutral",
+          "points": [
+            "Overwrites data in place"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Flash memory",
+          "badge": "bottleneck",
+          "points": [
+            "Erase before rewriting",
+            "Write in pages",
+            "Erase in whole blocks"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "data cannot be directly overwritten as it can in a hard disk drive",
+        "the memory can only be erased in larger units called blocks"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "So updates go to a fresh page, and the old copy goes stale. Garbage collection then copies a block's valid pages elsewhere and erases the whole block. Those copies are extra writes.",
+      "data": {
+        "stages": [
+          {
+            "label": "Write new page",
+            "detail": "old copy becomes stale",
+            "icon": "file",
+            "cue": "fresh"
+          },
+          {
+            "label": "Pick a block",
+            "detail": "mix of valid and stale",
+            "icon": "search",
+            "cue": "garbage"
+          },
+          {
+            "label": "Copy valid pages",
+            "detail": "into an erased block",
+            "icon": "storage",
+            "cue": "copies"
+          },
+          {
+            "label": "Erase old block",
+            "detail": "free for new data",
+            "icon": "check",
+            "cue": "erases"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the SSD controller will write the new data in a new location and update the logical mapping",
+        "only the pages with good data in that block are read and rewritten into another previously erased empty block"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "Measure it as flash writes divided by host writes. Without compression, it can't go below one. Every extra write burns limited erase cycles and steals bandwidth from your real writes.",
+      "data": {
+        "value": "≥ 1",
+        "label": "flash writes per host write, without compression"
+      },
+      "source_quotes": [
+        "the ratio of writes committed to the flash memory to the writes coming from the host system",
+        "Without compression, WA cannot drop below one.",
+        "The increased writes also consume bandwidth to the flash memory"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "What brings it down? TRIM lets the OS flag deleted data, so it isn't copied. Spare over-provisioned space gives garbage collection room. And sequential writes beat small random ones.",
+      "data": {
+        "layers": [
+          {
+            "label": "TRIM",
+            "note": "skip copying deleted data",
+            "cue": "TRIM"
+          },
+          {
+            "label": "Over-provisioning",
+            "note": "spare space for cleanup",
+            "cue": "provisioned"
+          },
+          {
+            "label": "Sequential writes",
+            "note": "less amplification than random",
+            "cue": "sequential"
+          }
+        ]
+      },
+      "source_quotes": [
+        "tells the storage device which pages contain invalid data",
+        "as the amount of over-provisioning increases, the write amplification decreases",
+        "sequential writes have less write amplification"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So flash can't overwrite. It relocates, cleans up, and writes again. Give it room and tell it what's deleted, and it writes less.",
+      "data": {
+        "takeaway": "Flash can't overwrite in place, so garbage collection multiplies writes; TRIM and spare space keep that multiplier low.",
+        "next": null
+      },
+      "source_quotes": [
+        "Garbage collection is a big part of write amplification on the SSD."
+      ]
+    }
+  ]
+}

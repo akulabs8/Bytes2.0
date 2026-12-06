@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "title": "Wear leveling: rotating your flash like tires",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Wear_leveling"
+  },
+  "theme": {
+    "accent": "#FBBF24"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "You rotate your car's tires so one doesn't bald early. Your SSD does the same trick with its memory blocks, quietly, on every write.",
+      "data": {
+        "headline": "Why your SSD rotates its blocks",
+        "kicker": "Wear leveling"
+      },
+      "source_quotes": [
+        "similar to changing position of car tires"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "stat",
+      "narration": "Here's why. Each flash segment survives only a limited number of erases, usually around three to five thousand. After that, it can't be trusted.",
+      "data": {
+        "value": "3k-5k",
+        "label": "erase cycles before a flash segment gets unreliable"
+      },
+      "source_quotes": [
+        "a limited number of erase cycles before becoming unreliable",
+        "This is usually around 3,000/5,000 cycles"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "Without leveling, each logical address is pinned to one physical spot. File systems built for disks rewrite directories in the same place, again and again. Those blocks wear out while others sit idle.",
+      "data": {
+        "components": [
+          {
+            "id": "fs",
+            "label": "File system",
+            "icon": "file",
+            "group": null
+          },
+          {
+            "id": "map",
+            "label": "Fixed mapping",
+            "icon": "lock",
+            "group": null
+          },
+          {
+            "id": "hot",
+            "label": "Worn block",
+            "icon": "alert",
+            "group": "Flash"
+          },
+          {
+            "id": "cold",
+            "label": "Unused blocks",
+            "icon": "storage",
+            "group": "Flash"
+          }
+        ],
+        "links": [
+          {
+            "from": "fs",
+            "to": "map",
+            "label": "same address",
+            "dashed": false
+          },
+          {
+            "from": "map",
+            "to": "hot",
+            "label": "every write",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "map"
+            ],
+            "cue": "pinned",
+            "caption": "Logical = physical, forever"
+          },
+          {
+            "focus": [
+              "fs",
+              "hot"
+            ],
+            "cue": "directories",
+            "caption": "Rewrites hit one spot"
+          },
+          {
+            "focus": [
+              "cold"
+            ],
+            "cue": "idle",
+            "caption": "Others never used"
+          }
+        ]
+      },
+      "source_quotes": [
+        "must permanently assign the logical addresses",
+        "repeatedly to the same area",
+        "frequently written locations will wear out quickly, while other locations will not be used at all"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "Dynamic leveling adds a map. You write new data, and the controller puts it in a new block, marks the old one invalid, and updates the map.",
+      "data": {
+        "actors": [
+          {
+            "id": "os",
+            "label": "OS",
+            "icon": "code"
+          },
+          {
+            "id": "ctl",
+            "label": "Controller",
+            "icon": "cpu"
+          },
+          {
+            "id": "map",
+            "label": "Map",
+            "icon": "book"
+          },
+          {
+            "id": "new",
+            "label": "New block",
+            "icon": "storage"
+          }
+        ],
+        "messages": [
+          {
+            "from": "os",
+            "to": "ctl",
+            "label": "write address 7",
+            "cue": "write",
+            "dashed": false
+          },
+          {
+            "from": "ctl",
+            "to": "new",
+            "label": "store data",
+            "cue": "new",
+            "dashed": false
+          },
+          {
+            "from": "ctl",
+            "to": "map",
+            "label": "old block invalid",
+            "cue": "invalid",
+            "dashed": false
+          },
+          {
+            "from": "ctl",
+            "to": "map",
+            "label": "point to new",
+            "cue": "updates",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "the map is updated so the original physical block is marked as *invalid* data, and a new block is linked to that map entry"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "But data that never changes never moves, so its blocks never wear. Static leveling also relocates that cold data, so nearly every block ages together. It lasts longer, but it's slower and more complex.",
+      "data": {
+        "top": {
+          "title": "Dynamic",
+          "badge": "neutral",
+          "points": [
+            "Moves only changing data",
+            "Faster, simpler",
+            "Consumer flash drives"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Static",
+          "badge": "optimized",
+          "points": [
+            "Also moves cold data",
+            "Longer life, slower",
+            "SSDs, industrial flash"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "flash memory blocks that never get replacement data would sustain no additional wear",
+        "the static blocks that do not change are periodically moved",
+        "continue to operate until most of the blocks are near their end of life"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So flash wears out one block at a time. Spread the writes, move even the idle data, and the whole drive lives longer.",
+      "data": {
+        "takeaway": "Flash blocks survive limited erases, so wear leveling remaps writes, and static leveling moves cold data, so every block ages evenly.",
+        "next": null
+      },
+      "source_quotes": [
+        "no single erase block prematurely fails due to a high concentration of write cycles"
+      ]
+    }
+  ]
+}

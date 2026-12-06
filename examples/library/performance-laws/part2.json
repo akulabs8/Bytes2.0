@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "title": "Amdahl's law: why more cores stop helping",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Amdahl%27s_law"
+  },
+  "theme": {
+    "accent": "#FBBF24"
+  },
+  "series": {
+    "id": "performance-laws",
+    "title": "Laws of Performance",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Last time, one formula sized every queue. Now, a law from 1967 that tells you when extra processors stop paying off.",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Laws of Performance",
+        "heading": "Why more cores stop helping",
+        "recap": [
+          "Inside equals arrival rate times time",
+          "Holds for any stable system"
+        ]
+      },
+      "source_quotes": [
+        "presented at the American Federation of Information Processing Societies (AFIPS) Spring Joint Computer Conference in 1967"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "stat",
+      "narration": "Try this. You make one slice of code ten thousand times faster. Huge, right? But it was only ten percent of the runtime. The whole program? About eleven percent faster.",
+      "data": {
+        "value": "1.11×",
+        "label": "overall speedup from a 10,000× boost"
+      },
+      "source_quotes": [
+        "enhances a part of the code that represents 10% of the total execution time",
+        "which means only 11% improvement in total speedup of the program"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Why? Some work can't benefit. In a file-processing program, scanning the directory and building the list stays serial. Only per-file work spreads across threads. That serial part sets the ceiling.",
+      "data": {
+        "stages": [
+          {
+            "label": "Scan directory",
+            "detail": "serial, can't be sped up",
+            "icon": "storage",
+            "cue": "Scanning"
+          },
+          {
+            "label": "Build file list",
+            "detail": "still serial",
+            "icon": "file",
+            "cue": "list"
+          },
+          {
+            "label": "Process files",
+            "detail": "one thread per file",
+            "icon": "cpu",
+            "cue": "threads"
+          },
+          {
+            "label": "Speedup ceiling",
+            "detail": "set by the serial part",
+            "icon": "chart",
+            "cue": "ceiling"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The part that scans the directory and creates the file list cannot be sped up on a parallel computer",
+        "limited by the fraction of time that the improved part is actually used"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "So aim big. Part A takes three seconds, part B one. Make B five times faster: 1.25 overall. Make A just twice as fast? 1.6. The modest fix wins.",
+      "data": {
+        "top": {
+          "title": "Part A ×2",
+          "badge": "optimized",
+          "points": [
+            "3 of the 4 seconds",
+            "Only twice as fast"
+          ],
+          "metrics": [
+            {
+              "label": "Overall",
+              "value": "1.60×"
+            }
+          ]
+        },
+        "bottom": {
+          "title": "Part B ×5",
+          "badge": "bottleneck",
+          "points": [
+            "1 of the 4 seconds",
+            "Five times as fast"
+          ],
+          "metrics": [
+            {
+              "label": "Overall",
+              "value": "1.25×"
+            }
+          ]
+        }
+      },
+      "source_quotes": [
+        "making part to run 2 times faster is better than making part to run 5 times faster",
+        "will increase overall program speed by a factor of 1.60",
+        "achieve an overall speedup factor of 1.25 only"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Now keep adding processors to a fixed-size job. Each adds less than the last, so every doubling buys less. And if memory bandwidth lags, returns drop further.",
+      "data": {
+        "layers": [
+          {
+            "label": "Add processors",
+            "note": "fixed-size job",
+            "cue": "processors"
+          },
+          {
+            "label": "Each adds less",
+            "note": "than the one before",
+            "cue": "less"
+          },
+          {
+            "label": "Doublings shrink",
+            "note": "heading toward a limit",
+            "cue": "doubling"
+          },
+          {
+            "label": "Bandwidth bottleneck",
+            "note": "memory and I/O don't scale",
+            "cue": "bandwidth"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Each new processor added to the system will add less usable power than the previous one.",
+        "merely adding processors provides even lower returns"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "That's the series. Little's law sizes your queues. Amdahl's law picks your target: the biggest slice of time, not the flashiest one.",
+      "data": {
+        "takeaway": "Speed up the part that takes the most time, because the part you can't improve caps your total speedup.",
+        "next": null
+      },
+      "source_quotes": [
+        "is frequently much lower than one might expect"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "title": "The memory hierarchy: every step down costs you",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Memory_hierarchy"
+  },
+  "theme": {
+    "accent": "#FBBF24"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Fast memory is tiny, big memory is slow. So computers stack them, from registers down to tape. And every step down costs you.",
+      "data": {
+        "headline": "Every step down costs you time",
+        "kicker": "Memory hierarchy"
+      },
+      "source_quotes": [
+        "Since response time, complexity, and capacity are related"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "There are four main levels. Inside the processor, registers and cache. Then main memory. Then online storage, like disks. Last, offline bulk storage. Each is smaller and faster than the next.",
+      "data": {
+        "layers": [
+          {
+            "label": "Registers & cache",
+            "note": "inside the processor",
+            "cue": "processor"
+          },
+          {
+            "label": "Main memory",
+            "note": "the system RAM",
+            "cue": "memory"
+          },
+          {
+            "label": "Online mass storage",
+            "note": "disks, ready for I/O",
+            "cue": "disks"
+          },
+          {
+            "label": "Offline bulk storage",
+            "note": "tertiary and off-line",
+            "cue": "offline"
+          }
+        ]
+      },
+      "source_quotes": [
+        "There are four major storage levels.",
+        "typically smaller and faster than the next highest member"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "Feel the gap on a 2020s desktop chip. A register answers in a quarter of a nanosecond. Level three cache takes almost twelve. Main memory takes 82.5 nanoseconds.",
+      "data": {
+        "value": "82.5 ns",
+        "label": "for one trip to main memory",
+        "bars": [
+          {
+            "label": "Register",
+            "value": 0.25,
+            "display": "0.25 ns"
+          },
+          {
+            "label": "L3 cache",
+            "value": 11.75,
+            "display": "11.75 ns"
+          },
+          {
+            "label": "Main memory",
+            "value": 82.5,
+            "display": "82.5 ns"
+          }
+        ]
+      },
+      "source_quotes": [
+        "0.25 ns (1 cycle)",
+        "11.75 ns (47 cycles)",
+        "82.5 ns"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "timeline",
+      "narration": "Keep going down. An SSD answers in 0.2 milliseconds, a hard disk in about four. Spun-down disks need 25 seconds. A tape library takes minutes. Offline media wait for a human.",
+      "data": {
+        "events": [
+          {
+            "time": "0.2 ms",
+            "label": "Solid-state drive",
+            "cue": "SSD"
+          },
+          {
+            "time": "4.16 ms",
+            "label": "Hard disk drive",
+            "cue": "disk"
+          },
+          {
+            "time": "25 s",
+            "label": "Spun-down disks",
+            "cue": "Spun"
+          },
+          {
+            "time": "Minutes",
+            "label": "Tape library",
+            "cue": "tape"
+          },
+          {
+            "time": "Depends",
+            "label": "Offline: needs a human",
+            "cue": "human"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Nearline storage is not immediately available, but can be made online quickly without human intervention.",
+        "Offline storage is not immediately available, and requires some human intervention to bring online."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "architecture",
+      "narration": "Who moves data between levels? Your compiler keeps registers and caches busy. Hardware shuttles between memory and cache. And you move data between disk and memory, with file I/O.",
+      "data": {
+        "components": [
+          {
+            "id": "reg",
+            "label": "Registers",
+            "icon": "cpu",
+            "group": null
+          },
+          {
+            "id": "cache",
+            "label": "Caches",
+            "icon": "cache",
+            "group": null
+          },
+          {
+            "id": "mem",
+            "label": "Main memory",
+            "icon": "server",
+            "group": null
+          },
+          {
+            "id": "disk",
+            "label": "Disk",
+            "icon": "storage",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "reg",
+            "to": "cache",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "cache",
+            "to": "mem",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "mem",
+            "to": "disk",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "reg",
+              "cache"
+            ],
+            "cue": "compiler",
+            "caption": "Compiler: use them well"
+          },
+          {
+            "focus": [
+              "cache",
+              "mem"
+            ],
+            "cue": "Hardware",
+            "caption": "Hardware moves this data"
+          },
+          {
+            "focus": [
+              "mem",
+              "disk"
+            ],
+            "cue": "file",
+            "caption": "You: file I/O"
+          }
+        ]
+      },
+      "source_quotes": [
+        "will cause the hardware to use caches and registers efficiently",
+        "*Hardware* is responsible for moving data between memory and caches.",
+        "*Programmers* are responsible for moving data between disk and memory through file I/O."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So the quickest data is the nearest data. Keep your work high in the hierarchy, and go down as rarely as you can.",
+      "data": {
+        "takeaway": "Each level down is bigger but slower, so speed comes from going down the memory hierarchy as rarely as possible.",
+        "next": null
+      },
+      "source_quotes": [
+        "minimising how far down the memory hierarchy one has to go to manipulate data"
+      ]
+    }
+  ]
+}

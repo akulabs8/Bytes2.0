@@ -205,6 +205,8 @@ PRONUNCIATIONS: dict[str, str] = {
     "cors": "cores",
     "itai": "ee tie",
     "rodeh": "roh deh",
+    "amdahl": "am dahl",
+    "epoll": "ee poll",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

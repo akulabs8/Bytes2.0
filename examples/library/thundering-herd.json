@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "title": "The thundering herd: wake everyone, feed one",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Thundering_herd_problem"
+  },
+  "theme": {
+    "accent": "#FBBF24"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A crowd of threads is waiting on one event. It fires, and every single one jumps up. Only one gets the prize. What happens to the rest?",
+      "data": {
+        "headline": "Wake them all, and only one wins",
+        "kicker": "Thundering herd problem"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "Here's the herd. An event lands, and the system wakes all the waiters at once. One worker grabs it. The others find nothing, fail, and go straight back to sleep.",
+      "data": {
+        "actors": [
+          {
+            "id": "ev",
+            "label": "Event",
+            "icon": "bell"
+          },
+          {
+            "id": "os",
+            "label": "Kernel",
+            "icon": "cpu"
+          },
+          {
+            "id": "w1",
+            "label": "Worker 1",
+            "icon": "server"
+          },
+          {
+            "id": "wn",
+            "label": "Workers 2-N",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "ev",
+            "to": "os",
+            "label": "event ready",
+            "cue": "lands",
+            "dashed": false
+          },
+          {
+            "from": "os",
+            "to": "w1",
+            "label": "wake",
+            "cue": "wakes",
+            "dashed": false
+          },
+          {
+            "from": "os",
+            "to": "wn",
+            "label": "wake all",
+            "cue": "once",
+            "dashed": false
+          },
+          {
+            "from": "w1",
+            "to": "os",
+            "label": "claimed",
+            "cue": "grabs",
+            "dashed": true
+          },
+          {
+            "from": "wn",
+            "to": "os",
+            "label": "fail, sleep",
+            "cue": "sleep",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "only one process is able to respond"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Why care? Every pointless wake-up burns CPU, and it can even slow down the thread that wins. When it hits a cache, it's called a cache stampede.",
+      "data": {
+        "top": {
+          "title": "The losers",
+          "badge": "bottleneck",
+          "points": [
+            "Wake up for nothing",
+            "Burn CPU, then sleep"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "The winner",
+          "badge": "neutral",
+          "points": [
+            "Gets the event",
+            "Can run slower"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "unnecessary awakening consumes CPU",
+        "slowing the process that succeeds",
+        "a cache stampede"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "Kernels fixed it by waking just one. Linux 4.5 added a flag to epoll: several waiters share a resource, but only one is woken. Windows completion ports can do the same.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "res",
+            "label": "Resource",
+            "kind": "database"
+          },
+          {
+            "id": "k",
+            "label": "Kernel",
+            "kind": "service"
+          },
+          {
+            "id": "a",
+            "label": "Waiter A",
+            "kind": "client"
+          },
+          {
+            "id": "b",
+            "label": "Waiter B",
+            "kind": "client"
+          }
+        ],
+        "edges": [
+          {
+            "from": "res",
+            "to": "k",
+            "label": null
+          },
+          {
+            "from": "k",
+            "to": "a",
+            "label": "wake one"
+          },
+          {
+            "from": "k",
+            "to": "b",
+            "label": "stays asleep"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "res",
+              "k"
+            ],
+            "cue": "flag",
+            "label": "event"
+          },
+          {
+            "path": [
+              "k",
+              "a"
+            ],
+            "cue": "woken",
+            "label": "just A"
+          }
+        ]
+      },
+      "source_quotes": [
+        "only one set will be woken"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "Herds form in retries too. Clients back off after failures, but if they wait the same intervals, they collide again. So add jitter. Random waits break their sync.",
+      "data": {
+        "stages": [
+          {
+            "label": "Calls fail",
+            "detail": "many clients at once",
+            "icon": "alert",
+            "cue": "failures"
+          },
+          {
+            "label": "Same backoff",
+            "detail": "everyone retries together",
+            "icon": "clock",
+            "cue": "collide"
+          },
+          {
+            "label": "Add jitter",
+            "detail": "randomize each wait",
+            "icon": "tool",
+            "cue": "jitter"
+          },
+          {
+            "label": "Out of sync",
+            "detail": "retries spread out",
+            "icon": "check",
+            "cue": "sync"
+          }
+        ]
+      },
+      "source_quotes": [
+        "break the synchronization across the clients"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So when many wait on one thing, wake one, not all. And when they retry, make sure they don't all retry together.",
+      "data": {
+        "takeaway": "When many waiters want one thing, wake just one, and add jitter so retries don't stampede together.",
+        "next": null
+      },
+      "source_quotes": [
+        "clients are no longer synchronized"
+      ]
+    }
+  ]
+}
