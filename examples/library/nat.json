@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "title": "NAT: how a whole house shares one IP",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Network_address_translation"
+  },
+  "theme": {
+    "accent": "#38BDF8"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your laptop, phone and TV all browse at once. Yet the internet sees a single address for your whole home. The trick is network address translation.",
+      "data": {
+        "headline": "Your whole home hides behind one IP",
+        "kicker": "Networking"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "stat",
+      "narration": "Why bother? IPv4 addresses are 32 bits, room for roughly 4.3 billion devices. By 1992 that was clearly too few. NAT was pitched as a short-term fix. By 2004, it was everywhere.",
+      "data": {
+        "value": "4.3B",
+        "label": "devices IPv4's 32-bit addresses can reach",
+        "bars": []
+      },
+      "source_quotes": [
+        "capable of uniquely addressing about 4.3 billion devices on the network",
+        "By 1992, it became evident that this would not be enough."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "flow_diagram",
+      "narration": "Your laptop sends a request. The router rewrites its private source address to the public one, picks a port, and notes it. When the reply arrives, the router checks its notes and forwards it inside.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "l",
+            "label": "Laptop",
+            "kind": "client"
+          },
+          {
+            "id": "r",
+            "label": "NAT router",
+            "kind": "service"
+          },
+          {
+            "id": "w",
+            "label": "Web server",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "l",
+            "to": "r",
+            "label": "private IP"
+          },
+          {
+            "from": "r",
+            "to": "w",
+            "label": "public IP"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "l",
+              "r",
+              "w"
+            ],
+            "cue": "rewrites",
+            "label": "out"
+          },
+          {
+            "path": [
+              "w",
+              "r",
+              "l"
+            ],
+            "cue": "reply",
+            "label": "back"
+          }
+        ]
+      },
+      "source_quotes": [
+        "NAT translates the source address in each packet from a private address to the router's public address",
+        "it uses the connection tracking data obtained during the outbound phase"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "Those notes are a translation table. Each row holds the internal address, the original port and the new one. Unknown port on an incoming packet? It's dropped.",
+      "data": {
+        "layers": [
+          {
+            "label": "Internal IP",
+            "note": "which device inside",
+            "cue": "internal"
+          },
+          {
+            "label": "Original port",
+            "note": "what the device used",
+            "cue": "original"
+          },
+          {
+            "label": "Translated port",
+            "note": "what the internet sees",
+            "cue": "new"
+          },
+          {
+            "label": "No match: drop",
+            "note": "router can't place it",
+            "cue": "dropped"
+          }
+        ]
+      },
+      "source_quotes": [
+        "an entry in a translation table containing the internal IP address, original source port, and the translated source port",
+        "the packet is dropped or rejected"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "So you save addresses, and insiders stay hidden. The cost? Outsiders can't start a conversation with you. NAT breaks end-to-end connectivity, and it trips up tunnels like IPsec.",
+      "data": {
+        "top": {
+          "title": "You gain",
+          "badge": "optimized",
+          "points": [
+            "One public IP per network",
+            "Internal hosts hidden"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "You lose",
+          "badge": "bottleneck",
+          "points": [
+            "No inbound-first connections",
+            "End-to-end principle broken",
+            "IPsec complications"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "allows communication through the router only when the conversation originates in the private network",
+        "NAT is a violation of the end-to-end principle"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "A stopgap that became the internet's default.",
+      "data": {
+        "takeaway": "NAT rewrites private addresses to one public IP and tracks ports to route replies back to the right device.",
+        "next": null
+      },
+      "source_quotes": [
+        "One Internet-routable IP address of a NAT gateway can be used for an entire private network."
+      ]
+    }
+  ]
+}

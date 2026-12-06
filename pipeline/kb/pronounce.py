@@ -169,6 +169,13 @@ PRONUNCIATIONS: dict[str, str] = {
     "gchq": "G C H Q",
     "pgp": "P G P",
     "ssh": "S S H",
+    "syn": "sin",
+    "aimd": "A I M D",
+    "ipv4": "I P v four",
+    "ipv6": "I P v six",
+    "ipsec": "I P sec",
+    "ddos": "dee doss",
+    "bgp": "B G P",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "title": "BGP: how the internet's networks find each other",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Border_Gateway_Protocol"
+  },
+  "theme": {
+    "accent": "#38BDF8"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "The internet is really a patchwork of independent networks. So how do they learn to reach each other? With a protocol first sketched on two napkins in 1989.",
+      "data": {
+        "headline": "Sketched on napkins, it routes the internet",
+        "kicker": "Networking"
+      },
+      "source_quotes": [
+        "The initial BGP design was recorded on two napkins"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Each network is an autonomous system. Its border routers speak external BGP with neighbor networks. Inside, internal BGP spreads what they learned. Routes picked up outside get passed to every peer.",
+      "data": {
+        "components": [
+          {
+            "id": "b1",
+            "label": "Border router",
+            "icon": "gateway",
+            "group": "Your AS"
+          },
+          {
+            "id": "i1",
+            "label": "Inner router",
+            "icon": "server",
+            "group": "Your AS"
+          },
+          {
+            "id": "b2",
+            "label": "Border router",
+            "icon": "gateway",
+            "group": "Neighbor AS"
+          },
+          {
+            "id": "i2",
+            "label": "Inner router",
+            "icon": "server",
+            "group": "Neighbor AS"
+          }
+        ],
+        "links": [
+          {
+            "from": "b1",
+            "to": "b2",
+            "label": "eBGP",
+            "dashed": false
+          },
+          {
+            "from": "b1",
+            "to": "i1",
+            "label": "iBGP",
+            "dashed": true
+          },
+          {
+            "from": "b2",
+            "to": "i2",
+            "label": "iBGP",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "b1",
+              "b2"
+            ],
+            "cue": "external",
+            "caption": "eBGP between networks"
+          },
+          {
+            "focus": [
+              "i1",
+              "i2"
+            ],
+            "cue": "internal",
+            "caption": "iBGP inside a network"
+          }
+        ]
+      },
+      "source_quotes": [
+        "exchange routing and reachability information among autonomous systems",
+        "New routes learned from an eBGP peer are re-advertised to all iBGP and eBGP peers."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Peers are set up by hand. They open a TCP session on port 179, rare for a routing protocol, and swap Open messages. A keepalive confirms, then updates flow. Keepalives repeat every thirty seconds.",
+      "data": {
+        "actors": [
+          {
+            "id": "a",
+            "label": "Router A",
+            "icon": "gateway"
+          },
+          {
+            "id": "b",
+            "label": "Router B",
+            "icon": "gateway"
+          }
+        ],
+        "messages": [
+          {
+            "from": "a",
+            "to": "b",
+            "label": "TCP :179",
+            "cue": "tcp",
+            "dashed": false
+          },
+          {
+            "from": "a",
+            "to": "b",
+            "label": "OPEN",
+            "cue": "open",
+            "dashed": false
+          },
+          {
+            "from": "b",
+            "to": "a",
+            "label": "OPEN",
+            "cue": null,
+            "dashed": true
+          },
+          {
+            "from": "b",
+            "to": "a",
+            "label": "KEEPALIVE",
+            "cue": "confirms",
+            "dashed": true
+          },
+          {
+            "from": "a",
+            "to": "b",
+            "label": "UPDATE",
+            "cue": "updates",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "established by manual configuration among routers to create a TCP session on port 179",
+        "Among routing protocols, BGP is unique in using TCP as its transport protocol.",
+        "sends 19-byte keep-alive messages every 30 seconds"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "Several routes to one place? BGP climbs a tiebreak ladder. Local preference, set by policy, comes first. Then the shortest AS path, then origin type, then MED. Any tie drops to the next rung.",
+      "data": {
+        "stages": [
+          {
+            "label": "Local preference",
+            "detail": "highest wins, set by policy",
+            "icon": "tool",
+            "cue": "preference"
+          },
+          {
+            "label": "AS path length",
+            "detail": "fewest networks crossed",
+            "icon": "network",
+            "cue": "shortest"
+          },
+          {
+            "label": "Origin type",
+            "detail": null,
+            "icon": "file",
+            "cue": "origin"
+          },
+          {
+            "label": "MED",
+            "detail": "neighbor's preferred entry link",
+            "icon": "gateway",
+            "cue": "med"
+          }
+        ]
+      },
+      "source_quotes": [
+        "As long as there is a tie, the route selection process moves to the next step.",
+        "it makes routing decisions based on paths, network policies, or rule-sets configured by a network administrator"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "Scale bites, too. In August 2014 the global table passed 512 thousand routes, the limit of many older routers. Outages hit eBay, LastPass and Microsoft Azure.",
+      "data": {
+        "value": "512k",
+        "label": "route limit that tripped older routers",
+        "bars": [
+          {
+            "label": "Router limit",
+            "value": 512000,
+            "display": "512k"
+          },
+          {
+            "label": "Table peak",
+            "value": 515000,
+            "display": "515k"
+          }
+        ]
+      },
+      "source_quotes": [
+        "many older routers had a limit of 512k",
+        "On August 12, 2014, outages resulting from full tables hit eBay, LastPass and Microsoft Azure, among others.",
+        "making the routing table reach 515,000 entries"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Napkin to backbone, it's still how networks agree on paths.",
+      "data": {
+        "takeaway": "BGP lets autonomous networks swap reachability over TCP and pick paths by policy first, then by AS path length.",
+        "next": null
+      },
+      "source_quotes": [
+        "BGP is classified as a path-vector routing protocol"
+      ]
+    }
+  ]
+}

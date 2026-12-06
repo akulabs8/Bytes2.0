@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "title": "TCP vs UDP: when dropping packets wins",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/User_Datagram_Protocol"
+  },
+  "theme": {
+    "accent": "#38BDF8"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your video call loses packets constantly, and that's by design. It rides UDP, the protocol that skips nearly every safety net TCP gives you.",
+      "data": {
+        "headline": "Why video calls happily lose packets",
+        "kicker": "Networking"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "TCP sets up a connection first, acks everything, resends what's lost and keeps order. UDP just fires off datagrams. No handshake, no acks, no ordering, no feedback at all.",
+      "data": {
+        "top": {
+          "title": "TCP",
+          "badge": "neutral",
+          "points": [
+            "Handshake before data",
+            "Acks, resends, timeouts",
+            "Delivered in order"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "UDP",
+          "badge": "optimized",
+          "points": [
+            "No handshake",
+            "No acks or resends",
+            "Order not guaranteed"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "messages are sent without performing a handshake or otherwise establishing a shared connection",
+        "There is no concept of acknowledgment, retransmission, or timeout."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "What's left is tiny. A UDP header is four fields of two bytes: source port, destination port, length and checksum. Eight bytes, then your data.",
+      "data": {
+        "value": "8 bytes",
+        "label": "the entire UDP header",
+        "bars": []
+      },
+      "source_quotes": [
+        "The UDP datagram header consists of 4 fields, each of which is 2 bytes (16 bits)"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "Why want less? Picture a voice call over TCP. One packet goes missing, and everything behind it is held back until the resend lands. You hear jitter. Over UDP, the app just moves on.",
+      "data": {
+        "stages": [
+          {
+            "label": "Packet lost",
+            "detail": null,
+            "icon": "alert",
+            "cue": "missing"
+          },
+          {
+            "label": "Later data held",
+            "detail": "TCP waits for the resend",
+            "icon": "clock",
+            "cue": "held"
+          },
+          {
+            "label": "Audio jitters",
+            "detail": null,
+            "icon": "phone",
+            "cue": "jitter"
+          },
+          {
+            "label": "UDP: keep going",
+            "detail": "a small glitch instead",
+            "icon": "check",
+            "cue": "moves"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The use of TCP would cause jitter if any packets were lost",
+        "dropping packets is preferable to waiting for packets delayed due to retransmission"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "So who picks UDP? Quick question-and-answer lookups like DNS. Voice and online games, where late is useless. Streaming to huge audiences, since it keeps no state. And multicast, one send to many.",
+      "data": {
+        "layers": [
+          {
+            "label": "DNS, NTP",
+            "note": "simple query and response",
+            "cue": "lookups"
+          },
+          {
+            "label": "VoIP, games",
+            "note": "no retransmission delays",
+            "cue": "games"
+          },
+          {
+            "label": "IPTV streaming",
+            "note": "stateless, many clients",
+            "cue": "streaming"
+          },
+          {
+            "label": "Multicast",
+            "note": "one datagram, many receivers",
+            "cue": "multicast"
+          }
+        ]
+      },
+      "source_quotes": [
+        "suitable for simple query-response protocols such as the Domain Name System",
+        "It is *stateless*, suitable for very large numbers of clients"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Need reliability on top? Then the app has to build it. That's the deal.",
+      "data": {
+        "takeaway": "TCP trades delay for completeness. UDP trades completeness for speed, and leaves reliability to your app.",
+        "next": null
+      },
+      "source_quotes": [
+        "If transmission reliability is desired, it must be implemented in the user's application."
+      ]
+    }
+  ]
+}

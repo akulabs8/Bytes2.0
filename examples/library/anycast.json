@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "title": "Anycast: one IP address, many servers",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Anycast"
+  },
+  "theme": {
+    "accent": "#38BDF8"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Here's a neat trick. One IP address, but the servers behind it sit in many places at once. Your packets reach whichever is closest. That's anycast.",
+      "data": {
+        "headline": "One IP address, servers everywhere",
+        "kicker": "Networking"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "flow_diagram",
+      "narration": "Every site announces the same address over BGP. Routers see alternative routes to one destination, though each leads somewhere different. Most pick the path with fewer hops, so you usually land nearby.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "u",
+            "label": "You",
+            "kind": "client"
+          },
+          {
+            "id": "r",
+            "label": "Router",
+            "kind": "service"
+          },
+          {
+            "id": "a",
+            "label": "Near site",
+            "kind": "server"
+          },
+          {
+            "id": "b",
+            "label": "Far site",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "u",
+            "to": "r",
+            "label": null
+          },
+          {
+            "from": "r",
+            "to": "a",
+            "label": "fewer hops"
+          },
+          {
+            "from": "r",
+            "to": "b",
+            "label": "more hops"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "u",
+              "r",
+              "a"
+            ],
+            "cue": "routers",
+            "label": "same IP"
+          },
+          {
+            "path": [
+              "u",
+              "r",
+              "a"
+            ],
+            "cue": "nearby",
+            "label": null
+          }
+        ]
+      },
+      "source_quotes": [
+        "they all announce it to their BGP table",
+        "Routers will often select the path with fewer hops"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "Who relies on it? The root of DNS itself. All thirteen root servers, A through M, live in multiple locations, eleven of them on more than one continent.",
+      "data": {
+        "value": "13",
+        "label": "root servers, every one anycast",
+        "bars": []
+      },
+      "source_quotes": [
+        "All 13 root servers A–M exist in multiple locations, with 11 on multiple continents."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "The early fear was TCP. If routes shift mid-transfer, you'd hit a server that's never heard of your connection. In practice it barely happened: under 0.017 percent of flows.",
+      "data": {
+        "top": {
+          "title": "The fear",
+          "badge": "bottleneck",
+          "points": [
+            "Route shifts mid-connection",
+            "New server lacks TCP state"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Reality",
+          "badge": "optimized",
+          "points": [
+            "Very few failures observed",
+            "Objections faded by 2000s"
+          ],
+          "metrics": [
+            {
+              "label": "Flows broken",
+              "value": "<0.017%"
+            }
+          ]
+        }
+      },
+      "source_quotes": [
+        "the new server is not aware of the connection",
+        "less than 0.017%",
+        "In practice, such problems were not observed"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "Failover comes almost free. A heartbeat watches each server. If one dies, its route announcement is withdrawn, and neighbors flow to the next closest site. Miss that, and it becomes a black hole.",
+      "data": {
+        "stages": [
+          {
+            "label": "Heartbeat check",
+            "detail": null,
+            "icon": "bell",
+            "cue": "heartbeat"
+          },
+          {
+            "label": "Server dies",
+            "detail": null,
+            "icon": "alert",
+            "cue": "dies"
+          },
+          {
+            "label": "Route withdrawn",
+            "detail": null,
+            "icon": "network",
+            "cue": "withdrawn"
+          },
+          {
+            "label": "Next site serves",
+            "detail": "only nearby clients notice",
+            "icon": "server",
+            "cue": "next"
+          }
+        ]
+      },
+      "source_quotes": [
+        "withdraw the route announcement if the server fails",
+        "this is the most serious mode of failure for an anycast system"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Bonus: a DDoS flood gets split across the nearest nodes too. Many sites, one address.",
+      "data": {
+        "takeaway": "Anycast lets many servers share one IP, and ordinary routing sends each client to the closest one.",
+        "next": null
+      },
+      "source_quotes": [
+        "the DDoS traffic flow will be distributed amongst the closest nodes"
+      ]
+    }
+  ]
+}

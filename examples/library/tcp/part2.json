@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "title": "Slow start and AIMD: TCP's congestion control",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/TCP_congestion_control"
+  },
+  "theme": {
+    "accent": "#38BDF8"
+  },
+  "series": {
+    "id": "tcp",
+    "title": "How TCP Keeps Its Promises",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Last time, TCP learned to resend what goes missing. Now: how it decides how much to send without choking the network.",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "How TCP Keeps Its Promises",
+        "heading": "Slow start, then AIMD",
+        "recap": [
+          "Handshake syncs sequence numbers",
+          "Gaps resent on duplicate acks",
+          "Timeouts double each retry"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "The sender keeps two limits. The receive window protects the receiver. The congestion window protects the link in between, and it's the sender's own guess at how busy that link is.",
+      "data": {
+        "components": [
+          {
+            "id": "snd",
+            "label": "Sender",
+            "icon": "server",
+            "group": null
+          },
+          {
+            "id": "net",
+            "label": "Network link",
+            "icon": "network",
+            "group": null
+          },
+          {
+            "id": "rcv",
+            "label": "Receiver",
+            "icon": "user",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "snd",
+            "to": "net",
+            "label": "cwnd",
+            "dashed": false
+          },
+          {
+            "from": "net",
+            "to": "rcv",
+            "label": "rwnd",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "snd"
+            ],
+            "cue": "sender",
+            "caption": "Sender tracks both"
+          },
+          {
+            "focus": [
+              "rcv"
+            ],
+            "cue": "receiver",
+            "caption": "rwnd: don't drown receiver"
+          },
+          {
+            "focus": [
+              "net"
+            ],
+            "cue": "link",
+            "caption": "cwnd: don't clog the link"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a means of preventing *a link* between the sender and the receiver from becoming overloaded",
+        "The congestion window is calculated by estimating how much congestion there is on the link."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "A new connection starts small, just a few segments. Then slow start kicks in: every ack grows the window by one segment. That doubles it each round trip. Slow? Hardly.",
+      "data": {
+        "value": "2x",
+        "label": "window growth per round trip in slow start",
+        "bars": []
+      },
+      "source_quotes": [
+        "Slow start begins initially with a congestion window size (CWND) of 1, 2, 4 or 10 MSS.",
+        "effectively doubling the window size each RTT"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "timeline",
+      "narration": "Growth stops at a loss or a threshold. Past the threshold, it's additive: about one segment per round trip. On a loss, the window gets cut in half. Gentle climb, sharp drop.",
+      "data": {
+        "events": [
+          {
+            "time": "Start",
+            "label": "Exponential slow start",
+            "cue": "growth"
+          },
+          {
+            "time": "ssthresh",
+            "label": "Add one segment per RTT",
+            "cue": "additive"
+          },
+          {
+            "time": "Loss",
+            "label": "Window halved",
+            "cue": "half"
+          },
+          {
+            "time": "Then",
+            "label": "Climb again",
+            "cue": "climb"
+          }
+        ]
+      },
+      "source_quotes": [
+        "If the CWND reaches *ssthresh*, TCP switches to the congestion avoidance algorithm.",
+        "AIMD combines linear growth of the congestion window with an exponential reduction when congestion occurs."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "How hard to brake? The old Tahoe flavor restarts slow start from scratch. Reno, on three duplicate acks, halves the window and skips slow start. That's called fast recovery.",
+      "data": {
+        "top": {
+          "title": "TCP Tahoe",
+          "badge": "bottleneck",
+          "points": [
+            "Save half as threshold",
+            "Restart slow start"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "TCP Reno",
+          "badge": "optimized",
+          "points": [
+            "Fast retransmit",
+            "Window set to half",
+            "Skips slow start"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "slow start begins again from its initial CWND",
+        "thus skipping slow start and going directly to the congestion avoidance algorithm"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "And the payoff: flows sharing a link with AIMD drift toward equal slices. No central referee needed.",
+      "data": {
+        "takeaway": "TCP probes fast with slow start, then adds slowly and halves on loss, so competing flows end up sharing fairly.",
+        "next": null
+      },
+      "source_quotes": [
+        "Multiple flows using AIMD congestion control will eventually converge to use equal amounts of a contended link."
+      ]
+    }
+  ]
+}

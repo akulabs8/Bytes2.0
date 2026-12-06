@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "title": "TCP's handshake and the art of resending",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Transmission_Control_Protocol"
+  },
+  "theme": {
+    "accent": "#38BDF8"
+  },
+  "series": {
+    "id": "tcp",
+    "title": "How TCP Keeps Its Promises",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Networks lose packets, shuffle them, even duplicate them. Yet your app's bytes arrive whole and in order. How does TCP pull that off?",
+      "data": {
+        "headline": "Packets get lost. Your data doesn't. Why?",
+        "kicker": "Networking"
+      },
+      "source_quotes": [
+        "providing reliable, ordered, and error-checked delivery of a stream of octets"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "First, a handshake. The client's SYN carries a random number, x. The server answers with x plus one and its own random y. The client returns y plus one. Now both sides are in sync.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Client",
+            "icon": "browser"
+          },
+          {
+            "id": "s",
+            "label": "Server",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "s",
+            "label": "SYN (seq x)",
+            "cue": "handshake",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "SYN-ACK (y, x+1)",
+            "cue": "answers",
+            "dashed": true
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "ACK (y+1)",
+            "cue": "returns",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "The client sets the segment's sequence number to a random value x.",
+        "the sequence number that the server chooses for the packet is another random number, y",
+        "a full-duplex communication is established"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "After that, each byte has a number. Late segments slot back in place, repeats get tossed, and acks say: got everything up to here. A random start stops attackers guessing.",
+      "data": {
+        "layers": [
+          {
+            "label": "Number every byte",
+            "note": "starting from the handshake",
+            "cue": "byte"
+          },
+          {
+            "label": "Reorder arrivals",
+            "note": "rebuild the original order",
+            "cue": "late"
+          },
+          {
+            "label": "Drop duplicates",
+            "note": null,
+            "cue": "repeats"
+          },
+          {
+            "label": "Cumulative ACKs",
+            "note": "received up to this byte",
+            "cue": "acks"
+          },
+          {
+            "label": "Random start",
+            "note": "defeats sequence prediction",
+            "cue": "random"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Sequence numbers allow receivers to discard duplicate packets and properly sequence out-of-order packets.",
+        "to tell the sender that data has been received up to the specified byte",
+        "should, in fact, be unpredictable to defend against TCP sequence prediction attacks"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "Say segment 100 vanishes. The receiver can't ack past the gap, so it repeats ack 99 for each new arrival. Three duplicates, and the sender resends right away. Why three? Reordering alone causes a few.",
+      "data": {
+        "stages": [
+          {
+            "label": "Segment 100 lost",
+            "detail": null,
+            "icon": "alert",
+            "cue": "vanishes"
+          },
+          {
+            "label": "ACK 99 repeats",
+            "detail": "one per later arrival",
+            "icon": "check",
+            "cue": "repeats"
+          },
+          {
+            "label": "3 duplicates",
+            "detail": "loss is now likely",
+            "icon": "bell",
+            "cue": "duplicates"
+          },
+          {
+            "label": "Resend 100",
+            "detail": "no waiting for a timer",
+            "icon": "server",
+            "cue": "resends"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the receiver acknowledges packet 99 again upon receipt of another data packet",
+        "if the sender receives three duplicate acknowledgments, it retransmits the last unacknowledged packet",
+        "A threshold of three is used because the network may reorder segments"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "And if acks stop entirely? A timer's the backstop. It starts with each send. When it expires, the segment goes again, and the next wait doubles.",
+      "data": {
+        "events": [
+          {
+            "time": "Send",
+            "label": "Timer starts",
+            "cue": "starts"
+          },
+          {
+            "time": "Timeout",
+            "label": "Segment resent",
+            "cue": "expires"
+          },
+          {
+            "time": "Then",
+            "label": "Next wait doubles",
+            "cue": "doubles"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The segment is retransmitted if the timer expires, with a new timeout threshold of twice the previous value"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Numbers, acks and resends: that's reliability. But how fast should TCP send in the first place?",
+      "data": {
+        "takeaway": "TCP numbers every byte, confirms it with acks, and resends gaps after three duplicate acks or a timeout.",
+        "next": "Next: how TCP avoids jamming the network"
+      },
+      "source_quotes": [
+        "Reliability is achieved by the sender detecting lost data and retransmitting it."
+      ]
+    }
+  ]
+}
