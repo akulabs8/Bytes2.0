@@ -180,6 +180,12 @@ PRONUNCIATIONS: dict[str, str] = {
     "minhash": "min hash",
     "jaccard": "zha kar",
     "gosset": "goss it",
+    "aba": "A B A",
+    "etag": "E tag",
+    "dynamodb": "dynamo D B",
+    "xeon": "zee on",
+    "opteron": "op ter on",
+    "bugzilla": "bug zilla",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

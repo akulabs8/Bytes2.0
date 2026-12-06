@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "title": "Two-phase locking: grow, then shrink",
+  "source": {
+    "label": "Wikipedia: Two-phase locking",
+    "url": "https://en.wikipedia.org/wiki/Two-phase_locking"
+  },
+  "theme": {
+    "accent": "#F472B6"
+  },
+  "series": {
+    "id": "concurrency-control",
+    "title": "When Two Writers Collide",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Two transactions grab the same row at once. Someone has to wait, or your data gets mangled. Pessimistic locking makes them wait.",
+      "data": {
+        "headline": "Who waits when two transactions collide?",
+        "kicker": "Concurrency control"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Locks come in two flavors. Shared locks are for reading, and many readers can hold one together. Exclusive locks are for writing, and they block everyone else.",
+      "data": {
+        "top": {
+          "title": "Shared lock",
+          "badge": "optimized",
+          "points": [
+            "Taken to read",
+            "Many holders at once"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Exclusive lock",
+          "badge": "bottleneck",
+          "points": [
+            "Taken to write",
+            "Blocks every other lock"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "multiple locks on the same object simultaneously if and only if none of those locks are write-locks"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "timeline",
+      "narration": "Two-phase locking adds one rule. Growing phase: you only take locks. Shrinking phase: you only give them back. Release anything, and you're done locking. That keeps the schedule serializable.",
+      "data": {
+        "events": [
+          {
+            "time": "Phase 1",
+            "label": "Growing: only acquire locks",
+            "cue": "growing"
+          },
+          {
+            "time": "Phase 2",
+            "label": "Shrinking: only release locks",
+            "cue": "shrinking"
+          },
+          {
+            "time": "Result",
+            "label": "Schedule stays serializable",
+            "cue": "serializable"
+          }
+        ]
+      },
+      "source_quotes": [
+        "each transaction must never acquire a lock after it has released a lock"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "architecture",
+      "narration": "But waiting has a dark side. T1 locks row A, T2 locks row B. Now each needs the other's row, so both block. That's a deadlock, and basic two-phase locking can't stop it.",
+      "data": {
+        "components": [
+          {
+            "id": "t1",
+            "label": "T1",
+            "icon": "service",
+            "group": null
+          },
+          {
+            "id": "t2",
+            "label": "T2",
+            "icon": "service",
+            "group": null
+          },
+          {
+            "id": "a",
+            "label": "Row A",
+            "icon": "database",
+            "group": null
+          },
+          {
+            "id": "b",
+            "label": "Row B",
+            "icon": "database",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "t1",
+            "to": "a",
+            "label": "holds",
+            "dashed": false
+          },
+          {
+            "from": "t2",
+            "to": "b",
+            "label": "holds",
+            "dashed": false
+          },
+          {
+            "from": "t1",
+            "to": "b",
+            "label": "waits",
+            "dashed": true
+          },
+          {
+            "from": "t2",
+            "to": "a",
+            "label": "waits",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "t1",
+              "a"
+            ],
+            "cue": "T1",
+            "caption": "T1 holds row A"
+          },
+          {
+            "focus": [
+              "t2",
+              "b"
+            ],
+            "cue": "T2",
+            "caption": "T2 holds row B"
+          },
+          {
+            "focus": [
+              "t1",
+              "t2",
+              "a",
+              "b"
+            ],
+            "cue": "block",
+            "caption": "Each waits on the other"
+          },
+          {
+            "focus": [
+              "t1",
+              "t2"
+            ],
+            "cue": "deadlock",
+            "caption": "Basic 2PL can't prevent it"
+          }
+        ]
+      },
+      "source_quotes": [
+        "may be subject to deadlocks that result from the mutual blocking of two or more transactions"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Variants tighten it. Conservative grabs every lock before starting, which prevents deadlocks, if you know your reads and writes upfront. Strict holds write locks until the end. Strong strict holds all of them.",
+      "data": {
+        "layers": [
+          {
+            "label": "Conservative 2PL",
+            "note": "All locks before starting",
+            "cue": "Conservative"
+          },
+          {
+            "label": "Strict 2PL",
+            "note": "Write locks held until end",
+            "cue": "Strict"
+          },
+          {
+            "label": "Strong strict 2PL",
+            "note": "Every lock held until end",
+            "cue": "Strong"
+          }
+        ]
+      },
+      "source_quotes": [
+        "transactions obtain all the locks they need before the actual execution begins",
+        "read and write locks are released only after that transaction has ended"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So: lock as you grow, unlock as you shrink, and never lock again. Correct, but you pay in waiting.",
+      "data": {
+        "takeaway": "Two-phase locking: take locks, then release them, never taking one after a release. Correct, but transactions wait.",
+        "next": "Part 2: skip the locks, check at commit"
+      },
+      "source_quotes": [
+        "a pessimistic concurrency control method that guarantees conflict-serializability"
+      ]
+    }
+  ]
+}

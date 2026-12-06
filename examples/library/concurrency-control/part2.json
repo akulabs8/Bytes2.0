@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "title": "Optimistic concurrency: check, don't lock",
+  "source": {
+    "label": "Wikipedia: Optimistic concurrency control",
+    "url": "https://en.wikipedia.org/wiki/Optimistic_concurrency_control"
+  },
+  "theme": {
+    "accent": "#F472B6"
+  },
+  "series": {
+    "id": "concurrency-control",
+    "title": "When Two Writers Collide",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Last time, transactions queued up behind locks. This time, nobody waits. Optimistic concurrency control just works freely, then checks for conflicts at the very end.",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "When Two Writers Collide",
+        "heading": "Skip the locks, check at commit",
+        "recap": [
+          "Two-phase locking: grow, then shrink",
+          "Readers share, writers exclude",
+          "Waiting can end in deadlock"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "It runs in four phases. Begin by noting a timestamp. Modify: read values and write changes tentatively. Validate: did anyone else touch what you used? Then commit if it's clean, or roll back and retry.",
+      "data": {
+        "stages": [
+          {"label": "Begin", "detail": "Record a start timestamp", "icon": "clock", "cue": "Begin"},
+          {"label": "Modify", "detail": "Read, write changes tentatively", "icon": "code", "cue": "Modify"},
+          {"label": "Validate", "detail": "Did others change my data?", "icon": "search", "cue": "Validate"},
+          {"label": "Commit or abort", "detail": "Clean commits, conflict rolls back", "icon": "check", "cue": "commit"}
+        ]
+      },
+      "source_quotes": [
+        "Before committing, each transaction verifies that no other transaction has modified the data it has read."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "So when does it win? When conflicts are rare, you skip lock overhead and waiting, and throughput goes up. When they're common, restarting over and over drags performance down.",
+      "data": {
+        "top": {
+          "title": "Rare conflicts",
+          "badge": "optimized",
+          "points": [
+            "No lock overhead",
+            "No waiting on others",
+            "Higher throughput"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Frequent conflicts",
+          "badge": "bottleneck",
+          "points": [
+            "Transactions keep restarting",
+            "Performance drops sharply"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "OCC is generally used in environments with low data contention.",
+        "the cost of repeatedly restarting transactions hurts performance significantly"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "You've probably used it already. HTTP is stateless, so holding locks doesn't work. Instead, a GET returns an ETag. Your PUT sends it back in If-Match. If the record changed meanwhile, that write gets rejected.",
+      "data": {
+        "actors": [
+          {"id": "c", "label": "Client", "icon": "browser"},
+          {"id": "s", "label": "Server", "icon": "server"}
+        ],
+        "messages": [
+          {"from": "c", "to": "s", "label": "GET record", "cue": "GET", "dashed": false},
+          {"from": "s", "to": "c", "label": "Data + ETag", "cue": "ETag", "dashed": true},
+          {"from": "c", "to": "s", "label": "PUT, If-Match ETag", "cue": "PUT", "dashed": false},
+          {"from": "s", "to": "c", "label": "Rejected if stale", "cue": "rejected", "dashed": true}
+        ]
+      },
+      "source_quotes": [
+        "The response to an initial GET request can include an ETag for subsequent PUT requests to use in the If-Match header."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "And it's all over real systems. Bugzilla even calls conflicts mid-air collisions. Redis offers it through WATCH, and DynamoDB through conditional updates.",
+      "data": {
+        "layers": [
+          {"label": "Bugzilla", "note": "Mid-air collisions", "cue": "Bugzilla"},
+          {"label": "Redis", "note": "The WATCH command", "cue": "Redis"},
+          {"label": "DynamoDB", "note": "Conditional updates", "cue": "DynamoDB"}
+        ]
+      },
+      "source_quotes": [
+        "edit conflicts are called \"mid-air collisions\"",
+        "Redis provides OCC through WATCH command.",
+        "DynamoDB uses conditional update as an implementation of OCC."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So, pessimistic locks make you wait up front. Optimistic control bets you won't collide, and checks just before commit.",
+      "data": {
+        "takeaway": "Optimistic control skips locks and validates at commit: great when conflicts are rare, costly when they're common.",
+        "next": null
+      },
+      "source_quotes": [
+        "a non-locking concurrency control method"
+      ]
+    }
+  ]
+}

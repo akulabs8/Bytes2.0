@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "title": "Deadlock: everyone waits, nobody moves",
+  "source": {
+    "label": "Wikipedia: Deadlock (computer science)",
+    "url": "https://en.wikipedia.org/wiki/Deadlock_(computer_science)"
+  },
+  "theme": {
+    "accent": "#F472B6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your app hasn't crashed, and it isn't busy. Every thread is just waiting on another, and none will ever move. That's a deadlock.",
+      "data": {
+        "headline": "Everyone's waiting. Nobody moves.",
+        "kicker": "Concurrency"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "It takes four conditions at once. Mutual exclusion: one user per resource. Hold and wait: keep what you've got, ask for more. No preemption: nobody can take it away. And circular wait.",
+      "data": {
+        "layers": [
+          {
+            "label": "Mutual exclusion",
+            "note": "One process per resource",
+            "cue": "Mutual"
+          },
+          {
+            "label": "Hold and wait",
+            "note": "Keep some, request more",
+            "cue": "Hold"
+          },
+          {
+            "label": "No preemption",
+            "note": "Only the holder releases",
+            "cue": "preemption"
+          },
+          {
+            "label": "Circular wait",
+            "note": "A loop of waiters",
+            "cue": "circular"
+          }
+        ]
+      },
+      "source_quotes": [
+        "A deadlock situation on a resource can arise only if all of the following conditions occur simultaneously in a system",
+        "a resource can be released only voluntarily by the process holding it"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "flow_diagram",
+      "narration": "Circular wait is the heart of it. P1 needs what P2 holds. Meanwhile, P2 is stuck waiting on P3. And P3 waits on P1. The loop closes, so nobody can go first.",
+      "data": {
+        "layout": "ring",
+        "nodes": [
+          {
+            "id": "p1",
+            "label": "P1",
+            "kind": "service"
+          },
+          {
+            "id": "p2",
+            "label": "P2",
+            "kind": "service"
+          },
+          {
+            "id": "p3",
+            "label": "P3",
+            "kind": "service"
+          }
+        ],
+        "edges": [
+          {
+            "from": "p1",
+            "to": "p2",
+            "label": "waits on"
+          },
+          {
+            "from": "p2",
+            "to": "p3",
+            "label": "waits on"
+          },
+          {
+            "from": "p3",
+            "to": "p1",
+            "label": "waits on"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "p1",
+              "p2"
+            ],
+            "cue": "P1",
+            "label": "needs"
+          },
+          {
+            "path": [
+              "p2",
+              "p3"
+            ],
+            "cue": "stuck",
+            "label": "needs"
+          },
+          {
+            "path": [
+              "p3",
+              "p1"
+            ],
+            "cue": "loop",
+            "label": "needs"
+          }
+        ]
+      },
+      "source_quotes": [
+        "each process must be waiting for a resource which is being held by another process"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "So what do systems do? Some ignore it, the ostrich approach, when deadlocks are rare and tolerable. Others let them happen, detect them, then roll back a victim and restart it.",
+      "data": {
+        "top": {
+          "title": "Ignore it",
+          "badge": "neutral",
+          "points": [
+            "The ostrich algorithm",
+            "When deadlocks are rare",
+            "Losses must be tolerable"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Detect and recover",
+          "badge": "neutral",
+          "points": [
+            "Track who holds what",
+            "Roll back a victim",
+            "Then restart it"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "it is assumed that a deadlock will never occur. This is also an application of the Ostrich algorithm.",
+        "it rolls back and restarts one or more of the processes in order to remove the detected deadlock"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "Or prevent it by breaking one condition, usually circular wait. Rank your resources. Then always lock them in that order. No natural ranking? Even memory addresses work. Now a loop can't form.",
+      "data": {
+        "stages": [
+          {
+            "label": "Rank resources",
+            "detail": "A hierarchy, or memory addresses",
+            "icon": "graph",
+            "cue": "Rank"
+          },
+          {
+            "label": "Lock in order",
+            "detail": "Always increasing rank",
+            "icon": "lock",
+            "cue": "order"
+          },
+          {
+            "label": "No cycle",
+            "detail": "Circular wait can't form",
+            "icon": "check",
+            "cue": "loop"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Most approaches work by preventing one of the four Coffman conditions from occurring, especially the fourth one.",
+        "using a hierarchy to determine a partial ordering of resources",
+        "even the memory address of resources has been used to determine ordering"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Remember: deadlock needs all four conditions together. Knock out just one, and it can't happen.",
+      "data": {
+        "takeaway": "Deadlock needs all four Coffman conditions at once. Break one, usually circular wait, and it can't happen.",
+        "next": null
+      },
+      "source_quotes": [
+        "These four conditions are known as the Coffman conditions"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "title": "Thread pools: hire the crew once",
+  "source": {
+    "label": "Wikipedia: Thread pool",
+    "url": "https://en.wikipedia.org/wiki/Thread_pool"
+  },
+  "theme": {
+    "accent": "#F472B6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Thousands of tiny tasks pour in. Spin up a fresh thread for each, then tear it down? There's a better way: keep a crew ready.",
+      "data": {
+        "headline": "Stop spawning a thread per task",
+        "kicker": "Concurrency"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Creating and destroying threads takes time, and for short tasks that's latency you feel. A pool pays that cost once, when it starts, then reuses its threads. Bonus: it caps system load.",
+      "data": {
+        "top": {
+          "title": "Thread per task",
+          "badge": "bottleneck",
+          "points": [
+            "Create and destroy each time",
+            "Latency on short tasks"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Thread pool",
+          "badge": "optimized",
+          "points": [
+            "Create once, then reuse",
+            "Limits system load"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "avoids latency in execution due to frequent creation and destruction of threads for short-lived tasks",
+        "thread creation and destruction overhead is restricted to the initial creation of the pool"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "flow_diagram",
+      "narration": "Here's the shape. Your program drops tasks into a queue. A fixed crew of worker threads waits there. Each one grabs a task, runs it, and hands back a result.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "prog",
+            "label": "Program",
+            "kind": "client"
+          },
+          {
+            "id": "queue",
+            "label": "Task queue",
+            "kind": "queue"
+          },
+          {
+            "id": "workers",
+            "label": "Workers",
+            "kind": "service"
+          },
+          {
+            "id": "done",
+            "label": "Results",
+            "kind": "database"
+          }
+        ],
+        "edges": [
+          {
+            "from": "prog",
+            "to": "queue",
+            "label": "submit"
+          },
+          {
+            "from": "queue",
+            "to": "workers",
+            "label": "pull"
+          },
+          {
+            "from": "workers",
+            "to": "done",
+            "label": "output"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "prog",
+              "queue"
+            ],
+            "cue": "queue",
+            "label": "task"
+          },
+          {
+            "path": [
+              "queue",
+              "workers"
+            ],
+            "cue": "grabs",
+            "label": "task"
+          },
+          {
+            "path": [
+              "workers",
+              "done"
+            ],
+            "cue": "result",
+            "label": "result"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a thread pool maintains multiple threads waiting for tasks to be allocated for concurrent execution by the supervising program"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "code_spotlight",
+      "narration": "In Go, it's called a worker pool. Start three workers. Each one loops over a shared jobs channel until it's closed, and sends its results back on another channel.",
+      "data": {
+        "language": "go",
+        "filename": null,
+        "code": "func worker(id int, jobs <-chan int,\n            results chan<- int) {\n    for j := range jobs {\n        results <- j * 2\n    }\n}\n\nfor w := 1; w <= 3; w++ {\n    go worker(w, jobs, results)\n}",
+        "highlights": [
+          {
+            "startLine": 8,
+            "endLine": 10,
+            "cue": "three",
+            "note": "Start three workers"
+          },
+          {
+            "startLine": 3,
+            "endLine": 3,
+            "cue": "loops",
+            "note": "Pull jobs until closed"
+          },
+          {
+            "startLine": 4,
+            "endLine": 4,
+            "cue": "results",
+            "note": "Send results back"
+          }
+        ]
+      },
+      "source_quotes": [
+        "In Go, called worker pool, with buffered channels:"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "The hard part is sizing. Too many threads waste memory and pay for context switches. Create them too slowly, and clients wait. Destroy them too slowly, and other processes starve.",
+      "data": {
+        "layers": [
+          {
+            "label": "Too many threads",
+            "note": "Wasted memory, context switches",
+            "cue": "many"
+          },
+          {
+            "label": "Created too slowly",
+            "note": "Long waits for clients",
+            "cue": "Create"
+          },
+          {
+            "label": "Destroyed too slowly",
+            "note": "Other processes starve",
+            "cue": "Destroy"
+          }
+        ]
+      },
+      "source_quotes": [
+        "An excessive number of threads in reserve, however, wastes memory",
+        "Creating threads too slowly might result in poor client performance (long wait times).",
+        "Destroying threads too slowly may starve other processes of resources."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So: hire the crew once, feed it a queue, and get its size right. That one number matters most.",
+      "data": {
+        "takeaway": "A thread pool pays thread startup once and reuses workers from a queue; its size is the knob to tune.",
+        "next": null
+      },
+      "source_quotes": [
+        "Deciding the optimal thread pool size is crucial to optimize performance."
+      ]
+    }
+  ]
+}

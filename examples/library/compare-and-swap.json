@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "title": "Compare-and-swap: lock-free in one instruction",
+  "source": {
+    "label": "Wikipedia: Compare-and-swap",
+    "url": "https://en.wikipedia.org/wiki/Compare-and-swap"
+  },
+  "theme": {
+    "accent": "#F472B6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Two threads update the same counter at once. How do you keep both changes without a lock? Meet compare-and-swap: one atomic CPU instruction.",
+      "data": {
+        "headline": "No lock, no lost update",
+        "kicker": "Compare-and-swap"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "code_spotlight",
+      "narration": "Here's the idea. Check the memory location. If it no longer holds the value you expected, fail. If it still matches, write the new value. All as one atomic step.",
+      "data": {
+        "language": "pseudocode",
+        "filename": null,
+        "code": "function cas(p, old, new):\n    if *p != old:\n        return false\n    *p = new\n    return true",
+        "highlights": [
+          {
+            "startLine": 2,
+            "endLine": 3,
+            "cue": "expected",
+            "note": "Changed? Fail"
+          },
+          {
+            "startLine": 4,
+            "endLine": 5,
+            "cue": "matches",
+            "note": "Unchanged? Write it"
+          },
+          {
+            "startLine": 1,
+            "endLine": 5,
+            "cue": "atomic",
+            "note": "All one indivisible operation"
+          }
+        ]
+      },
+      "source_quotes": [
+        "It compares the contents of a memory location with a given (the previous) value and, only if they are the same, modifies",
+        "This is done as a single atomic operation."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "You use it in a loop. Read the value and remember it. Compute the new one. Try the swap. If another thread beat you to it, it fails, so you go again.",
+      "data": {
+        "stages": [
+          {
+            "label": "Read",
+            "detail": "Remember the old value",
+            "icon": "search",
+            "cue": "Read"
+          },
+          {
+            "label": "Compute",
+            "detail": "New value from the old",
+            "icon": "cpu",
+            "cue": "Compute"
+          },
+          {
+            "label": "CAS",
+            "detail": "Swap only if unchanged",
+            "icon": "lock",
+            "cue": "swap"
+          },
+          {
+            "label": "Retry on failure",
+            "detail": "Re-read and recompute",
+            "icon": "tool",
+            "cue": "again"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Algorithms built around CAS typically read some key memory location and remember the old value.",
+        "If CAS indicates that the attempt has failed, it has to be repeated from the beginning"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "timeline",
+      "narration": "But watch out for ABA. You read A. Meanwhile, other threads change it to B, then back to A. Your CAS succeeds, though that A might now mean something else, like a recycled address.",
+      "data": {
+        "events": [
+          {
+            "time": "First",
+            "label": "You read A",
+            "cue": "read"
+          },
+          {
+            "time": "Meanwhile",
+            "label": "Another thread writes B",
+            "cue": "B"
+          },
+          {
+            "time": "Then",
+            "label": "It writes A again",
+            "cue": "back"
+          },
+          {
+            "time": "Result",
+            "label": "Your CAS wrongly succeeds",
+            "cue": "succeeds"
+          }
+        ]
+      },
+      "source_quotes": [
+        "some other processors or threads change the memory location two or more times such that it acquires a bit pattern which matches the old value",
+        "it could be a recycled address, or a wrapped version counter"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "Is it slow? Not really. A 2013 paper found a CAS cost just 1.15 times a non-cached load on Intel Xeon, and 1.35 times on AMD Opteron.",
+      "data": {
+        "value": "1.15x",
+        "label": "Cost versus a non-cached load",
+        "bars": [
+          {
+            "label": "Intel Xeon",
+            "value": 1.15,
+            "display": "1.15x"
+          },
+          {
+            "label": "AMD Opteron",
+            "value": 1.35,
+            "display": "1.35x"
+          }
+        ]
+      },
+      "source_quotes": [
+        "A 2013 paper points out that a CAS is only 1.15 times more expensive than a non-cached load on Intel Xeon"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So: compare-and-swap writes only if nothing changed since you looked. Threads retry instead of waiting on a lock.",
+      "data": {
+        "takeaway": "Compare-and-swap writes only if the value is unchanged since you read it, so threads retry instead of locking.",
+        "next": null
+      },
+      "source_quotes": [
+        "the compare-and-swap operation is the most popular synchronization primitive for implementing both lock-based and non-blocking concurrent data structures"
+      ]
+    }
+  ]
+}

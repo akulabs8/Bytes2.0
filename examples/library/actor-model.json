@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "title": "The actor model: share nothing, send messages",
+  "source": {
+    "label": "Wikipedia: Actor model",
+    "url": "https://en.wikipedia.org/wiki/Actor_model"
+  },
+  "theme": {
+    "accent": "#F472B6"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "What if your threads never shared memory? The actor model, from 1973, says: keep state private, and talk only in messages.",
+      "data": {
+        "headline": "Concurrency where nothing is shared",
+        "kicker": "Actor model"
+      },
+      "source_quotes": [
+        "The actor model originated in 1973."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "An actor is a tiny unit of computation. It owns private state that nobody else can touch. Others reach it only by messaging its address. So there's no lock to get wrong.",
+      "data": {
+        "components": [
+          {
+            "id": "sender",
+            "label": "Other actor",
+            "icon": "service",
+            "group": null
+          },
+          {
+            "id": "addr",
+            "label": "Address",
+            "icon": "bell",
+            "group": "Actor"
+          },
+          {
+            "id": "state",
+            "label": "Private state",
+            "icon": "lock",
+            "group": "Actor"
+          }
+        ],
+        "links": [
+          {
+            "from": "sender",
+            "to": "addr",
+            "label": "message",
+            "dashed": true
+          },
+          {
+            "from": "addr",
+            "to": "state",
+            "label": "only it edits",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "state"
+            ],
+            "cue": "state",
+            "caption": "Only the actor touches it"
+          },
+          {
+            "focus": [
+              "sender",
+              "addr"
+            ],
+            "cue": "address",
+            "caption": "Reach it by message only"
+          },
+          {
+            "focus": [
+              "sender",
+              "addr",
+              "state"
+            ],
+            "cue": "lock",
+            "caption": "No locks needed"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Actors may modify their own private state, but can only affect each other indirectly through messaging (removing the need for lock-based synchronization)."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "When a message lands, an actor can do three things, even in parallel. Send a finite number of messages. Create new actors. And pick how it'll handle the next message.",
+      "data": {
+        "layers": [
+          {
+            "label": "Send messages",
+            "note": "A finite number, to others",
+            "cue": "Send"
+          },
+          {
+            "label": "Create actors",
+            "note": "Spawn new ones as needed",
+            "cue": "Create"
+          },
+          {
+            "label": "Set next behavior",
+            "note": "How to handle what's next",
+            "cue": "next"
+          }
+        ]
+      },
+      "source_quotes": [
+        "send a finite number of messages to other actors",
+        "designate the behavior to be used for the next message it receives",
+        "There is no assumed sequence to the above actions and they could be carried out in parallel."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "You can only message addresses you know, but addresses travel inside messages. Say A asks B for something and includes C's address. When B is ready, it sends the reply straight to C.",
+      "data": {
+        "actors": [
+          {
+            "id": "a",
+            "label": "Actor A",
+            "icon": "service"
+          },
+          {
+            "id": "b",
+            "label": "Actor B",
+            "icon": "service"
+          },
+          {
+            "id": "c",
+            "label": "Actor C",
+            "icon": "service"
+          }
+        ],
+        "messages": [
+          {
+            "from": "a",
+            "to": "b",
+            "label": "Request + C's addr",
+            "cue": "asks",
+            "dashed": false
+          },
+          {
+            "from": "b",
+            "to": "c",
+            "label": "Reply",
+            "cue": "reply",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "an actor can only communicate with actors whose addresses it has",
+        "it sends the response message to the resumption actor address that was included in the original communication"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "Here's a surprise: arrival order isn't guaranteed. If X sends M1 and then M2, M2 may land first. That mirrors packet switching. Need ordering? Model it with a queue actor.",
+      "data": {
+        "top": {
+          "title": "No order promise",
+          "badge": "neutral",
+          "points": [
+            "M2 may beat M1",
+            "Like packet switching"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Need order?",
+          "badge": "optimized",
+          "points": [
+            "Add a queue actor",
+            "Retrieve in FIFO order"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "there is no requirement that `M1` arrives at `Y` before `M2`",
+        "If output message ordering is desired, then it can be modeled by a queue actor that provides this functionality."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So, actors in a sentence: private state, an address, and asynchronous messages. Nothing shared, so nothing to lock.",
+      "data": {
+        "takeaway": "Actors keep state private and interact only through asynchronous messages, so concurrency needs no shared locks.",
+        "next": null
+      },
+      "source_quotes": [
+        "interaction only through direct asynchronous message passing with no restriction on message arrival order"
+      ]
+    }
+  ]
+}
