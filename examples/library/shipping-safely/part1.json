@@ -1,0 +1,257 @@
+{
+  "version": 1,
+  "title": "Blue–green deployment: flip, don't patch",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Blue%E2%80%93green_deployment"
+  },
+  "theme": {
+    "accent": "#10B981"
+  },
+  "series": {
+    "id": "shipping-safely",
+    "title": "Shipping Safely",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Deploys can mean downtime. What if you could flip to a new version instantly, and flip right back?",
+      "data": {
+        "headline": "Two servers, one switch, no downtime",
+        "kicker": "Blue–green deployment"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Here's the setup. Two servers, blue and green. Only one is live, say blue, with DNS pointing at it. Green is staging, reachable only on a private network.",
+      "data": {
+        "components": [
+          {
+            "id": "u",
+            "label": "Users",
+            "icon": "user",
+            "group": null
+          },
+          {
+            "id": "d",
+            "label": "DNS",
+            "icon": "globe",
+            "group": null
+          },
+          {
+            "id": "b",
+            "label": "Blue (live)",
+            "icon": "server",
+            "group": "Two servers"
+          },
+          {
+            "id": "g",
+            "label": "Green (idle)",
+            "icon": "server",
+            "group": "Two servers"
+          },
+          {
+            "id": "t",
+            "label": "Your team",
+            "icon": "tool",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "u",
+            "to": "d",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "d",
+            "to": "b",
+            "label": "all traffic",
+            "dashed": false
+          },
+          {
+            "from": "t",
+            "to": "g",
+            "label": "private net",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "b",
+              "g"
+            ],
+            "cue": "two",
+            "caption": "Two identical servers"
+          },
+          {
+            "focus": [
+              "u",
+              "d",
+              "b"
+            ],
+            "cue": "live",
+            "caption": "Only one serves users"
+          },
+          {
+            "focus": [
+              "t",
+              "g"
+            ],
+            "cue": "private",
+            "caption": "The other is staging"
+          }
+        ]
+      },
+      "source_quotes": [
+        "At any given time, only one server is handling requests",
+        "the green server the staging server, which can only be accessed on a private network"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "A release? Install the change on the idle server and test it privately. Then swap, and it goes live. Broken? Route traffic back to the old server, which never got the change.",
+      "data": {
+        "actors": [
+          {
+            "id": "y",
+            "label": "You",
+            "icon": "user"
+          },
+          {
+            "id": "r",
+            "label": "Router",
+            "icon": "gateway"
+          },
+          {
+            "id": "b",
+            "label": "Blue (old)",
+            "icon": "server"
+          },
+          {
+            "id": "g",
+            "label": "Green (new)",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "y",
+            "to": "g",
+            "label": "install change",
+            "cue": "install",
+            "dashed": false
+          },
+          {
+            "from": "y",
+            "to": "g",
+            "label": "test privately",
+            "cue": "test",
+            "dashed": false
+          },
+          {
+            "from": "y",
+            "to": "r",
+            "label": "swap to green",
+            "cue": "swap",
+            "dashed": false
+          },
+          {
+            "from": "r",
+            "to": "b",
+            "label": "route back",
+            "cue": "route",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "Once verified, the non-live server is swapped with the live server",
+        "simply routing traffic back to the previous live server"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "timeline",
+      "narration": "Where's the name from? Around 2005, Dan North and Jez Humble kept seeing test and production drift apart. A and B sounded like a ranking, so they picked colors. Two were enough.",
+      "data": {
+        "events": [
+          {
+            "time": "~2005",
+            "label": "Test and prod keep differing",
+            "cue": "2005"
+          },
+          {
+            "time": "Then",
+            "label": "A and B sound ranked",
+            "cue": "ranking"
+          },
+          {
+            "time": "Then",
+            "label": "Colors instead of letters",
+            "cue": "colors"
+          },
+          {
+            "time": "Finally",
+            "label": "Just blue and green",
+            "cue": "enough"
+          }
+        ]
+      },
+      "source_quotes": [
+        "encountered differences between their test environments and the production environment",
+        "to avoid the perception that one was primary and the other secondary",
+        "eventually using only blue and green"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "What do you get? Fast rollback, and ideally no moment where requests go unanswered. The price: two full environments to pay for, which smaller teams may not afford. And databases get tricky.",
+      "data": {
+        "top": {
+          "title": "The wins",
+          "badge": "optimized",
+          "points": [
+            "Roll back by rerouting",
+            "Ideally zero downtime"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "The costs",
+          "badge": "bottleneck",
+          "points": [
+            "Double the infrastructure",
+            "Database migrations get hard"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "there is ideally no period where requests will be unfulfilled",
+        "requires additional resources since two environments need to be maintained simultaneously"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Part one in a line: test on the idle server, then flip. Rolling back is just flipping again.",
+      "data": {
+        "takeaway": "Keep two environments, test on the idle one, then swap traffic; rolling back is swapping back.",
+        "next": "Canary releases: start with a few users"
+      },
+      "source_quotes": [
+        "quickly roll back to a previous state"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "title": "OAuth: access without your password",
+  "source": {
+    "label": "Wikipedia: OAuth",
+    "url": "https://en.wikipedia.org/wiki/OAuth"
+  },
+  "theme": {
+    "accent": "#FACC15"
+  },
+  "series": {
+    "id": "logging-in",
+    "title": "Logging In Safely",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Your passwords are stored safely. Now another app wants your data on some other site. Do you hand it your password?",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Logging In Safely",
+        "heading": "Lending access without your password",
+        "recap": [
+          "Give each password a random salt",
+          "Hash with something slow, like bcrypt"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "OAuth says no. It's an open standard for delegating access. You, the resource owner, approve. An authorization server then gives the client app an access token, which it shows to the resource server holding your data.",
+      "data": {
+        "components": [
+          {
+            "id": "user",
+            "label": "You (owner)",
+            "icon": "user",
+            "group": null
+          },
+          {
+            "id": "auth",
+            "label": "Auth server",
+            "icon": "shield",
+            "group": null
+          },
+          {
+            "id": "client",
+            "label": "Client app",
+            "icon": "phone",
+            "group": null
+          },
+          {
+            "id": "res",
+            "label": "Resource API",
+            "icon": "server",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "user",
+            "to": "auth",
+            "label": "approves",
+            "dashed": false
+          },
+          {
+            "from": "auth",
+            "to": "client",
+            "label": "access token",
+            "dashed": false
+          },
+          {
+            "from": "client",
+            "to": "res",
+            "label": "token",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "user"
+            ],
+            "cue": "owner",
+            "caption": "The owner approves"
+          },
+          {
+            "focus": [
+              "auth",
+              "client"
+            ],
+            "cue": "authorization",
+            "caption": "Token issued to the client"
+          },
+          {
+            "focus": [
+              "client",
+              "res"
+            ],
+            "cue": "resource",
+            "caption": "Token unlocks your data"
+          }
+        ]
+      },
+      "source_quotes": [
+        "an open standard for access delegation",
+        "allows access tokens to be issued to third-party clients by an authorization server, with the approval of the resource owner",
+        "The third party then uses the access token to access the protected resources hosted by the resource server."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "It's a dance of redirects. The app bounces your browser to the identity provider. It checks who you are, maybe asking for your password, then redirects you back. The app gets a token and calls the API for you.",
+      "data": {
+        "actors": [
+          {
+            "id": "app",
+            "label": "App",
+            "icon": "service"
+          },
+          {
+            "id": "browser",
+            "label": "Browser",
+            "icon": "browser"
+          },
+          {
+            "id": "idp",
+            "label": "Provider",
+            "icon": "shield"
+          }
+        ],
+        "messages": [
+          {
+            "from": "app",
+            "to": "browser",
+            "label": "redirect URL",
+            "cue": "bounces",
+            "dashed": false
+          },
+          {
+            "from": "browser",
+            "to": "idp",
+            "label": "app's request",
+            "cue": "provider",
+            "dashed": false
+          },
+          {
+            "from": "idp",
+            "to": "browser",
+            "label": "redirect back",
+            "cue": "redirects",
+            "dashed": true
+          },
+          {
+            "from": "browser",
+            "to": "app",
+            "label": "provider response",
+            "cue": "back",
+            "dashed": true
+          },
+          {
+            "from": "app",
+            "to": "idp",
+            "label": "API call + token",
+            "cue": "calls",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "It formulates a request for the identity provider, encodes it, and sends it to the user as part of a redirect URL.",
+        "perhaps by asking them for their username and password",
+        "The response includes an access token, which the application can use to gain direct access to the identity provider's services on the user's behalf."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Here's the catch. OAuth is about authorization, not authentication. An OpenID response says who you are. An OAuth response is a token, a kind of valet key. Treat it as a login, and you risk major flaws.",
+      "data": {
+        "top": {
+          "title": "OpenID",
+          "badge": "neutral",
+          "points": [
+            "Authentication protocol",
+            "Returns an identity assertion"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "OAuth",
+          "badge": "neutral",
+          "points": [
+            "Authorization protocol",
+            "Returns an access token",
+            "A valet key, not a login"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "OAuth is an *authorization* protocol, rather than an *authentication* protocol.",
+        "the response from the identity provider is an assertion of identity",
+        "making this assumption can lead to major security flaws."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "takeaway_card",
+      "narration": "So OAuth lets an app act on your behalf without ever seeing your password. Just remember: a token grants access. It doesn't prove who you are.",
+      "data": {
+        "takeaway": "OAuth gives apps an access token instead of your password; it authorizes access, it doesn't authenticate you.",
+        "next": null
+      },
+      "source_quotes": [
+        "grant websites or applications access to their information on other websites but without giving them the passwords"
+      ]
+    }
+  ]
+}

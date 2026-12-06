@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "title": "Feature flags: ship it dark, switch it on",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Feature_toggle"
+  },
+  "theme": {
+    "accent": "#10B981"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Feature branches mean painful merges right before release. Feature flags flip that: merge early, ship it switched off, turn it on when ready.",
+      "data": {
+        "headline": "Ship the code now, switch it on later",
+        "kicker": "Feature flags"
+      },
+      "source_quotes": [
+        "provides an alternative to maintaining multiple feature branches in source code"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "So what is a flag? Just a variable inside an if statement, checked at runtime. Its value can sit in a database row, a config file, or an external flag service.",
+      "data": {
+        "components": [
+          {
+            "id": "app",
+            "label": "App: if (flag)",
+            "icon": "code",
+            "group": null
+          },
+          {
+            "id": "u",
+            "label": "Users",
+            "icon": "user",
+            "group": null
+          },
+          {
+            "id": "db",
+            "label": "Database row",
+            "icon": "database",
+            "group": "Flag value"
+          },
+          {
+            "id": "cfg",
+            "label": "Config file",
+            "icon": "file",
+            "group": "Flag value"
+          },
+          {
+            "id": "svc",
+            "label": "Flag service",
+            "icon": "cloud",
+            "group": "Flag value"
+          }
+        ],
+        "links": [
+          {
+            "from": "db",
+            "to": "app",
+            "label": null,
+            "dashed": true
+          },
+          {
+            "from": "cfg",
+            "to": "app",
+            "label": null,
+            "dashed": true
+          },
+          {
+            "from": "svc",
+            "to": "app",
+            "label": "on / off",
+            "dashed": true
+          },
+          {
+            "from": "app",
+            "to": "u",
+            "label": "feature",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "app"
+            ],
+            "cue": "variable",
+            "caption": "A condition in the code"
+          },
+          {
+            "focus": [
+              "db"
+            ],
+            "cue": "database",
+            "caption": "Value in a DB row"
+          },
+          {
+            "focus": [
+              "cfg"
+            ],
+            "cue": "config",
+            "caption": "Or a config property"
+          },
+          {
+            "focus": [
+              "svc"
+            ],
+            "cue": "service",
+            "caption": "Or a flag service"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Feature toggles are essentially variables that are used inside conditional statements",
+        "An entry in an external feature flag service"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "Flags come in four kinds: release, experiment, ops and permissioning. The real difference is lifespan. An ops flag can even be a kill switch, turning a feature off mid-incident.",
+      "data": {
+        "layers": [
+          {
+            "label": "Release",
+            "note": "hide work that isn't ready",
+            "cue": "release"
+          },
+          {
+            "label": "Experiment",
+            "note": null,
+            "cue": "experiment"
+          },
+          {
+            "label": "Ops",
+            "note": "kill switch during incidents",
+            "cue": "ops"
+          },
+          {
+            "label": "Permissioning",
+            "note": null,
+            "cue": "permissioning"
+          }
+        ]
+      },
+      "source_quotes": [
+        "release toggles, experiment toggles, ops toggles, and permissioning toggles, which differ by how long they should live",
+        "a kill switch lets operators disable a feature at runtime"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "Flags can run canary launches too. Turn a feature on for a sampled one percent, and leave everyone else off. Not happy? Roll it back, no harm done.",
+      "data": {
+        "value": "1%",
+        "label": "of users in a sampled canary cohort",
+        "bars": []
+      },
+      "source_quotes": [
+        "turns the feature on for a sampled cohort, such as 1% of users",
+        "then it can be rolled back without any adverse effects"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "Here's the catch: toggle debt. Once a feature is on for good, the old path is dead code. Leave flags around and complexity grows. So remove them, carefully, without breaking anything nearby.",
+      "data": {
+        "events": [
+          {
+            "time": "Day one",
+            "label": "Flag wraps the new code",
+            "cue": "debt"
+          },
+          {
+            "time": "Launch",
+            "label": "Switched on for good",
+            "cue": "good"
+          },
+          {
+            "time": "Later",
+            "label": "Dead code piles up",
+            "cue": "complexity"
+          },
+          {
+            "time": "Cleanup",
+            "label": "Delete the flag carefully",
+            "cue": "remove"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Toggle debt arises due to the dead code present in software",
+        "has to be removed carefully as to not disturb other parts of the code"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So: merge early, hide it behind a flag, flip it on when it's ready. Then delete the flag.",
+      "data": {
+        "takeaway": "Merge early behind a flag, switch it on when ready, then delete the flag before it turns into debt.",
+        "next": null
+      },
+      "source_quotes": [
+        "feature toggles do make it easier to release often"
+      ]
+    }
+  ]
+}

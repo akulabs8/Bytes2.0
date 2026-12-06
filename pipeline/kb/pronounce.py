@@ -157,6 +157,18 @@ PRONUNCIATIONS: dict[str, str] = {
     "etl": "E T L",
     "elt": "E L T",
     "pentaho": "pen tah ho",
+    "sli": "S L I",
+    "slo": "S L O",
+    "slos": "S L Os",
+    "sla": "S L A",
+    "bcrypt": "bee crypt",
+    "hmac": "aitch mac",
+    "kerberos": "kur ber oss",
+    "adleman": "add ul man",
+    "hs256": "H S two fifty six",
+    "gchq": "G C H Q",
+    "pgp": "P G P",
+    "ssh": "S S H",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

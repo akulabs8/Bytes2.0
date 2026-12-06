@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "title": "JSON Web Tokens: signed claims",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/JSON_Web_Token"
+  },
+  "theme": {
+    "accent": "#FACC15"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A server hands you a note saying logged in as admin, and anyone can check it's genuine. That's a JWT.",
+      "data": {
+        "headline": "A login note nobody can forge",
+        "kicker": "JSON Web Token"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "Say it like jot. Three parts. The header names the signing algorithm, say HS256. The payload carries claims, like who you are and when it was issued. The signature vouches for both.",
+      "data": {
+        "layers": [
+          {
+            "label": "Header",
+            "note": "which signing algorithm, e.g. HS256",
+            "cue": "header"
+          },
+          {
+            "label": "Payload",
+            "note": "claims: loggedInAs, iat",
+            "cue": "payload"
+          },
+          {
+            "label": "Signature",
+            "note": "validates header and payload",
+            "cue": "signature"
+          }
+        ]
+      },
+      "source_quotes": [
+        "same as the word \"jot\"",
+        "Identifies which algorithm is used to generate the signature.",
+        "This example has the standard Issued At Time claim (`iat`) and a custom claim (`loggedInAs`)."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "code_spotlight",
+      "narration": "Signing's simple. Base64url-encode the header and payload, join them with a dot, and run that through HMAC with a secret. Then glue all three pieces with dots, and that's the token.",
+      "data": {
+        "language": "javascript",
+        "filename": null,
+        "code": "HMAC_SHA256(\n  secret,\n  base64urlEncoding(header) + '.' +\n  base64urlEncoding(payload)\n)\n\ntoken = base64urlEncoding(header)\n  + '.' + base64urlEncoding(payload)\n  + '.' + base64urlEncoding(signature)",
+        "highlights": [
+          {
+            "startLine": 3,
+            "endLine": 4,
+            "cue": "dot",
+            "note": "Header and payload, dot-joined"
+          },
+          {
+            "startLine": 1,
+            "endLine": 2,
+            "cue": "HMAC",
+            "note": "Signed with a shared secret"
+          },
+          {
+            "startLine": 7,
+            "endLine": 9,
+            "cue": "three",
+            "note": "Three parts, separated by dots"
+          }
+        ]
+      },
+      "source_quotes": [
+        "concatenating the two together with a period separator",
+        "That string is then run through the cryptographic algorithm specified in the header.",
+        "concatenated using periods to produce the JWT"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "After you log in, the server returns a JWT, ideally in an HTTP-only cookie scripts can't read. Later requests carry it as a Bearer token. The server checks it, holding no session in memory.",
+      "data": {
+        "actors": [
+          {
+            "id": "client",
+            "label": "Client",
+            "icon": "browser"
+          },
+          {
+            "id": "server",
+            "label": "Server",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "client",
+            "to": "server",
+            "label": "log in",
+            "cue": "log",
+            "dashed": false
+          },
+          {
+            "from": "server",
+            "to": "client",
+            "label": "JWT in cookie",
+            "cue": "cookie",
+            "dashed": true
+          },
+          {
+            "from": "client",
+            "to": "server",
+            "label": "Bearer token",
+            "cue": "Bearer",
+            "dashed": false
+          },
+          {
+            "from": "server",
+            "to": "client",
+            "label": "verified",
+            "cue": "checks",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "This token should be sent to the client using a secure mechanism like an HTTP-only cookie.",
+        "typically in the `Authorization` HTTP header using the `Bearer` schema",
+        "This is a stateless authentication mechanism as the user state is never saved in server memory."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "The win: it's self-contained, so fewer database trips. The catch? Revoke sessions early, and you're checking a store again. Stateless is gone. And some libraries accepted alg none tokens.",
+      "data": {
+        "top": {
+          "title": "The win",
+          "badge": "optimized",
+          "points": [
+            "Self-contained claims",
+            "No session in server memory",
+            "Fewer database queries"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "The catch",
+          "badge": "bottleneck",
+          "points": [
+            "Early revocation needs a store",
+            "Some libraries accepted alg=none"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "As JWTs are self-contained, all the necessary information is there, reducing the need to query the database multiple times.",
+        "This renders the tokens no longer stateless, undermining the primary advantage of JWTs.",
+        "most commonly by accepting a `alg=none` token"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So a JWT is a signed bundle of claims. Just never let its header alone decide verification.",
+      "data": {
+        "takeaway": "A JWT is a signed bundle of claims anyone can verify; never let its header alone drive verification.",
+        "next": null
+      },
+      "source_quotes": [
+        "Never let the JWT header alone drive verification"
+      ]
+    }
+  ]
+}

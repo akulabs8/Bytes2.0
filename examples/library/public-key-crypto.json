@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "title": "Public-key cryptography in one minute",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Public-key_cryptography"
+  },
+  "theme": {
+    "accent": "#FACC15"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "How do two strangers online talk in secret, having never met to swap a key?",
+      "data": {
+        "headline": "Secrets between strangers, no shared key",
+        "kicker": "Public-Key Cryptography"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Until the mid-seventies, ciphers were symmetric: one shared secret, swapped ahead over a secure channel, a fresh key per pair. Public-key crypto splits it: a public key for anyone, a private one you keep.",
+      "data": {
+        "top": {
+          "title": "Symmetric",
+          "badge": "bottleneck",
+          "points": [
+            "One shared secret key",
+            "Swapped over a secure channel",
+            "A key for every pair"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Public-key",
+          "badge": "optimized",
+          "points": [
+            "Public key shared openly",
+            "Private key stays secret"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Before the mid-1970s, all cipher systems used symmetric key algorithms",
+        "a separate key is required for each possible pair of users.",
+        "the public keys can be disseminated widely and openly, and only the corresponding private keys need be kept secret."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "It works two ways. For encryption, anyone locks a message with your public key, and only your private key opens it. For signatures, you sign privately, and anyone with the public key can verify.",
+      "data": {
+        "components": [
+          {
+            "id": "ep",
+            "label": "Public key",
+            "icon": "globe",
+            "group": "Encryption"
+          },
+          {
+            "id": "ek",
+            "label": "Private key",
+            "icon": "lock",
+            "group": "Encryption"
+          },
+          {
+            "id": "sk",
+            "label": "Private key",
+            "icon": "lock",
+            "group": "Signature"
+          },
+          {
+            "id": "sp",
+            "label": "Public key",
+            "icon": "globe",
+            "group": "Signature"
+          }
+        ],
+        "links": [
+          {
+            "from": "ep",
+            "to": "ek",
+            "label": "decrypts",
+            "dashed": false
+          },
+          {
+            "from": "sk",
+            "to": "sp",
+            "label": "verifies",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "ep"
+            ],
+            "cue": "encryption",
+            "caption": "Anyone can encrypt"
+          },
+          {
+            "focus": [
+              "ek"
+            ],
+            "cue": "private",
+            "caption": "Only the owner decrypts"
+          },
+          {
+            "focus": [
+              "sk"
+            ],
+            "cue": "signatures",
+            "caption": "The owner signs"
+          },
+          {
+            "focus": [
+              "sp"
+            ],
+            "cue": "verify",
+            "caption": "Anyone can verify"
+          }
+        ]
+      },
+      "source_quotes": [
+        "anyone with a public key can encrypt a message, yielding a *ciphertext*, but only those who know the corresponding private key can decrypt the ciphertext",
+        "a sender can use a private key together with a message to create a *signature*.",
+        "Anyone with the corresponding public key can verify whether the signature matches the message"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "The catch? Asymmetric math is slow. So TLS, SSH and PGP use it once, to share a symmetric key, then use that fast key for the data. A hybrid cryptosystem.",
+      "data": {
+        "stages": [
+          {
+            "label": "Key exchange",
+            "detail": "slow asymmetric step, done once",
+            "icon": "lock",
+            "cue": "once"
+          },
+          {
+            "label": "Symmetric key",
+            "detail": "now shared by both sides",
+            "icon": "shield",
+            "cue": "symmetric"
+          },
+          {
+            "label": "Bulk data",
+            "detail": "fast symmetric encryption",
+            "icon": "network",
+            "cue": "data"
+          }
+        ]
+      },
+      "source_quotes": [
+        "asymmetric key algorithms are nearly always much more computationally intensive than symmetric ones",
+        "PGP, SSH, and the SSL/TLS family of schemes use this procedure; they are thus called hybrid cryptosystems."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "The twist? Britain's GCHQ imagined it in 1970, and Clifford Cocks built what we call RSA by 1973. Diffie and Hellman published in 1976, RSA's namesakes in 1977. GCHQ stayed quiet until 1997.",
+      "data": {
+        "events": [
+          {
+            "time": "1970",
+            "label": "GCHQ conceives the idea",
+            "cue": "1970"
+          },
+          {
+            "time": "1973",
+            "label": "Cocks implements RSA",
+            "cue": "1973"
+          },
+          {
+            "time": "1976",
+            "label": "Diffie–Hellman published",
+            "cue": "1976"
+          },
+          {
+            "time": "1977",
+            "label": "Rivest, Shamir, Adleman",
+            "cue": "1977"
+          },
+          {
+            "time": "1997",
+            "label": "GCHQ work declassified",
+            "cue": "1997"
+          }
+        ]
+      },
+      "source_quotes": [
+        "In 1973, his colleague Clifford Cocks implemented what has become known as the RSA encryption algorithm",
+        "In 1977, a generalization of Cocks's scheme was independently invented by Ron Rivest, Adi Shamir and Leonard Adleman",
+        "These discoveries were not publicly acknowledged until the research was declassified by the British government in 1997."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Share the public key freely, guard the private one. If it leaks, everything it protected is lost.",
+      "data": {
+        "takeaway": "Publish the public key, guard the private key: if it leaks, everything it protected is lost.",
+        "next": null
+      },
+      "source_quotes": [
+        "the chief security risk is that the private key of a pair becomes known."
+      ]
+    }
+  ]
+}

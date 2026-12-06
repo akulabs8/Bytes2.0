@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "title": "Kubernetes: declare it, and it keeps it true",
+  "source": {
+    "label": "Kubernetes documentation (CC BY 4.0)",
+    "url": "https://kubernetes.io/docs/concepts/overview/"
+  },
+  "theme": {
+    "accent": "#10B981"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "A container dies in production, and another one needs to start. Wouldn't it be nicer if a system handled that?",
+      "data": {
+        "headline": "Let a system babysit your containers",
+        "kicker": "Kubernetes basics"
+      },
+      "source_quotes": [
+        "if a container goes down, another container needs to start"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "timeline",
+      "narration": "How'd we get here? First, apps shared physical servers, and one greedy app could starve the rest. Virtual machines isolated them, each with a full OS. Containers share one OS, so they're light.",
+      "data": {
+        "events": [
+          {
+            "time": "Era 1",
+            "label": "Physical servers, apps collide",
+            "cue": "physical"
+          },
+          {
+            "time": "Era 2",
+            "label": "VMs, each with its own OS",
+            "cue": "virtual"
+          },
+          {
+            "time": "Era 3",
+            "label": "Containers share the OS",
+            "cue": "containers"
+          }
+        ]
+      },
+      "source_quotes": [
+        "one application would take up most of the resources",
+        "Each VM is a full machine running all the components, including its own operating system",
+        "Therefore, containers are considered lightweight."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Here's the key idea. Classic orchestration runs a script: do A, then B, then C. Kubernetes runs independent control loops that keep pushing the current state toward the one you declared.",
+      "data": {
+        "top": {
+          "title": "Orchestration",
+          "badge": "neutral",
+          "points": [
+            "A fixed workflow",
+            "Do A, then B, then C"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Kubernetes",
+          "badge": "optimized",
+          "points": [
+            "Independent control loops",
+            "Current state to desired"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "execution of a defined workflow: first do A, then B, then C",
+        "continuously drive the current state towards the provided desired state"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "What does that buy you? Failed containers get restarted or replaced. Rollouts and rollbacks happen at a controlled pace. Containers get packed onto nodes by CPU and memory. And traffic gets balanced.",
+      "data": {
+        "layers": [
+          {
+            "label": "Self-healing",
+            "note": "restart or replace failures",
+            "cue": "failed"
+          },
+          {
+            "label": "Rollouts & rollbacks",
+            "note": "at a controlled rate",
+            "cue": "rollouts"
+          },
+          {
+            "label": "Bin packing",
+            "note": "fit by CPU and memory",
+            "cue": "packed"
+          },
+          {
+            "label": "Load balancing",
+            "note": "spread traffic, stay stable",
+            "cue": "balanced"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Kubernetes restarts containers that fail, replaces containers",
+        "change the actual state to the desired state at a controlled rate",
+        "Kubernetes can fit containers onto your nodes to make the best use of your resources"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "But it's not an all-in-one platform. It won't build your code. Databases and message buses aren't built in. Logging and monitoring are your call. You get building blocks.",
+      "data": {
+        "top": {
+          "title": "It handles",
+          "badge": "optimized",
+          "points": [
+            "Deploys and scaling",
+            "Healing and load balancing"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Left to you",
+          "badge": "neutral",
+          "points": [
+            "Building your code",
+            "Databases, message buses",
+            "Logging and monitoring"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Kubernetes is not a traditional, all-inclusive PaaS (Platform as a Service) system.",
+        "Does not deploy source code and does not build your application."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So the mental model: you describe the end state, and Kubernetes keeps working until reality matches it.",
+      "data": {
+        "takeaway": "Declare the state you want, and Kubernetes' control loops keep your containers there: healed, packed and balanced.",
+        "next": null
+      },
+      "source_quotes": [
+        "You can describe the desired state for your deployed containers using Kubernetes"
+      ]
+    }
+  ]
+}

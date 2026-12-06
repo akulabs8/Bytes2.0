@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "title": "SLOs: how much failure is allowed?",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Service-level_objective"
+  },
+  "theme": {
+    "accent": "#10B981"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Nothing runs perfectly, forever. So how much failure is actually okay, and how do you write that down?",
+      "data": {
+        "headline": "How much failure is allowed?",
+        "kicker": "SLOs and error budgets"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "Three terms, nested. The SLI is the measurement itself. The SLO is the target you set for it. And the SLA is the whole agreement with a customer, with SLOs as its key pieces.",
+      "data": {
+        "layers": [
+          {
+            "label": "SLI",
+            "note": "what you measure",
+            "cue": "SLI"
+          },
+          {
+            "label": "SLO",
+            "note": "the target for it",
+            "cue": "SLO"
+          },
+          {
+            "label": "SLA",
+            "note": "the full customer agreement",
+            "cue": "SLA"
+          }
+        ]
+      },
+      "source_quotes": [
+        "is measured by a service level indicator (SLI)",
+        "An SLO is a key element of a service-level agreement (SLA)"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "Put simply, an SLO says how often you can fail before users really mind. Take 99.95% availability over a year. The leftover 0.05% is about four hours and twenty minutes. That's your budget.",
+      "data": {
+        "value": "99.95%",
+        "label": "availability target, measured over a year",
+        "bars": []
+      },
+      "source_quotes": [
+        "targets for how often you can fail or otherwise not operate properly",
+        "The application will be available 99.95% of the time"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "How do you write one? Pick an indicator, like successful responses over valid requests. Set the target level. Choose a window, say four weeks. Then agree where and how it's measured.",
+      "data": {
+        "stages": [
+          {
+            "label": "Pick an SLI",
+            "detail": "successes over valid requests",
+            "icon": "chart",
+            "cue": "indicator"
+          },
+          {
+            "label": "Set the target",
+            "detail": "the level you promise",
+            "icon": "check",
+            "cue": "target"
+          },
+          {
+            "label": "Choose a window",
+            "detail": "for example, four weeks",
+            "icon": "clock",
+            "cue": "window"
+          },
+          {
+            "label": "Where measured",
+            "detail": "where and how it's measured",
+            "icon": "search",
+            "cue": "measured"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the ratio of successful responses served vs the total number of valid requests received",
+        "a measurement period, and where and how they are measured"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "Targets can be tiered, too. One help desk example: 75% of calls answered within a minute, 85% within two, and every single call within three.",
+      "data": {
+        "value": "100%",
+        "label": "of help desk calls answered within three minutes",
+        "bars": [
+          {
+            "label": "< 1 minute",
+            "value": 75,
+            "display": "75%"
+          },
+          {
+            "label": "< 2 minutes",
+            "value": 85,
+            "display": "85%"
+          },
+          {
+            "label": "< 3 minutes",
+            "value": 100,
+            "display": "100%"
+          }
+        ]
+      },
+      "source_quotes": [
+        "75% of help desk calls will be answered in less than a minute",
+        "100% of help desk calls will be answered within three minutes"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "And clear numbers prevent fights, because both sides agreed on them upfront. Measure it, set the target, and spend the slack wisely.",
+      "data": {
+        "takeaway": "Measure an indicator, agree a target below 100%, and treat the gap as the failure you can afford.",
+        "next": null
+      },
+      "source_quotes": [
+        "avoiding disputes between the two parties based on misunderstanding"
+      ]
+    }
+  ]
+}

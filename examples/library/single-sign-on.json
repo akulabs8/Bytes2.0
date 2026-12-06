@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "title": "Single sign-on: one login, many apps",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Single_sign-on"
+  },
+  "theme": {
+    "accent": "#FACC15"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Email, wiki, code repo. Why type your password into each one? Sign in once, and every door opens.",
+      "data": {
+        "headline": "Log in once, open every door",
+        "kicker": "Single Sign-On"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "First, a look-alike. Same sign-on still makes you log in to every app, just with the same directory credentials. True single sign-on authenticates you once, then passes a token to each app.",
+      "data": {
+        "top": {
+          "title": "Same sign-on",
+          "badge": "neutral",
+          "points": [
+            "Log in to every app",
+            "Same directory credentials"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Single sign-on",
+          "badge": "optimized",
+          "points": [
+            "Authenticate just once",
+            "Token passed to each app"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Directory Server Authentication refers to systems requiring authentication for each application but using the same credentials from a directory server",
+        "a single authentication provides access to multiple applications by passing the authentication token seamlessly to configured applications"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Kerberos, invented at MIT, shows the mechanics. Your first sign-on asks for credentials and returns a ticket-granting ticket. Mail, wikis and version control trade it for service tickets, so you're never prompted again.",
+      "data": {
+        "stages": [
+          {
+            "label": "First sign-on",
+            "detail": "user enters credentials once",
+            "icon": "user",
+            "cue": "sign"
+          },
+          {
+            "label": "Ticket-granting",
+            "detail": "a TGT comes back",
+            "icon": "lock",
+            "cue": "granting"
+          },
+          {
+            "label": "Service tickets",
+            "detail": "for mail, wikis, version control",
+            "icon": "service",
+            "cue": "service"
+          },
+          {
+            "label": "No re-prompt",
+            "detail": "identity proven, nothing retyped",
+            "icon": "check",
+            "cue": "prompted"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Initial sign-on prompts the user for credentials, and gets a Kerberos ticket-granting ticket (TGT).",
+        "use the ticket-granting ticket to acquire service tickets",
+        "like MIT where Kerberos was invented"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "Why bother? Fewer passwords to juggle, so less fatigue. Less time retyping them. Fewer help desk calls, which cuts IT costs. And third-party sites never store your password.",
+      "data": {
+        "layers": [
+          {
+            "label": "Less fatigue",
+            "note": "fewer username and password combos",
+            "cue": "fatigue"
+          },
+          {
+            "label": "Less retyping",
+            "note": "same identity, entered once",
+            "cue": "retyping"
+          },
+          {
+            "label": "Fewer support calls",
+            "note": "lower IT costs",
+            "cue": "help"
+          },
+          {
+            "label": "No external storage",
+            "note": "third parties never hold passwords",
+            "cue": "store"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Reduce password fatigue from different username and password combinations",
+        "Reduce IT costs due to lower number of IT help desk calls about passwords",
+        "because user passwords are not stored or managed externally"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "architecture",
+      "narration": "The flip side: it's the keys to the castle. Stolen credentials unlock everything. And every app leans on the central auth server, so if it goes down, you're locked out everywhere.",
+      "data": {
+        "components": [
+          {
+            "id": "auth",
+            "label": "Auth server",
+            "icon": "shield",
+            "group": null
+          },
+          {
+            "id": "mail",
+            "label": "Email",
+            "icon": "bell",
+            "group": "Apps"
+          },
+          {
+            "id": "wiki",
+            "label": "Wiki",
+            "icon": "book",
+            "group": "Apps"
+          },
+          {
+            "id": "repo",
+            "label": "Code repo",
+            "icon": "code",
+            "group": "Apps"
+          }
+        ],
+        "links": [
+          {
+            "from": "auth",
+            "to": "mail",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "auth",
+            "to": "wiki",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "auth",
+            "to": "repo",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "auth",
+              "mail",
+              "wiki",
+              "repo"
+            ],
+            "cue": "castle",
+            "caption": "One login opens everything"
+          },
+          {
+            "focus": [
+              "auth"
+            ],
+            "cue": "central",
+            "caption": "Every app depends on it"
+          },
+          {
+            "focus": [
+              "mail",
+              "wiki",
+              "repo"
+            ],
+            "cue": "locked",
+            "caption": "Down means denied everywhere"
+          }
+        ]
+      },
+      "source_quotes": [
+        "it increases the negative impact in case the credentials are available to other people and misused",
+        "a loss of their availability can result in denial of access to all systems unified under the SSO."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So single sign-on trades many logins for one. That's why it's ideally paired with strong authentication, like smart cards or one-time passwords.",
+      "data": {
+        "takeaway": "SSO trades many logins for one, so that one login deserves strong protection, like smart cards or one-time passwords.",
+        "next": null
+      },
+      "source_quotes": [
+        "should ideally be combined with strong authentication methods like smart cards and one-time password tokens."
+      ]
+    }
+  ]
+}

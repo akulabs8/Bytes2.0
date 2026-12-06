@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "title": "Key management: guarding the keys",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Key_management"
+  },
+  "theme": {
+    "accent": "#FACC15"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your encryption is only as good as your key handling. So who's actually looking after your keys?",
+      "data": {
+        "headline": "Encryption is only as safe as its keys",
+        "kicker": "Key Management"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "Key management covers a key's whole life. It's generated, exchanged, stored, used, and finally destroyed or replaced. Step zero? An inventory of every key and certificate you actually run.",
+      "data": {
+        "stages": [
+          {
+            "label": "Generate",
+            "detail": null,
+            "icon": "cpu",
+            "cue": "generated"
+          },
+          {
+            "label": "Exchange",
+            "detail": "share with the other party",
+            "icon": "network",
+            "cue": "exchanged"
+          },
+          {
+            "label": "Store",
+            "detail": "kept safe until needed",
+            "icon": "storage",
+            "cue": "stored"
+          },
+          {
+            "label": "Use",
+            "detail": "encrypt and decrypt",
+            "icon": "lock",
+            "cue": "used"
+          },
+          {
+            "label": "Destroy/replace",
+            "detail": "crypto-shredding or rotation",
+            "icon": "clock",
+            "cue": "destroyed"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the lifecycle management of keys, such as the generation, exchange, storage, use, crypto-shredding (destruction) and replacement of keys",
+        "The starting point in any certificate and private key management strategy is to create a comprehensive inventory of all certificates"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "architecture",
+      "narration": "Exchange is the hard part. One trick is key wrap. You deliver a master key once, the slow, expensive way, maybe split across trusted couriers. From then on, it securely carries every new key.",
+      "data": {
+        "components": [
+          {
+            "id": "courier",
+            "label": "Couriers",
+            "icon": "user",
+            "group": null
+          },
+          {
+            "id": "master",
+            "label": "Master key",
+            "icon": "lock",
+            "group": null
+          },
+          {
+            "id": "keys",
+            "label": "New keys",
+            "icon": "shield",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "courier",
+            "to": "master",
+            "label": "once, securely",
+            "dashed": false
+          },
+          {
+            "from": "master",
+            "to": "keys",
+            "label": "wraps",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "master"
+            ],
+            "cue": "master",
+            "caption": "Exchanged a single time"
+          },
+          {
+            "focus": [
+              "courier",
+              "master"
+            ],
+            "cue": "couriers",
+            "caption": "Costly, but only once"
+          },
+          {
+            "focus": [
+              "master",
+              "keys"
+            ],
+            "cue": "carries",
+            "caption": "Wraps every later key"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Once the master key has been securely exchanged, it can then be used to securely exchange subsequent keys with ease.",
+        "This technique is usually termed key wrap.",
+        "breaking a master key into multiple parts and sending each with a trusted courier for example"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Bank cards derive keys. A secret key goes into the card at the factory, and at checkout, card and reader compute session keys from it plus the card's serial number. The catch? Linked keys mean one breach reveals more.",
+      "data": {
+        "top": {
+          "title": "Derived keys",
+          "badge": "optimized",
+          "points": [
+            "Secret key embedded at production",
+            "Session keys derived per card"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "The catch",
+          "badge": "bottleneck",
+          "points": [
+            "Keys are tied together",
+            "One breach exposes several"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "The bank or credit network embeds their secret key into the card's secure key storage during card production",
+        "derive a common set of session keys based on the shared secret key and card-specific data",
+        "tying keys to each other in this way increases the damage which may result from a security breach"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Where do keys live? Most often, an app holds them behind a password. For optimal security, there's a hardware security module, a trusted execution environment, or multi-party computation.",
+      "data": {
+        "layers": [
+          {
+            "label": "Password-guarded app",
+            "note": "the most common approach",
+            "cue": "password"
+          },
+          {
+            "label": "HSM",
+            "note": "hardware security module",
+            "cue": "hardware"
+          },
+          {
+            "label": "Trusted execution",
+            "note": "e.g. Intel SGX",
+            "cue": "execution"
+          },
+          {
+            "label": "Multi-party compute",
+            "note": "MPC",
+            "cue": "computation"
+          }
+        ]
+      },
+      "source_quotes": [
+        "an encryption application manages keys for the user and depends on an access password to control use of the key",
+        "For optimal security, keys may be stored in a Hardware Security Module (HSM) or protected using technologies such as Trusted Execution Environment"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "And change keys often. The more frequently you rotate, the fewer stored messages one found key can unlock.",
+      "data": {
+        "takeaway": "Track every key from creation to destruction, store it well, and rotate it often so one leak exposes less.",
+        "next": null
+      },
+      "source_quotes": [
+        "the number of stored encrypted messages which will become readable when a key is found will decrease as the frequency of key change increases"
+      ]
+    }
+  ]
+}

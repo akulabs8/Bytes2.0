@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "title": "Storing passwords: salt and slow hashes",
+  "source": {
+    "label": "Wikipedia: Salt (cryptography), Key derivation function, bcrypt",
+    "url": "https://en.wikipedia.org/wiki/Salt_(cryptography)"
+  },
+  "theme": {
+    "accent": "#FACC15"
+  },
+  "series": {
+    "id": "logging-in",
+    "title": "Logging In Safely",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your user table just leaked. The passwords are hashed, so you're fine, right? That depends on how.",
+      "data": {
+        "headline": "Your password table just leaked",
+        "kicker": "Logging In Safely"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Skip the salt, and two users who chose password123 share one hash. Crack it once, both fall. Give each password its own random salt, and the hashes come out different.",
+      "data": {
+        "top": {
+          "title": "No salt",
+          "badge": "bottleneck",
+          "points": [
+            "Same password, same hash",
+            "One crack exposes both"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Salted",
+          "badge": "optimized",
+          "points": [
+            "Unique salt per password",
+            "Same password, new hash"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Without a salt, identical passwords will map to identical hash values",
+        "cracking a single hash can result in other passwords being compromised too.",
+        "causes the resultant hash to output different values for the same original password."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "The recipe: pull a fresh salt from a secure random generator, attach it to the password, hash, and store the result beside the salt. The salt isn't secret. Login repeats it and compares.",
+      "data": {
+        "stages": [
+          {
+            "label": "Random salt",
+            "detail": "fresh per password, from a CSPRNG",
+            "icon": "lock",
+            "cue": "salt"
+          },
+          {
+            "label": "Salt + password",
+            "detail": "concatenated together",
+            "icon": "file",
+            "cue": "password"
+          },
+          {
+            "label": "Hash and store",
+            "detail": "salt stored beside the hash",
+            "icon": "database",
+            "cue": "store"
+          },
+          {
+            "label": "Login check",
+            "detail": "repeat, then compare hashes",
+            "icon": "check",
+            "cue": "Login"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a salt is usually generated using a cryptographically secure pseudorandom number generator (CSPRNG)",
+        "the output hash value is then stored with the salt in a database",
+        "The salt does not need to be encrypted, because knowing the salt would not help the attacker."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "But a fast hash undoes the good work. In the Ashley Madison breach, around 36 million hashes were stolen, and quick MD5 hashes let over 11 million passwords fall in weeks.",
+      "data": {
+        "value": "11M+",
+        "label": "passwords cracked in weeks via MD5 hashes",
+        "bars": [
+          {
+            "label": "Hashes stolen",
+            "value": 36,
+            "display": "~36M"
+          },
+          {
+            "label": "Cracked",
+            "value": 11,
+            "display": "11M+"
+          }
+        ]
+      },
+      "source_quotes": [
+        "roughly 36 million passwords hashes were stolen by attackers",
+        "insecure MD5 algorithm, which made it possible for over 11 million of the passwords to be cracked in a matter of weeks"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "code_spotlight",
+      "narration": "So bcrypt is slow on purpose. Read its output: the prefix names the algorithm, twelve is the cost that sets the rounds, then salt, then hash. Raise the cost as hardware speeds up.",
+      "data": {
+        "language": "text",
+        "filename": null,
+        "code": "$2a$\n12$\nR9h/cIPz0gi.URNNX3kh2O\nPST9/PgBkqquzi.Ss7KIUgO2t0jWMUW",
+        "highlights": [
+          {
+            "startLine": 1,
+            "endLine": 1,
+            "cue": "prefix",
+            "note": "Algorithm identifier"
+          },
+          {
+            "startLine": 2,
+            "endLine": 2,
+            "cue": "cost",
+            "note": "Cost sets the rounds"
+          },
+          {
+            "startLine": 3,
+            "endLine": 3,
+            "cue": "salt",
+            "note": "Base-64 salt"
+          },
+          {
+            "startLine": 4,
+            "endLine": 4,
+            "cue": "hash",
+            "note": "Base-64 hash"
+          }
+        ]
+      },
+      "source_quotes": [
+        "over time, the iteration count can be increased to make it slower",
+        "the number of rekeying rounds is configurable; this process can therefore be made arbitrarily slow"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "The rule: a unique random salt for every password, plus a deliberately slow hash. That makes every single guess expensive.",
+      "data": {
+        "takeaway": "Give every password a unique random salt and a deliberately slow hash, so each guess costs the attacker.",
+        "next": "OAuth: lending access without your password"
+      },
+      "source_quotes": [
+        "Memorized secrets SHALL be salted and hashed using a suitable one-way key derivation function.",
+        "make each password guessing trial by an attacker who has obtained a password hash file expensive"
+      ]
+    }
+  ]
+}

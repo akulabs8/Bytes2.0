@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "title": "Canary releases: let a few users go first",
+  "source": {
+    "label": "Martin Fowler (martinfowler.com)",
+    "url": "https://martinfowler.com/bliki/CanaryRelease.html"
+  },
+  "theme": {
+    "accent": "#10B981"
+  },
+  "series": {
+    "id": "shipping-safely",
+    "title": "Shipping Safely",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Blue-green moves everyone at once. A canary release asks: what if only a few users saw it first?",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Shipping Safely",
+        "heading": "Ship to a few users first",
+        "recap": [
+          "Two environments, only one live",
+          "Rollback means switching back"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "Deploy the new version to a slice of servers with no traffic. Route a few users there. As trust grows, widen the rollout. Once everyone's moved, retire the old version.",
+      "data": {
+        "stages": [
+          {
+            "label": "Deploy to slice",
+            "detail": "no users routed yet",
+            "icon": "server",
+            "cue": "slice"
+          },
+          {
+            "label": "Route a few",
+            "detail": "a small group tries it",
+            "icon": "user",
+            "cue": "few"
+          },
+          {
+            "label": "Widen rollout",
+            "detail": "more servers, more users",
+            "icon": "network",
+            "cue": "widen"
+          },
+          {
+            "label": "Retire old",
+            "detail": "after everyone has moved",
+            "icon": "check",
+            "cue": "retire"
+          }
+        ]
+      },
+      "source_quotes": [
+        "to a subset of your infrastructure, to which no users are routed",
+        "As you gain more confidence in the new version"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "Who goes first? The simplest pick is a random sample. Some companies start with employees. Others choose by user profile, or go one region at a time.",
+      "data": {
+        "layers": [
+          {
+            "label": "Random sample",
+            "note": "the simple default",
+            "cue": "random"
+          },
+          {
+            "label": "Employees first",
+            "note": "internal users before the world",
+            "cue": "employees"
+          },
+          {
+            "label": "By user profile",
+            "note": "pick by demographics",
+            "cue": "profile"
+          },
+          {
+            "label": "One region first",
+            "note": "partition by geography",
+            "cue": "region"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a simple strategy is to use a random sample",
+        "choose users based on their profile and other demographics"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Sounds like A/B testing, right? Keep them apart. A canary hunts for regressions and should finish in minutes or hours. An A/B test checks a hypothesis, and can need days of data.",
+      "data": {
+        "top": {
+          "title": "Canary release",
+          "badge": "optimized",
+          "points": [
+            "Catches regressions",
+            "Done in minutes or hours"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "A/B test",
+          "badge": "neutral",
+          "points": [
+            "Tests a hypothesis",
+            "Days to reach significance"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "A/B testing is a way to test a hypothesis using variant implementations",
+        "you would want a canary rollout to complete in minutes or hours"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "The catch? Several versions run at once, so keep that number small. Apps on phones are harder, since you don't control upgrades. And your database must serve both versions.",
+      "data": {
+        "layers": [
+          {
+            "label": "Many live versions",
+            "note": "keep the count low",
+            "cue": "versions"
+          },
+          {
+            "label": "Installed apps",
+            "note": "you don't control upgrades",
+            "cue": "phones"
+          },
+          {
+            "label": "Database changes",
+            "note": "must support both versions",
+            "cue": "database"
+          }
+        ]
+      },
+      "source_quotes": [
+        "it is best to keep the number of concurrent versions to a minimum",
+        "you have less control over when the upgrade",
+        "Managing database changes also requires attention"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "And the name? Miners carried canaries as an early warning. Same idea: a few users spot the problem before everyone does.",
+      "data": {
+        "takeaway": "Release to a small slice first, widen as confidence grows, and reroute back if anything breaks.",
+        "next": null
+      },
+      "source_quotes": [
+        "a similar form of early warning for potential problems"
+      ]
+    }
+  ]
+}

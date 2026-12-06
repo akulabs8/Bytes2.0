@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "title": "Observability: metrics, logs and traces",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Observability_(software)"
+  },
+  "theme": {
+    "accent": "#10B981"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your service is down. Where do you even start? Observability means you can find out without already knowing the answer.",
+      "data": {
+        "headline": "Debug the failure you never predicted",
+        "kicker": "Observability"
+      },
+      "source_quotes": [
+        "minimize the amount of prior knowledge needed to debug an issue"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Isn't that just monitoring? Not quite. With only monitoring, teams end up relying on whoever's most senior to know where to look. With observability, they explore, led by curiosity.",
+      "data": {
+        "top": {
+          "title": "Monitoring only",
+          "badge": "bottleneck",
+          "points": [
+            "Predefined set of signals",
+            "Leans on seniority"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Observability",
+          "badge": "optimized",
+          "points": [
+            "Explore what wasn't planned",
+            "Led by curiosity"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "only have monitoring tools end up relying on expert foreknowledge (seniority)",
+        "teams that have observability tools rely on exploratory analysis (curiosity)"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "It runs on three kinds of telemetry. Metrics are single numbers at a moment, like requests per second, and they trigger threshold alerts. Logs are timestamped lines with a severity. Traces follow one request.",
+      "data": {
+        "layers": [
+          {
+            "label": "Metrics",
+            "note": "numbers that fire alerts",
+            "cue": "metrics"
+          },
+          {
+            "label": "Logs",
+            "note": "timestamp plus severity level",
+            "cue": "logs"
+          },
+          {
+            "label": "Traces",
+            "note": "one request, end to end",
+            "cue": "traces"
+          }
+        ]
+      },
+      "source_quotes": [
+        "A metric is a point in time measurement (scalar) that represents some system state",
+        "Logs typically include a timestamp and severity level"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "Traces shine in distributed systems. A request hops across services, and each hop reports a span. Span IDs ride along in HTTP headers, so the tracing backend can stitch every span into one story.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Client",
+            "icon": "user"
+          },
+          {
+            "id": "a",
+            "label": "Service A",
+            "icon": "service"
+          },
+          {
+            "id": "b",
+            "label": "Service B",
+            "icon": "service"
+          },
+          {
+            "id": "t",
+            "label": "Tracing",
+            "icon": "graph"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "a",
+            "label": "request",
+            "cue": "request",
+            "dashed": false
+          },
+          {
+            "from": "a",
+            "to": "t",
+            "label": "span",
+            "cue": "span",
+            "dashed": true
+          },
+          {
+            "from": "a",
+            "to": "b",
+            "label": "span ID in header",
+            "cue": "headers",
+            "dashed": false
+          },
+          {
+            "from": "b",
+            "to": "t",
+            "label": "child span",
+            "cue": "backend",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "track the progression of a single user request",
+        "Span information is typically shared in the HTTP headers of outbound requests"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "None of it's free. You instrument the code, automatically for coverage or by hand for depth. Telemetry ships to a separate backend for analysis. And instrumenting adds runtime overhead.",
+      "data": {
+        "stages": [
+          {
+            "label": "Instrument",
+            "detail": "automatic or custom",
+            "icon": "code",
+            "cue": "instrument"
+          },
+          {
+            "label": "Export",
+            "detail": "telemetry leaves the app",
+            "icon": "network",
+            "cue": "ships"
+          },
+          {
+            "label": "Backend",
+            "detail": "collects for later analysis",
+            "icon": "database",
+            "cue": "backend"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Telemetry is then collected by an independent backend for later analysis",
+        "it introduces runtime overhead and may increase the execution time of the software"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Why bother? Modern systems rarely break the same way twice, so a runbook alone won't save you.",
+      "data": {
+        "takeaway": "Collect metrics, logs and traces so you can explore failures nobody predicted, instead of relying on seniority.",
+        "next": null
+      },
+      "source_quotes": [
+        "modern systems rarely fail in precisely the same way twice"
+      ]
+    }
+  ]
+}
