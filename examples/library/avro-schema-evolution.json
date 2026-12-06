@@ -92,7 +92,7 @@
               "reader",
               "blocks"
             ],
-            "cue": "data",
+            "cue": "blocks",
             "caption": "Reader can always parse it"
           }
         ]

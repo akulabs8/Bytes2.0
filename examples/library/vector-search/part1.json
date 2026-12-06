@@ -102,7 +102,7 @@
             "focus": [
               "k"
             ],
-            "cue": "NN",
+            "cue": "top",
             "caption": "Closest one, or k of them"
           }
         ]

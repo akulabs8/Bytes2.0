@@ -90,7 +90,7 @@
             "from": "h",
             "to": "p",
             "label": "blocked",
-            "cue": "blocks",
+            "cue": "hardware",
             "dashed": true
           },
           {

@@ -119,7 +119,7 @@
     {
       "id": "s5",
       "template": "flow_diagram",
-      "narration": "Bonus trick: give each link a width, the bottom links it spans. To reach position five, hop one at the top, drop, hop three, drop to the bottom, hop one.",
+      "narration": "Bonus trick: give each link a width, the bottom links it spans. To reach position five, hop one at the top, drop, hop three, drop to the bottom, then hop one.",
       "data": {
         "layout": "vertical",
         "nodes": [
@@ -183,7 +183,7 @@
               "b",
               "c"
             ],
-            "cue": "bottom",
+            "cue": "then",
             "label": "+1 = 5"
           }
         ]

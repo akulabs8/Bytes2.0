@@ -125,7 +125,7 @@
             "from": "a",
             "to": "b",
             "label": "OPEN",
-            "cue": "open",
+            "cue": "swap",
             "dashed": false
           },
           {

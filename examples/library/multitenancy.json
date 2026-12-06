@@ -72,7 +72,7 @@
           {
             "label": "Shared schema",
             "note": "tenant ID column per row",
-            "cue": "tenant"
+            "cue": "Shared"
           }
         ]
       },

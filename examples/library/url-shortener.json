@@ -85,7 +85,7 @@
             "from": "s",
             "to": "b",
             "label": "301 redirect",
-            "cue": "redirect",
+            "cue": "replies",
             "dashed": true
           },
           {

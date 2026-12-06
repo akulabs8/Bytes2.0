@@ -145,7 +145,7 @@
             "from": "a",
             "to": "b",
             "label": "Marker: log m",
-            "cue": "marker",
+            "cue": "then",
             "dashed": false
           }
         ]

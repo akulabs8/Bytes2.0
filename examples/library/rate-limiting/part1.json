@@ -53,7 +53,7 @@
             "label": "Too few tokens",
             "detail": "non-conformant, bucket unchanged",
             "icon": "alert",
-            "cue": "conformant"
+            "cue": "few"
           }
         ]
       },

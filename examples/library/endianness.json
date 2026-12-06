@@ -79,7 +79,7 @@
           {
             "time": "Today",
             "label": "8086 through x86-64",
-            "cue": "x86"
+            "cue": "8086"
           }
         ]
       },

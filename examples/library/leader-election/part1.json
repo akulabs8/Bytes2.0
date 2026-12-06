@@ -99,7 +99,7 @@
             "from": "p3",
             "to": "p4",
             "label": "Election",
-            "cue": "election",
+            "cue": "runs",
             "dashed": false
           },
           {

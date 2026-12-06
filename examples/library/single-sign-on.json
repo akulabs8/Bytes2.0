@@ -64,7 +64,7 @@
             "label": "Ticket-granting",
             "detail": "a TGT comes back",
             "icon": "lock",
-            "cue": "granting"
+            "cue": "returns"
           },
           {
             "label": "Service tickets",

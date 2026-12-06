@@ -115,7 +115,7 @@
           {
             "label": "Over-provisioning",
             "note": "spare space for cleanup",
-            "cue": "provisioned"
+            "cue": "Spare"
           },
           {
             "label": "Sequential writes",

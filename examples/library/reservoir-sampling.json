@@ -172,7 +172,7 @@
               "k",
               "h"
             ],
-            "cue": "heap",
+            "cue": "Keep",
             "label": "keep top k"
           },
           {

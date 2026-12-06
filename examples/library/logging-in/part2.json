@@ -103,7 +103,7 @@
               "client",
               "res"
             ],
-            "cue": "resource",
+            "cue": "shows",
             "caption": "Token unlocks your data"
           }
         ]
@@ -155,7 +155,7 @@
             "from": "idp",
             "to": "browser",
             "label": "redirect back",
-            "cue": "redirects",
+            "cue": "then",
             "dashed": true
           },
           {
