@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "title": "The bully algorithm: the biggest ID takes charge",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Bully_algorithm"
+  },
+  "theme": {
+    "accent": "#C084FC"
+  },
+  "series": {
+    "id": "leader-election",
+    "title": "Picking a Leader",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your coordinator just crashed. Every machine notices. So who takes over, and how does everyone agree? One old answer is blunt. The biggest ID wins.",
+      "data": {
+        "headline": "When the boss dies, who's next?",
+        "kicker": "The bully algorithm"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "It assumes a friendly world. The system is synchronous. A failure detector spots crashed peers. Messages always arrive. And every process knows every other process's ID.",
+      "data": {
+        "layers": [
+          {
+            "label": "Synchronous system",
+            "note": "bounded timing you can trust",
+            "cue": "synchronous"
+          },
+          {
+            "label": "Failure detector",
+            "note": "flags crashed processes",
+            "cue": "detector"
+          },
+          {
+            "label": "Reliable delivery",
+            "note": "no lost messages",
+            "cue": "arrive"
+          },
+          {
+            "label": "Everyone knows IDs",
+            "note": "and every peer's address",
+            "cue": "knows"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the system is synchronous.",
+        "a failure detector which detects failed processes."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "sequence",
+      "narration": "Say process two spots the dead leader. It sends Election only to higher IDs. Process three answers, so two backs off and waits. Three runs its own election, hears nothing from above, and broadcasts Victory.",
+      "data": {
+        "actors": [
+          {
+            "id": "p2",
+            "label": "Process 2",
+            "icon": "server"
+          },
+          {
+            "id": "p3",
+            "label": "Process 3",
+            "icon": "server"
+          },
+          {
+            "id": "p4",
+            "label": "Process 4",
+            "icon": "alert"
+          }
+        ],
+        "messages": [
+          {
+            "from": "p2",
+            "to": "p3",
+            "label": "Election",
+            "cue": "Election",
+            "dashed": false
+          },
+          {
+            "from": "p3",
+            "to": "p2",
+            "label": "Answer (alive)",
+            "cue": "answers",
+            "dashed": true
+          },
+          {
+            "from": "p3",
+            "to": "p4",
+            "label": "Election",
+            "cue": "election",
+            "dashed": false
+          },
+          {
+            "from": "p3",
+            "to": "p2",
+            "label": "Victory",
+            "cue": "Victory",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "processes with higher process IDs than itself.",
+        "receives no Answer after sending an Election message"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Why trust it? Outside an election, two processes never disagree on the leader. But it's chatty. The worst case is the lowest ID kicking things off, since it messages everyone above it.",
+      "data": {
+        "top": {
+          "title": "Safe",
+          "badge": "optimized",
+          "points": [
+            "One leader outside elections",
+            "Timeouts restart stalled elections"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Chatty",
+          "badge": "bottleneck",
+          "points": [
+            "Lowest ID start is worst",
+            "It sends N minus 1"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "when the process with the lowest ID initiates an election.",
+        "This process sends (N−1) Election messages",
+        "it restarts the process at the beginning."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "takeaway_card",
+      "narration": "So ask everyone bigger than you. If nobody answers, you're the boss. Next, what changes when nodes sit in a ring?",
+      "data": {
+        "takeaway": "Challenge every higher ID; if none of them answers, declare victory and you're the new coordinator.",
+        "next": "Part 2: electing a leader around a ring"
+      },
+      "source_quotes": [
+        "becomes the new Coordinator."
+      ]
+    }
+  ]
+}

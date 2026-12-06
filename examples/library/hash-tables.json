@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "title": "Hash tables: constant-time lookups",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hash_table"
+  },
+  "theme": {
+    "accent": "#C084FC"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Python dicts, Java's HashMap, Go maps. Why does a lookup stay just as fast with a million entries as with ten?",
+      "data": {
+        "headline": "Why lookups stay fast as data grows",
+        "kicker": "Hash tables"
+      },
+      "source_quotes": [
+        "the average time complexity for each lookup is independent of the number of elements stored in the table."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "A hash function turns your key into an index. That index points at a bucket in a plain array. Look there, and your value is waiting. No scanning, no tree to walk.",
+      "data": {
+        "components": [
+          {
+            "id": "key",
+            "label": "Key",
+            "icon": "file",
+            "group": null
+          },
+          {
+            "id": "fn",
+            "label": "Hash function",
+            "icon": "code",
+            "group": null
+          },
+          {
+            "id": "arr",
+            "label": "Bucket array",
+            "icon": "storage",
+            "group": null
+          },
+          {
+            "id": "val",
+            "label": "Value",
+            "icon": "check",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "key",
+            "to": "fn",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "fn",
+            "to": "arr",
+            "label": "index",
+            "dashed": false
+          },
+          {
+            "from": "arr",
+            "to": "val",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "key",
+              "fn"
+            ],
+            "cue": "function",
+            "caption": "Hash the key"
+          },
+          {
+            "focus": [
+              "arr"
+            ],
+            "cue": "bucket",
+            "caption": "Jump to that slot"
+          },
+          {
+            "focus": [
+              "val"
+            ],
+            "cue": "value",
+            "caption": "Read the value"
+          }
+        ]
+      },
+      "source_quotes": [
+        "During lookup, the key is hashed and the resulting hash indicates where the corresponding value is stored."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "But two keys can land in the same slot. That's a collision. Separate chaining hangs a linked list off each bucket. Open addressing probes for the next free slot instead, which is friendlier to the CPU cache.",
+      "data": {
+        "top": {
+          "title": "Separate chaining",
+          "badge": "neutral",
+          "points": [
+            "Linked list per bucket",
+            "Degrades gradually"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Open addressing",
+          "badge": "neutral",
+          "points": [
+            "Probe for a free slot",
+            "Cache-friendly linear probing"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "separate chaining, which stores multiple elements in the same slot using linked lists",
+        "open addressing, which searches for the next available slot according to a probing sequence.",
+        "linear probing could lead to better utilization of CPU cache"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "Speed depends on the load factor: entries divided by slots. With open addressing, things fall apart near one. Keep the maximum around 0.6 to 0.75.",
+      "data": {
+        "value": "0.6-0.75",
+        "label": "max load factor for open addressing",
+        "bars": []
+      },
+      "source_quotes": [
+        "the ratio of the number of stored elements to the number of available slots",
+        "acceptable figures of max load factor  should range around 0.6 to 0.75."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "So when it fills up, grow. Allocate a table double the size and rehash every item. You can't just copy them, since each index depends on the table size. Real-time systems go gradually.",
+      "data": {
+        "stages": [
+          {
+            "label": "Load factor high",
+            "detail": "table is getting full",
+            "icon": "alert",
+            "cue": "fills"
+          },
+          {
+            "label": "Double the size",
+            "detail": "allocate a new array",
+            "icon": "storage",
+            "cue": "double"
+          },
+          {
+            "label": "Rehash all",
+            "detail": "indexes depend on size",
+            "icon": "cpu",
+            "cue": "rehash"
+          },
+          {
+            "label": "Or go gradual",
+            "detail": "for real-time systems",
+            "icon": "clock",
+            "cue": "gradually"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a new hash table with a size double that of the original hash table gets allocated privately",
+        "The items cannot simply be copied over into the same indices since the hash function depends on the table size."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Hash the key, jump to the slot, handle collisions, and resize before it gets crowded.",
+      "data": {
+        "takeaway": "Hash the key straight to a slot, handle collisions, and resize before the load factor climbs too high.",
+        "next": null
+      },
+      "source_quotes": [
+        "a common approach is to resize or \"rehash\" the hash table"
+      ]
+    }
+  ]
+}

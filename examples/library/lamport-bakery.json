@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "title": "Lamport's bakery: a lock made of tickets",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Lamport%27s_bakery_algorithm"
+  },
+  "theme": {
+    "accent": "#C084FC"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Can you build a lock with no atomic instructions? No compare-and-swap. Leslie Lamport did, with a bakery's ticket machine.",
+      "data": {
+        "headline": "A lock built from bakery tickets",
+        "kicker": "Lamport's bakery algorithm"
+      },
+      "source_quotes": [
+        "not built on top of some lower level \"atomic\" operation"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "Picture the shop. Take a number. Wait until yours is the lowest one waiting. Then you're served, alone. Done? Throw your ticket away.",
+      "data": {
+        "stages": [
+          {
+            "label": "Take a number",
+            "detail": "one more than the max",
+            "icon": "file",
+            "cue": "number"
+          },
+          {
+            "label": "Wait your turn",
+            "detail": "until yours is smallest",
+            "icon": "clock",
+            "cue": "lowest"
+          },
+          {
+            "label": "Critical section",
+            "detail": "one thread at a time",
+            "icon": "lock",
+            "cue": "served"
+          },
+          {
+            "label": "Drop the ticket",
+            "detail": "number goes back to zero",
+            "icon": "check",
+            "cue": "ticket"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Lamport envisioned a bakery with a numbering machine at its entrance",
+        "make sure that it has the smallest one."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "code_spotlight",
+      "narration": "Your ticket is one plus the biggest number you see. Two threads can grab the same one, though. So compare the pair, number then ID, and the lower ID wins. Unlock zeroes your slot.",
+      "data": {
+        "language": "c",
+        "filename": "bakery.c",
+        "code": "lock(i) {\n  Entering[i] = true;\n  Number[i] = 1 + max(Number);\n  Entering[i] = false;\n  for each thread j:\n    while (Entering[j]) {}\n    while (Number[j] != 0 &&\n    (Number[j], j) < (Number[i], i)) {}\n}\nunlock(i) { Number[i] = 0; }",
+        "highlights": [
+          {
+            "startLine": 3,
+            "endLine": 3,
+            "cue": "biggest",
+            "note": "Ticket: one past the max"
+          },
+          {
+            "startLine": 7,
+            "endLine": 8,
+            "cue": "pair",
+            "note": "Ties broken by thread ID"
+          },
+          {
+            "startLine": 10,
+            "endLine": 10,
+            "cue": "zeroes",
+            "note": "Release the lock"
+          }
+        ]
+      },
+      "source_quotes": [
+        "It is possible that more than one thread will get the same number n when they request it",
+        "the thread with the smallest i will enter the critical section first."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Why the Entering flag? Without it, a thread mid-pick still shows zero. A rival walks in, then the first thread follows. Two inside at once. The flag makes picking look atomic.",
+      "data": {
+        "top": {
+          "title": "No Entering flag",
+          "badge": "bottleneck",
+          "points": [
+            "Picker still shows zero",
+            "Rival walks right in",
+            "Two threads inside"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "With Entering",
+          "badge": "optimized",
+          "points": [
+            "Others wait while you pick",
+            "Ticket looks atomic",
+            "One thread inside"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "two processes can enter the critical section at the same time.",
+        "uses the Entering variable to make the assignment on line 6 look like it was atomic"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Each thread writes only its own slot, so it even works on a plain shared disk. The catch? It assumes sequential consistency, so modern CPUs need fences.",
+      "data": {
+        "layers": [
+          {
+            "label": "Own slot writes",
+            "note": "only reads are shared",
+            "cue": "writes"
+          },
+          {
+            "label": "Shared disk works",
+            "note": "no sync primitives needed",
+            "cue": "disk"
+          },
+          {
+            "label": "Needs fences",
+            "note": "real CPUs reorder memory",
+            "cue": "fences"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Each thread only writes its own storage, only reads are shared.",
+        "a simple SCSI disk shared between two computers.",
+        "requires inserting fences to inhibit reordering."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So take a ticket, wait for the smallest, and break ties by ID. That's mutual exclusion from plain reads and writes.",
+      "data": {
+        "takeaway": "Take a ticket, wait until yours is smallest, break ties by thread ID: mutual exclusion from plain memory.",
+        "next": null
+      },
+      "source_quotes": [
+        "designed to prevent concurrent threads entering critical sections of code concurrently"
+      ]
+    }
+  ]
+}

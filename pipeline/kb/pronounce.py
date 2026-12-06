@@ -203,6 +203,8 @@ PRONUNCIATIONS: dict[str, str] = {
     "httponly": "H T T P only",
     "samesite": "same site",
     "cors": "cores",
+    "itai": "ee tie",
+    "rodeh": "roh deh",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

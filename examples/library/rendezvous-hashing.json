@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "title": "Rendezvous hashing: highest score wins",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Rendezvous_hashing"
+  },
+  "theme": {
+    "accent": "#C084FC"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Lots of clients, a pool of caches, and no coordinator. How do they all pick the same cache for an object, without ever talking?",
+      "data": {
+        "headline": "Agreeing on a server without talking",
+        "kicker": "Rendezvous hashing"
+      },
+      "source_quotes": [
+        "Each client is to make its selection independently, but all clients must end up picking the same subset of sites."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "The naive move treats servers like hash table buckets. But lose one server and the table size changes, so everything moves. Rendezvous hashing only moves the objects that lived on the dead server.",
+      "data": {
+        "top": {
+          "title": "Hash into buckets",
+          "badge": "bottleneck",
+          "points": [
+            "One site fails",
+            "Table size changes",
+            "Every object remaps"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Rendezvous",
+          "badge": "optimized",
+          "points": [
+            "One site fails",
+            "Only its objects move",
+            "Minimal disruption"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "if any of the sites fails or is unreachable, the hash table size changes, forcing all objects to be remapped.",
+        "Remapping is required only for objects currently mapped to the failed site"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Everyone agrees on one hash function. For an object, you hash it together with each server's name to get a score. The highest score wins. If that server dies, take the runner-up.",
+      "data": {
+        "stages": [
+          {
+            "label": "Shared hash",
+            "detail": "every client uses the same",
+            "icon": "code",
+            "cue": "agrees"
+          },
+          {
+            "label": "Score each site",
+            "detail": "hash object with site",
+            "icon": "server",
+            "cue": "score"
+          },
+          {
+            "label": "Pick the max",
+            "detail": "highest weight owns it",
+            "icon": "check",
+            "cue": "wins"
+          },
+          {
+            "label": "Site down?",
+            "detail": "next largest weight takes over",
+            "icon": "alert",
+            "cue": "dies"
+          }
+        ]
+      },
+      "source_quotes": [
+        "All clients first agree on a hash function",
+        "assign the object to the highest scoring site.",
+        "picking the site that yields the next largest weight."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "Servers can differ in size. Weight each score by capacity. In one test, forty-five thousand keys landed in proportion: the node weighted three hundred took about half.",
+      "data": {
+        "value": "22,487",
+        "label": "of 45,000 keys on the heaviest node",
+        "bars": [
+          {
+            "label": "Weight 100",
+            "value": 7493,
+            "display": "7,493"
+          },
+          {
+            "label": "Weight 200",
+            "value": 15020,
+            "display": "15,020"
+          },
+          {
+            "label": "Weight 300",
+            "value": 22487,
+            "display": "22,487"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the probability of a node winning is proportional to its weight relative to the total weight of all nodes.",
+        "Counter({'node3': 22487, 'node2': 15020, 'node1': 7493})"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "timeline",
+      "narration": "It was invented at Michigan in 1996, a year before consistent hashing showed up. Microsoft's CARP used it by 1998. Today it runs in GitHub's load balancer and Apache Kafka.",
+      "data": {
+        "events": [
+          {
+            "time": "1996",
+            "label": "Invented at University of Michigan",
+            "cue": "1996"
+          },
+          {
+            "time": "1997",
+            "label": "Consistent hashing appears",
+            "cue": "consistent"
+          },
+          {
+            "time": "1998",
+            "label": "Microsoft CARP routes caches",
+            "cue": "CARP"
+          },
+          {
+            "time": "Today",
+            "label": "GitHub load balancer, Apache Kafka",
+            "cue": "GitHub"
+          }
+        ]
+      },
+      "source_quotes": [
+        "invented  by David Thaler and Chinya Ravishankar at the University of Michigan in 1996.",
+        "Consistent hashing appeared a year later in the literature.",
+        "It was used in 1998 by Microsoft's Cache Array Routing Protocol (CARP)"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So score every server for the object, and pick the top one. No ring, no tokens, no coordination.",
+      "data": {
+        "takeaway": "Hash the object with each server, pick the highest score, and every client lands on the same server.",
+        "next": null
+      },
+      "source_quotes": [
+        "Unlike consistent hashing, HRW requires no precomputing or storage of tokens."
+      ]
+    }
+  ]
+}

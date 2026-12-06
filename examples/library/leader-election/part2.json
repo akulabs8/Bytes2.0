@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "title": "Leader election in a ring",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Leader_election"
+  },
+  "theme": {
+    "accent": "#C084FC"
+  },
+  "series": {
+    "id": "leader-election",
+    "title": "Picking a Leader",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Last time, the bully algorithm let anyone shout at everyone. Now the nodes sit in a ring, and each one only talks to its neighbours.",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Picking a Leader",
+        "heading": "Electing a leader around a ring",
+        "recap": [
+          "Highest live ID becomes coordinator",
+          "Election goes only to higher IDs",
+          "Silence from above means victory"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "First, what counts as a win? The election has to finish. Exactly one node may think it's the leader. And every other node must know who that is.",
+      "data": {
+        "layers": [
+          {
+            "label": "Termination",
+            "note": "finishes in finite time",
+            "cue": "finish"
+          },
+          {
+            "label": "Uniqueness",
+            "note": "exactly one leader",
+            "cue": "Exactly"
+          },
+          {
+            "label": "Agreement",
+            "note": "everyone knows the leader",
+            "cue": "know"
+          }
+        ]
+      },
+      "source_quotes": [
+        "there is exactly one processor that considers itself as leader.",
+        "all other processors know who the leader is."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Here's the catch. If every node is identical, no deterministic algorithm can pick a leader. Same start, same messages, twins forever. Unique IDs break the tie.",
+      "data": {
+        "top": {
+          "title": "Anonymous ring",
+          "badge": "bottleneck",
+          "points": [
+            "Identical state machines",
+            "Same messages every round",
+            "No deterministic leader"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Unique IDs",
+          "badge": "optimized",
+          "points": [
+            "Compare identities",
+            "Symmetry broken",
+            "Highest ID can win"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "There is no deterministic algorithm to elect a leader in anonymous rings",
+        "in every round the same messages are sent by each processor."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "Chang and Roberts made it simple. Every node sends its ID clockwise. A bigger ID gets passed along, while a smaller one gets dropped. Only the highest makes it all the way home.",
+      "data": {
+        "layout": "ring",
+        "nodes": [
+          {
+            "id": "n7",
+            "label": "ID 7",
+            "kind": "server"
+          },
+          {
+            "id": "n3",
+            "label": "ID 3",
+            "kind": "server"
+          },
+          {
+            "id": "n9",
+            "label": "ID 9",
+            "kind": "server"
+          },
+          {
+            "id": "n5",
+            "label": "ID 5",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "n7",
+            "to": "n3",
+            "label": null
+          },
+          {
+            "from": "n3",
+            "to": "n9",
+            "label": null
+          },
+          {
+            "from": "n9",
+            "to": "n5",
+            "label": null
+          },
+          {
+            "from": "n5",
+            "to": "n7",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "n7",
+              "n3"
+            ],
+            "cue": "clockwise",
+            "label": "7"
+          },
+          {
+            "path": [
+              "n3",
+              "n9"
+            ],
+            "cue": "dropped",
+            "label": "3"
+          },
+          {
+            "path": [
+              "n9",
+              "n5",
+              "n7",
+              "n3",
+              "n9"
+            ],
+            "cue": "home",
+            "label": "9"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Each processor sends its ID in a clockwise direction.",
+        "If the ID is bigger than the processor passes it through, otherwise it discards the message."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "And anonymous rings? Use coins. Itai and Rodeh let each node become a candidate at random. Candidates send pebbles around the ring, nodes count them, and exactly one candidate means a leader.",
+      "data": {
+        "stages": [
+          {
+            "label": "Flip a coin",
+            "detail": "maybe become a candidate",
+            "icon": "cpu",
+            "cue": "random"
+          },
+          {
+            "label": "Send pebbles",
+            "detail": "one token per candidate",
+            "icon": "network",
+            "cue": "pebbles"
+          },
+          {
+            "label": "Count them",
+            "detail": "every node tallies candidates",
+            "icon": "chart",
+            "cue": "count"
+          },
+          {
+            "label": "One? Leader",
+            "detail": "otherwise run another phase",
+            "icon": "check",
+            "cue": "leader"
+          }
+        ]
+      },
+      "source_quotes": [
+        "leader election in anonymous rings is the use of probabilistic algorithms.",
+        "Each processor decides with probability of a^(-1) whether to become a candidate.",
+        "Every processor determines c by counting the number of pebbles which passed through."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So in a ring, you need something to break the symmetry: unique IDs, or a little randomness.",
+      "data": {
+        "takeaway": "A ring can only elect a leader once something breaks the symmetry: unique IDs or random coin flips.",
+        "next": null
+      },
+      "source_quotes": [
+        "they need some method in order to break the symmetry among them."
+      ]
+    }
+  ]
+}

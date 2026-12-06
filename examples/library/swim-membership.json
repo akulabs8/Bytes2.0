@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "title": "SWIM: failure detection with a second opinion",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/SWIM_Protocol"
+  },
+  "theme": {
+    "accent": "#C084FC"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "One node stops answering. Is it dead, or is your link just flaky? Before you declare it dead, ask a few friends to check.",
+      "data": {
+        "headline": "Get a second opinion before declaring death",
+        "kicker": "SWIM membership protocol"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "Every protocol period, a node pings one random member. A reply means healthy. No reply? It asks k other nodes to ping that member for it. If nobody gets through in time, the member's marked failed.",
+      "data": {
+        "actors": [
+          {
+            "id": "a",
+            "label": "Node A",
+            "icon": "server"
+          },
+          {
+            "id": "h",
+            "label": "k helpers",
+            "icon": "network"
+          },
+          {
+            "id": "b",
+            "label": "Node B",
+            "icon": "alert"
+          }
+        ],
+        "messages": [
+          {
+            "from": "a",
+            "to": "b",
+            "label": "ping",
+            "cue": "pings",
+            "dashed": false
+          },
+          {
+            "from": "a",
+            "to": "h",
+            "label": "ping B for me",
+            "cue": "asks",
+            "dashed": false
+          },
+          {
+            "from": "h",
+            "to": "b",
+            "label": "indirect ping",
+            "cue": "ping",
+            "dashed": false
+          },
+          {
+            "from": "h",
+            "to": "a",
+            "label": "no response",
+            "cue": "nobody",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "contacts k other nodes on its list",
+        "if no successful response is received"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Then the news has to spread. Basic SWIM multicasts every failure, join and leave. The upgrade piggybacks those updates on the pings themselves, so membership spreads like gossip.",
+      "data": {
+        "top": {
+          "title": "Multicast",
+          "badge": "neutral",
+          "points": [
+            "Failures sent to everyone",
+            "Joins and leaves too"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Infection-style",
+          "badge": "optimized",
+          "points": [
+            "Updates ride on pings",
+            "Spreads like gossip"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "protocol messages are piggybacked on the ping messages"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "False alarms hurt, so SWIM adds suspicion. A silent node isn't failed right away. It's marked suspicious first. Answer a ping before the timeout, and an alive message clears its name.",
+      "data": {
+        "stages": [
+          {
+            "label": "Ping unanswered",
+            "detail": "node goes quiet",
+            "icon": "alert",
+            "cue": "silent"
+          },
+          {
+            "label": "Suspicious",
+            "detail": "not failed yet",
+            "icon": "search",
+            "cue": "suspicious"
+          },
+          {
+            "label": "Replies in time",
+            "detail": "before the timeout",
+            "icon": "clock",
+            "cue": "timeout"
+          },
+          {
+            "label": "Alive again",
+            "detail": "label removed by multicast",
+            "icon": "check",
+            "cue": "alive"
+          }
+        ]
+      },
+      "source_quotes": [
+        "are not initially marked as failed.",
+        "an \"alive\" message is sent"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Every crash is eventually noticed by every live node. And probing members round-robin, instead of at random, caps the worst-case detection time without slowing the average.",
+      "data": {
+        "layers": [
+          {
+            "label": "Strong completeness",
+            "note": "all live nodes notice",
+            "cue": "noticed"
+          },
+          {
+            "label": "Round-robin probes",
+            "note": "not random targets",
+            "cue": "probing"
+          },
+          {
+            "label": "Bounded worst case",
+            "note": "average stays the same",
+            "cue": "caps"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Full completeness is guaranteed",
+        "bounds the worst-case detection time"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So ping someone, ask friends when they go quiet, and gossip the verdict on your next ping.",
+      "data": {
+        "takeaway": "Ping one peer per round, ask others to retry before calling it dead, and piggyback the news on pings.",
+        "next": null
+      },
+      "source_quotes": [
+        "combines failure detection with group membership"
+      ]
+    }
+  ]
+}
