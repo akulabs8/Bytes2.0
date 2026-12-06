@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "title": "UTF-8: one encoding for every script",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/UTF-8"
+  },
+  "theme": {
+    "accent": "#34D399"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "In 1992, Ken Thompson sketched a text encoding on a diner placemat with Rob Pike. Today it carries about 99 percent of the web. How?",
+      "data": {
+        "headline": "A placemat sketch that now runs the web",
+        "kicker": "UTF-8"
+      },
+      "source_quotes": [
+        "Thompson's design was outlined on September 2, 1992, on a placemat in a New Jersey diner with Rob Pike.",
+        "almost every webpage (99.1%) is transmitted as UTF-8"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "It's variable width. Plain ASCII takes one byte, unchanged. Two bytes cover most Latin scripts, Greek, Cyrillic, Hebrew and Arabic. Three handle most Chinese, Japanese and Korean. Four reach emoji.",
+      "data": {
+        "layers": [
+          {
+            "label": "1 byte: ASCII",
+            "note": "first 128, identical to ASCII",
+            "cue": "one"
+          },
+          {
+            "label": "2 bytes: 1,920",
+            "note": "Latin, Greek, Cyrillic, Arabic",
+            "cue": "Two"
+          },
+          {
+            "label": "3 bytes: rest of BMP",
+            "note": "most Chinese, Japanese, Korean",
+            "cue": "Three"
+          },
+          {
+            "label": "4 bytes: the rest",
+            "note": "emoji, rarer CJK",
+            "cue": "Four"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The first 128 code points (ASCII) need one byte.",
+        "including most Chinese, Japanese and Korean characters",
+        "which include emoji, less common CJK characters, and other useful characters"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Take a CJK character, code point U plus 6841. That's sixteen bits. A three-byte lead starts with 1110, and each follower starts with 10. Pour the bits into the gaps.",
+      "data": {
+        "stages": [
+          {
+            "label": "桁 = U+6841",
+            "detail": "the code point",
+            "icon": "search",
+            "cue": "character"
+          },
+          {
+            "label": "16 bits",
+            "detail": "0110 1000 0100 0001",
+            "icon": "cpu",
+            "cue": "sixteen"
+          },
+          {
+            "label": "Lead: 1110 ....",
+            "detail": "header says three bytes",
+            "icon": "code",
+            "cue": "lead"
+          },
+          {
+            "label": "E6 A1 81",
+            "detail": "followers start with 10",
+            "icon": "file",
+            "cue": "bits"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the character 桁 has the hexadecimal code point U+6841, which is 0110 1000 0100 0001 in binary",
+        "which makes its UTF-8 encoding 11100110 10100001 10000001"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Why did it win? An older draft, UTF-1, let multi-byte text contain bytes that looked like ASCII, even a slash. In UTF-8, every multi-byte piece has its high bit set. And you can jump in anywhere.",
+      "data": {
+        "top": {
+          "title": "UTF-1 draft",
+          "badge": "bottleneck",
+          "points": [
+            "Bytes could mimic ASCII",
+            "A stray slash breaks paths"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "UTF-8",
+          "badge": "optimized",
+          "points": [
+            "ASCII only means ASCII",
+            "Find boundaries from anywhere",
+            "Back up three bytes max"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "it did not have a clear separation between ASCII and non-ASCII",
+        "multi-byte sequences would only include bytes with the high bit set",
+        "the start of a code point can be found from a random position by backing up at most three bytes"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "Valid UTF-8 is picky. In random bytes, a high-bit byte starts a valid character only one time in fifteen. So mislabeled legacy text is easy to spot.",
+      "data": {
+        "value": "1 in 15",
+        "label": "random high-bit bytes that start a valid character",
+        "bars": []
+      },
+      "source_quotes": [
+        "in a truly random string a byte with a high bit set has only a 1⁄15 chance of starting a valid UTF-8 character",
+        "making it easy to detect if a legacy text encoding is accidentally used instead of UTF-8"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "ASCII stays one byte, everything else starts with a length header. That's why the web picked it.",
+      "data": {
+        "takeaway": "UTF-8 keeps ASCII as single bytes and marks every multi-byte character, so any reader can find where characters start.",
+        "next": null
+      },
+      "source_quotes": [
+        "letting a reader start anywhere and immediately detect character boundaries"
+      ]
+    }
+  ]
+}

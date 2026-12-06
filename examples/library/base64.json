@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "title": "Base64: binary data in plain text clothing",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Base64"
+  },
+  "theme": {
+    "accent": "#34D399"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Email was built to carry seven-bit text. So how does a photo survive the trip as an attachment? It gets dressed up as letters.",
+      "data": {
+        "headline": "How a photo travels as plain text",
+        "kicker": "Base64"
+      },
+      "source_quotes": [
+        "SMTP – in its original form – was designed to transport 7-bit ASCII characters only"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "flow_diagram",
+      "narration": "The sender encodes the attachment into safe printable characters. Older mail servers pass that text along untouched. The receiver decodes it, and the original bytes come back.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "file",
+            "label": "Photo bytes",
+            "kind": "client"
+          },
+          {
+            "id": "enc",
+            "label": "Encode",
+            "kind": "service"
+          },
+          {
+            "id": "smtp",
+            "label": "Mail server",
+            "kind": "server"
+          },
+          {
+            "id": "dec",
+            "label": "Decode",
+            "kind": "service"
+          },
+          {
+            "id": "out",
+            "label": "Same bytes",
+            "kind": "client"
+          }
+        ],
+        "edges": [
+          {
+            "from": "file",
+            "to": "enc",
+            "label": null
+          },
+          {
+            "from": "enc",
+            "to": "smtp",
+            "label": "text"
+          },
+          {
+            "from": "smtp",
+            "to": "dec",
+            "label": "text"
+          },
+          {
+            "from": "dec",
+            "to": "out",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "file",
+              "enc"
+            ],
+            "cue": "encodes",
+            "label": "binary"
+          },
+          {
+            "path": [
+              "enc",
+              "smtp"
+            ],
+            "cue": "servers",
+            "label": "Base64"
+          },
+          {
+            "path": [
+              "smtp",
+              "dec",
+              "out"
+            ],
+            "cue": "decodes",
+            "label": "binary"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Encoding an attachment as Base64 before sending, and then decoding when received, assures older SMTP servers correctly transmit messages"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "Here's the trick. Take three bytes, like M, a, n: that's 77, 97 and 110. Glue them into 24 bits. Slice that into four six-bit chunks: 19, 22, 5, 46. Look each one up, and you get T, W, F, u.",
+      "data": {
+        "stages": [
+          {
+            "label": "\"Man\"",
+            "detail": "bytes 77, 97, 110",
+            "icon": "file",
+            "cue": "three"
+          },
+          {
+            "label": "24 bits",
+            "detail": "three bytes joined",
+            "icon": "cpu",
+            "cue": "Glue"
+          },
+          {
+            "label": "19 22 5 46",
+            "detail": "four 6-bit values",
+            "icon": "code",
+            "cue": "Slice"
+          },
+          {
+            "label": "\"TWFu\"",
+            "detail": "one letter per value",
+            "icon": "check",
+            "cue": "Look"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the byte-data for the first three characters 'M', 'a', 'n' are values `77`, `97`, and `110`",
+        "Which encodes the string `TWFu`"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "layer_stack",
+      "narration": "Six bits give you 64 values. Capitals come first, then lowercase, then digits. Plus and slash fill the last two. An equals sign pads a short final group.",
+      "data": {
+        "layers": [
+          {
+            "label": "A-Z = 0 to 25",
+            "note": "capitals first",
+            "cue": "Capitals"
+          },
+          {
+            "label": "a-z = 26 to 51",
+            "note": "then lowercase",
+            "cue": "lowercase"
+          },
+          {
+            "label": "0-9 = 52 to 61",
+            "note": "then digits",
+            "cue": "digits"
+          },
+          {
+            "label": "+ and / = 62, 63",
+            "note": "URL-safe variant: - and _",
+            "cue": "Plus"
+          },
+          {
+            "label": "= padding",
+            "note": "fills a short last group",
+            "cue": "pads"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Typically, an encoding uses `A`–`Z`, `a`–`z`, and `0`–`9` for the first 62 values.",
+        "Many variants use `+` and `/` for the last two.",
+        "To indicate padding, `=` is used."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "The price? Every three bytes become four characters, so the data grows by a third. Add line breaks and it's a few percent more.",
+      "data": {
+        "value": "+33%",
+        "label": "size growth after Base64 encoding",
+        "bars": [
+          {
+            "label": "Input bytes",
+            "value": 3,
+            "display": "3"
+          },
+          {
+            "label": "Output chars",
+            "value": 4,
+            "display": "4"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Base64 encoding results in four characters for each three input bytes",
+        "increases the size by 33%"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So when only text can travel, Base64 carries your bytes across, at about a third more weight.",
+      "data": {
+        "takeaway": "Base64 turns every three bytes into four printable characters, so binary survives text-only channels at a third more size.",
+        "next": null
+      },
+      "source_quotes": [
+        "enables transmitting binary data on a communication channel that only supports text"
+      ]
+    }
+  ]
+}

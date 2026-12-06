@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "title": "Endianness: which byte goes first",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Endianness"
+  },
+  "theme": {
+    "accent": "#34D399"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "In Gulliver's Travels, people feud over which end of a boiled egg to crack. Computers have the same fight, about bytes.",
+      "data": {
+        "headline": "Your bytes might be backwards",
+        "kicker": "Endianness"
+      },
+      "source_quotes": [
+        "Cohen borrowed the terms from an absurd episode in the satirical novel *Gulliver's Travels* by Jonathan Swift."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "A number wider than a byte spans several addresses. Big-endian stores the most significant byte first, like written digits. Little-endian stores the least significant first, so packed text JOHN dumps as N, H, O, J.",
+      "data": {
+        "top": {
+          "title": "Big-endian",
+          "badge": "neutral",
+          "points": [
+            "Most significant byte first",
+            "Network order on the Internet"
+          ],
+          "metrics": [
+            {
+              "label": "\"JOHN\" in memory",
+              "value": "J O H N"
+            }
+          ]
+        },
+        "bottom": {
+          "title": "Little-endian",
+          "badge": "neutral",
+          "points": [
+            "Least significant byte first",
+            "x86, most ARM, RISC-V"
+          ],
+          "metrics": [
+            {
+              "label": "\"JOHN\" in memory",
+              "value": "N H O J"
+            }
+          ]
+        }
+      },
+      "source_quotes": [
+        "A big-endian system stores the most significant byte of a word at the smallest memory address",
+        "But on a little-endian machine, one would see \"N H O J\"."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "timeline",
+      "narration": "Why is x86 little-endian? The Datapoint 2200 chose it to make carries simpler. Intel's 8008 copied it for compatibility, and the 8086 and today's x86 chips kept it.",
+      "data": {
+        "events": [
+          {
+            "time": "First",
+            "label": "Datapoint 2200, for carries",
+            "cue": "Datapoint"
+          },
+          {
+            "time": "Then",
+            "label": "Intel 8008 matches it",
+            "cue": "8008"
+          },
+          {
+            "time": "Today",
+            "label": "8086 through x86-64",
+            "cue": "x86"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The Datapoint 2200 used simple bit-serial logic with little-endian to facilitate carry propagation.",
+        "When Intel developed the 8008 microprocessor for Datapoint, they used little-endian for compatibility."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "The clash hits at the network edge, because Internet protocols are big-endian. A little-endian host calls htonl to convert a 32-bit value. The receiver's ntohl converts it back.",
+      "data": {
+        "stages": [
+          {
+            "label": "Host value",
+            "detail": "little-endian in memory",
+            "icon": "cpu",
+            "cue": null
+          },
+          {
+            "label": "htonl",
+            "detail": "host to network order",
+            "icon": "tool",
+            "cue": "htonl"
+          },
+          {
+            "label": "On the wire",
+            "detail": "big-endian bytes",
+            "icon": "network",
+            "cue": "receiver"
+          },
+          {
+            "label": "ntohl",
+            "detail": "network to host order",
+            "icon": "server",
+            "cue": "ntohl"
+          }
+        ]
+      },
+      "source_quotes": [
+        "defines the network order for protocols in the Internet protocol suite to be big-endian",
+        "the `ntohs` and `ntohl` functions convert from network to host order"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Files need a rule too. Some pick one order: XLS is always little-endian. TIFF opens with M M or I I to say which. Unicode text can start with a byte order mark.",
+      "data": {
+        "layers": [
+          {
+            "label": "Fixed order",
+            "note": "XLS: always little-endian",
+            "cue": "pick"
+          },
+          {
+            "label": "Header flag",
+            "note": "TIFF: MM big, II little",
+            "cue": "TIFF"
+          },
+          {
+            "label": "Byte order mark",
+            "note": "U+FEFF opens Unicode text",
+            "cue": "mark"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the binary XLS file format that is portable between Windows and Mac systems and always little-endian",
+        "If a file starts with the signature `MM` it means that integers are represented as big-endian, while `II` means little-endian."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So whenever bytes cross a wire or a file boundary, agree on the order, or say which one you used.",
+      "data": {
+        "takeaway": "Big-endian sends the most significant byte first, little-endian the least: convert at the boundary, or label your data.",
+        "next": null
+      },
+      "source_quotes": [
+        "Big-endianness is the dominant ordering in networking protocols"
+      ]
+    }
+  ]
+}

@@ -225,6 +225,14 @@ PRONUNCIATIONS: dict[str, str] = {
     "iac": "I A C",
     "cfengine": "C F engine",
     "akamai": "ah kuh my",
+    "protoc": "proto see",
+    "htonl": "H to N L",
+    "ntohl": "N to H L",
+    "utf": "U T F",
+    "cjk": "C J K",
+    "avro": "av roh",
+    "x86": "x eighty six",
+    "ecma": "eck ma",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")

@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "title": "Protocol Buffers: send the numbers, keep the schema",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Protocol_Buffers"
+  },
+  "theme": {
+    "accent": "#34D399"
+  },
+  "series": {
+    "id": "serialization",
+    "title": "Sending Data Over the Wire",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. JSON repeats every field name in every message. What if both sides agreed on the shape first, and only values traveled?",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Sending Data Over the Wire",
+        "heading": "Agree on the schema first",
+        "recap": [
+          "JSON is readable text",
+          "Every message repeats its keys"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "code_spotlight",
+      "narration": "That's Protocol Buffers, from Google. You describe each message in a dot proto file. Every field gets a type, a name, and a number after the equals sign. Some are optional.",
+      "data": {
+        "language": "protobuf",
+        "filename": "polyline.proto",
+        "code": "// polyline.proto\nsyntax = \"proto2\";\nmessage Point {\n    required int32 x = 1;\n    required int32 y = 2;\n    optional string label = 3;\n}\nmessage Polyline {\n    repeated Point point = 1;\n    optional string label = 2;\n}",
+        "highlights": [
+          {
+            "startLine": 3,
+            "endLine": 3,
+            "cue": "message",
+            "note": "A schema is called a message"
+          },
+          {
+            "startLine": 4,
+            "endLine": 5,
+            "cue": "number",
+            "note": "x is tag 1, y is tag 2"
+          },
+          {
+            "startLine": 6,
+            "endLine": 9,
+            "cue": "optional",
+            "note": "Optional and repeated fields"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Data structure schemas (called *messages*) and services are described in a proto definition file (`.proto`)",
+        "The tag is defined after the equal sign."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "A compiler called protoc turns that file into classes for C++, Java or Python. Other compilers cover over twenty more languages. Sender and receiver share the generated code.",
+      "data": {
+        "stages": [
+          {
+            "label": ".proto schema",
+            "detail": "messages and services",
+            "icon": "file",
+            "cue": null
+          },
+          {
+            "label": "protoc",
+            "detail": "the schema compiler",
+            "icon": "tool",
+            "cue": "protoc"
+          },
+          {
+            "label": "Generated code",
+            "detail": "C++, Java, Python, more",
+            "icon": "code",
+            "cue": "classes"
+          },
+          {
+            "label": "Sender, receiver",
+            "detail": "both share the classes",
+            "icon": "network",
+            "cue": "Sender"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Google provides a compiler called `protoc` which can produce output for C++, Java or Python.",
+        "This compilation generates code that can be invoked by a sender or recipient of these data structures."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "The payoff? On the wire, a message carries only those field numbers, never the names. That saves bandwidth. The catch: without the schema, the bytes mean nothing.",
+      "data": {
+        "top": {
+          "title": "Names in payload",
+          "badge": "bottleneck",
+          "points": [
+            "Keys sent every time",
+            "Readable without a schema"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Protobuf binary",
+          "badge": "optimized",
+          "points": [
+            "Only field numbers sent",
+            "Compact binary bytes",
+            "Needs the schema to decode"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "The protocol buffer data contains only the numbers, not the field names",
+        "not self-describing"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "The binary format is forward and backward compatible. A text format exists for debugging, but loses that. It suits chunks of a few megabytes, and it won't compress for you.",
+      "data": {
+        "layers": [
+          {
+            "label": "Compatible",
+            "note": "forward and backward",
+            "cue": "compatible"
+          },
+          {
+            "label": "Text format",
+            "note": "debugging only, loses compatibility",
+            "cue": "text"
+          },
+          {
+            "label": "Small messages",
+            "note": "a few megabytes at most",
+            "cue": "megabytes"
+          },
+          {
+            "label": "No compression",
+            "note": "add your own",
+            "cue": "compress"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a binary wire format which is compact, forward- and backward-compatible",
+        "loses the forward- and backward-compatibility behavior",
+        "best suited for small data chunks that don't exceed a few megabytes"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So JSON ships names and stays readable. Protobuf ships numbers, stays compact, and leans on a shared schema. Pick for your reader.",
+      "data": {
+        "takeaway": "Protobuf sends field numbers instead of names: smaller and faster than XML, but both sides need the same schema.",
+        "next": null
+      },
+      "source_quotes": [
+        "it was designed to be smaller and faster than XML."
+      ]
+    }
+  ]
+}

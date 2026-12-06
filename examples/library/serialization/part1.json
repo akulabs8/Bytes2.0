@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "title": "JSON: the text format the web speaks",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/JSON"
+  },
+  "theme": {
+    "accent": "#34D399"
+  },
+  "series": {
+    "id": "serialization",
+    "title": "Sending Data Over the Wire",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your browser and a server don't share a language or a runtime. So how do they swap data? Very often, as plain text.",
+      "data": {
+        "headline": "Why the web sends plain text",
+        "kicker": "JSON"
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "timeline",
+      "narration": "Crockford and Morningstar sent the first JSON message in 2001. By 2005, Yahoo served some web services in it. Ecma standardized it in 2013, then the IETF and ISO in 2017.",
+      "data": {
+        "events": [
+          {
+            "time": "2001",
+            "label": "First JSON message sent",
+            "cue": "first"
+          },
+          {
+            "time": "2005",
+            "label": "Yahoo serves JSON",
+            "cue": "Yahoo"
+          },
+          {
+            "time": "2013",
+            "label": "Standardized as ECMA-404",
+            "cue": "Ecma"
+          },
+          {
+            "time": "2017",
+            "label": "RFC 8259 and ISO",
+            "cue": "IETF"
+          }
+        ]
+      },
+      "source_quotes": [
+        "sent the first JSON message in April 2001 with Chip Morningstar",
+        "In December 2005, Yahoo! began offering some of its Web services in JSON.",
+        "JSON was first standardized in 2013, as ECMA-404"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "The vocabulary is tiny. Numbers, with no integer versus float split. Strings in double quotes. True and false. Arrays in square brackets. Objects in curly braces. And null.",
+      "data": {
+        "layers": [
+          {
+            "label": "Number",
+            "note": "no integer vs float split",
+            "cue": "Numbers"
+          },
+          {
+            "label": "String",
+            "note": "in double quotes",
+            "cue": "Strings"
+          },
+          {
+            "label": "true / false",
+            "note": "plus null for empty",
+            "cue": "True"
+          },
+          {
+            "label": "Array [ ]",
+            "note": "ordered list, any types",
+            "cue": "Arrays"
+          },
+          {
+            "label": "Object { }",
+            "note": "keys are strings",
+            "cue": "Objects"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The format makes no distinction between integer and floating-point.",
+        "Strings are delimited with double quotation marks",
+        "Arrays use square bracket notation with comma-separated elements."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "code_spotlight",
+      "narration": "Here's a person. Each name rides along as a string beside its value. Objects nest, like the address. Lists hold the children. Null marks no spouse.",
+      "data": {
+        "language": "json",
+        "filename": "person.json",
+        "code": "{\n  \"first_name\": \"John\",\n  \"is_alive\": true,\n  \"age\": 27,\n  \"address\": {\n    \"city\": \"New York\"\n  },\n  \"children\": [\"Catherine\", \"Thomas\"],\n  \"spouse\": null\n}",
+        "highlights": [
+          {
+            "startLine": 2,
+            "endLine": 4,
+            "cue": "name",
+            "note": "Key and value, side by side"
+          },
+          {
+            "startLine": 5,
+            "endLine": 7,
+            "cue": "address",
+            "note": "Objects nest inside objects"
+          },
+          {
+            "startLine": 8,
+            "endLine": 8,
+            "cue": "children",
+            "note": "An array of strings"
+          },
+          {
+            "startLine": 9,
+            "endLine": 9,
+            "cue": "null",
+            "note": "An explicit empty value"
+          }
+        ]
+      },
+      "source_quotes": [
+        "The following example shows a possible JSON representation describing a person.",
+        "a collection of name–value pairs where the names (also called keys) are strings"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "The spec is loose in spots. Duplicate keys are legal, but parsers handle them unpredictably. Is 42 the same as 42.0? Depends who's parsing. And comments were left out on purpose.",
+      "data": {
+        "top": {
+          "title": "Loose spots",
+          "badge": "bottleneck",
+          "points": [
+            "Duplicate keys in an object",
+            "Any number size or precision",
+            "Comments left out"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Play it safe",
+          "badge": "optimized",
+          "points": [
+            "Never repeat a key",
+            "Stay within binary64",
+            "Encode as UTF-8"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "The behavior of implementations processing objects with duplicate names is unpredictable.",
+        "some implementations may treat `42`, `42.0`, and `4.2E+1` as the same number, while others may not",
+        "Comments were intentionally excluded from JSON."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So JSON is readable and works everywhere. But every message spells out its field names. Next, a format that sends numbers instead.",
+      "data": {
+        "takeaway": "JSON trades bytes for readability: a few simple types, keys spelled out in every message, and any language can parse it.",
+        "next": "Part 2: Protocol Buffers drop the names"
+      },
+      "source_quotes": [
+        "JSON is a programming language-independent data format."
+      ]
+    }
+  ]
+}

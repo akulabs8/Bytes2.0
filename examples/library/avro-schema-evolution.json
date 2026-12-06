@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "title": "Avro: reading old data with a new schema",
+  "source": {
+    "label": "Apache Avro Specification",
+    "url": "https://avro.apache.org/docs/1.12.0/specification/"
+  },
+  "theme": {
+    "accent": "#34D399"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your app ships a new version, and someone added a field. But last year's records are still on disk. Can the new code read them? With Avro, it can.",
+      "data": {
+        "headline": "New code, old data, no breakage",
+        "kicker": "Avro schema evolution"
+      },
+      "source_quotes": [
+        "if the data was written with a different version of the software than it is read"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Avro's binary data holds no field names and no types. That keeps it small, but you can't read it blind. So every file stores the writer's schema in its header, right before the data blocks.",
+      "data": {
+        "components": [
+          {
+            "id": "writer",
+            "label": "Writer app",
+            "icon": "service",
+            "group": null
+          },
+          {
+            "id": "header",
+            "label": "Header",
+            "icon": "file",
+            "group": "Container file"
+          },
+          {
+            "id": "blocks",
+            "label": "Data blocks",
+            "icon": "storage",
+            "group": "Container file"
+          },
+          {
+            "id": "reader",
+            "label": "Reader app",
+            "icon": "service",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "writer",
+            "to": "header",
+            "label": "its schema",
+            "dashed": false
+          },
+          {
+            "from": "writer",
+            "to": "blocks",
+            "label": "bare values",
+            "dashed": false
+          },
+          {
+            "from": "header",
+            "to": "reader",
+            "label": "writer schema",
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "blocks"
+            ],
+            "cue": "names",
+            "caption": "No names or types inside"
+          },
+          {
+            "focus": [
+              "header"
+            ],
+            "cue": "header",
+            "caption": "Writer schema rides along"
+          },
+          {
+            "focus": [
+              "reader",
+              "blocks"
+            ],
+            "cue": "data",
+            "caption": "Reader can always parse it"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Binary encoded Avro data does not include type information or field names.",
+        "files or systems that store Avro data should always include the writer’s schema for that data"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "Now the reader brings its own schema, and Avro reconciles the two. Fields match by name, so order doesn't matter. Extra writer fields get skipped. A missing field takes the reader's default. No default? That's an error.",
+      "data": {
+        "layers": [
+          {
+            "label": "Match by name",
+            "note": "field order can differ",
+            "cue": "name"
+          },
+          {
+            "label": "Writer-only field",
+            "note": "value is ignored",
+            "cue": "Extra"
+          },
+          {
+            "label": "Reader-only field",
+            "note": "filled from its default",
+            "cue": "default"
+          },
+          {
+            "label": "No default",
+            "note": "resolution fails with error",
+            "cue": "error"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the ordering of fields may be different: fields are matched by name.",
+        "the writer’s value for that field is ignored",
+        "the reader should use the default value from its field"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "pipeline",
+      "narration": "Types can widen too. Data written as an int can be read as a long. A long can become a float, and a float a double. Strings and bytes convert both ways.",
+      "data": {
+        "stages": [
+          {
+            "label": "int",
+            "detail": "32-bit signed",
+            "icon": "cpu",
+            "cue": "int"
+          },
+          {
+            "label": "long",
+            "detail": "64-bit signed",
+            "icon": "cpu",
+            "cue": "long"
+          },
+          {
+            "label": "float",
+            "detail": "single precision",
+            "icon": "chart",
+            "cue": "float"
+          },
+          {
+            "label": "double",
+            "detail": "double precision",
+            "icon": "chart",
+            "cue": "double"
+          },
+          {
+            "label": "string <-> bytes",
+            "detail": "promotable either way",
+            "icon": "code",
+            "cue": "Strings"
+          }
+        ]
+      },
+      "source_quotes": [
+        "int is promotable to long, float, or double",
+        "float is promotable to double",
+        "bytes is promotable to string"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "takeaway_card",
+      "narration": "So keep the writer's schema with the data, give new fields defaults, and old records stay readable after every release.",
+      "data": {
+        "takeaway": "Avro ships the writer's schema with the data and resolves it against yours: fields match by name, and defaults fill the gaps.",
+        "next": null
+      },
+      "source_quotes": [
+        "can always parse that data because the original schema must be provided along with the data"
+      ]
+    }
+  ]
+}
