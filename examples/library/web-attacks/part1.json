@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "title": "SQL injection: when input becomes code",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/SQL_injection"
+  },
+  "theme": {
+    "accent": "#F87171"
+  },
+  "series": {
+    "id": "web-attacks",
+    "title": "How Web Apps Get Attacked",
+    "total": 3,
+    "part": 1
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "What if a login box could rewrite your database query? That's SQL injection, number two on MITRE's 2025 list of dangerous weaknesses.",
+      "data": {
+        "headline": "When a text box rewrites your query",
+        "kicker": "SQL injection"
+      },
+      "source_quotes": [
+        "SQL injection rose one place to second, behind cross-site scripting."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "code_spotlight",
+      "narration": "Here's the classic bug. The app glues the username into the query string. Type a quote, then OR one equals one, and your data becomes command. That's always true, so you match every user.",
+      "data": {
+        "language": "sql",
+        "filename": null,
+        "code": "var statement =\n  \"SELECT * FROM users \" +\n  \"WHERE name = '\" +\n  userName + \"'\";\n\n-- userName: ' OR '1'='1\nSELECT * FROM users\nWHERE name = '' OR '1'='1';",
+        "highlights": [
+          {
+            "startLine": 1,
+            "endLine": 4,
+            "cue": "glues",
+            "note": "Input concatenated into SQL"
+          },
+          {
+            "startLine": 6,
+            "endLine": 6,
+            "cue": "quote",
+            "note": "A quote closes the string"
+          },
+          {
+            "startLine": 7,
+            "endLine": 8,
+            "cue": "true",
+            "note": "Always true: every row"
+          }
+        ]
+      },
+      "source_quotes": [
+        "allows the input to exit a data context and enter a command context",
+        "the evaluation of '1'='1' is always true"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "Rare? No. OWASP found injection flaws in 94 percent of the apps it tested in 2021. And in 2024, CISA and the FBI still issued an alert about it.",
+      "data": {
+        "value": "94%",
+        "label": "of analyzed apps had injection flaws (2021)",
+        "bars": []
+      },
+      "source_quotes": [
+        "detected in 94% of analyzed applications",
+        "published a joint Secure by Design alert on eliminating SQL injection vulnerabilities"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "The fix: parameterized queries. The SQL goes as a fixed template with placeholders. Then each value travels separately, typed, so it can't reshape the query. A sneaky quote is just odd input.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "app",
+            "label": "App",
+            "kind": "client"
+          },
+          {
+            "id": "tpl",
+            "label": "SQL template",
+            "kind": "service"
+          },
+          {
+            "id": "val",
+            "label": "Bound value",
+            "kind": "key"
+          },
+          {
+            "id": "db",
+            "label": "Database",
+            "kind": "database"
+          }
+        ],
+        "edges": [
+          {
+            "from": "app",
+            "to": "tpl",
+            "label": "code"
+          },
+          {
+            "from": "app",
+            "to": "val",
+            "label": "data"
+          },
+          {
+            "from": "tpl",
+            "to": "db",
+            "label": null
+          },
+          {
+            "from": "val",
+            "to": "db",
+            "label": null
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "app",
+              "tpl",
+              "db"
+            ],
+            "cue": "template",
+            "label": "WHERE name = ?"
+          },
+          {
+            "path": [
+              "app",
+              "val",
+              "db"
+            ],
+            "cue": "value",
+            "label": "value"
+          }
+        ]
+      },
+      "source_quotes": [
+        "These placeholders store only values of a defined type, preventing input from altering the query structure.",
+        "SQL injection attempts are processed as unexpected input rather than executable code."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Then add layers. Allow-list validation accepts only input you've defined. Least privilege keeps the app's account away from admin rights. Escaping strings? OWASP calls it frail.",
+      "data": {
+        "layers": [
+          {
+            "label": "Allow-list checks",
+            "note": "accept only defined input",
+            "cue": "validation"
+          },
+          {
+            "label": "Least privilege",
+            "note": "app account is never admin",
+            "cue": "privilege"
+          },
+          {
+            "label": "String escaping",
+            "note": "frail, never the main defense",
+            "cue": "escaping"
+          }
+        ]
+      },
+      "source_quotes": [
+        "allow-lists specify valid input and reject everything else",
+        "application accounts should never have administrative access",
+        "frail compared to other defenses"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Keep input as data, never as SQL. Next: injected code running in your users' browsers.",
+      "data": {
+        "takeaway": "Never glue user input into SQL; bind it as parameters so data can't turn into code.",
+        "next": "Part 2: scripts injected into web pages"
+      },
+      "source_quotes": [
+        "With parametrized queries, SQL code remains separate from user input"
+      ]
+    }
+  ]
+}

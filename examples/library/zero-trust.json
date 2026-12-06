@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "title": "Zero trust: no free pass on the inside",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Zero_trust_architecture"
+  },
+  "theme": {
+    "accent": "#F87171"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Plugging into the office network used to make you trusted. Zero trust says nobody gets a free pass, not even yesterday's verified laptop.",
+      "data": {
+        "headline": "Being inside the network proves nothing",
+        "kicker": "Zero trust"
+      },
+      "source_quotes": [
+        "even if they were previously verified"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "The old model trusted anything inside the perimeter, or on the VPN. Zero trust checks user and device identity, wherever they're connecting from.",
+      "data": {
+        "top": {
+          "title": "Perimeter model",
+          "badge": "bottleneck",
+          "points": [
+            "Inside the LAN is trusted",
+            "VPN equals trusted"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Zero trust",
+          "badge": "optimized",
+          "points": [
+            "Verify user and device",
+            "Location earns nothing",
+            "Least privilege access"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "trusting users and devices within a notional \"corporate perimeter\" or via a VPN connection",
+        "checking the identity and integrity of users and devices without respect to location"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "pipeline",
+      "narration": "What happens on each request? Verify who's asking. Check the device is compliant. Apply policy, weighing the data, the user and the environment. Then grant only what's explicitly allowed.",
+      "data": {
+        "stages": [
+          {
+            "label": "Verify identity",
+            "detail": "who is asking",
+            "icon": "user",
+            "cue": "verify"
+          },
+          {
+            "label": "Check device",
+            "detail": "compliant before any access",
+            "icon": "phone",
+            "cue": "device"
+          },
+          {
+            "label": "Apply policy",
+            "detail": "data, user, environment",
+            "icon": "shield",
+            "cue": "policy"
+          },
+          {
+            "label": "Least privilege",
+            "detail": "only explicitly authorized resources",
+            "icon": "lock",
+            "cue": "grant"
+          }
+        ]
+      },
+      "source_quotes": [
+        "establishing identity verification, validating device compliance prior to granting access, and ensuring least privilege access to only explicitly-authorized resources",
+        "based on the attributes of the data, who the user is, and the type of environment"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "timeline",
+      "narration": "It's older than you'd think. A 1994 thesis coined the term. A Forrester analyst picked it up in 2010. And in 2021, a US executive order told federal agencies to adopt it.",
+      "data": {
+        "events": [
+          {
+            "time": "1994",
+            "label": "Term coined in a PhD thesis",
+            "cue": "1994"
+          },
+          {
+            "time": "2010",
+            "label": "Forrester applies it to companies",
+            "cue": "2010"
+          },
+          {
+            "time": "May 2021",
+            "label": "US agencies told to adopt",
+            "cue": "2021"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the term \"zero trust\" was coined by Stephen Paul Marsh in his doctoral thesis",
+        "the term Zero Trust model was used by analyst John Kindervag of Forrester Research",
+        "Executive Order 14028 (May 2021) directed federal agencies to adopt zero trust architectures"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Rolling it out? A 2025 ETSI spec gives five steps. Define what you protect, map the transaction flows, build the architecture, write policy, monitor. Then repeat, for the surface's lifetime.",
+      "data": {
+        "layers": [
+          {
+            "label": "Protected surface",
+            "note": "define what matters",
+            "cue": "define"
+          },
+          {
+            "label": "Transaction flows",
+            "note": "map how traffic moves",
+            "cue": "map"
+          },
+          {
+            "label": "Build the ZTA",
+            "note": "architecture around the surface",
+            "cue": "build"
+          },
+          {
+            "label": "Zero trust policy",
+            "note": "who gets what, when",
+            "cue": "policy"
+          },
+          {
+            "label": "Monitor, maintain",
+            "note": "then repeat the cycle",
+            "cue": "monitor"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Step 1 - Define the protected surface;",
+        "Step 2 - Map the transaction flows;",
+        "This entire process is repeated throughout the lifetime of a protected surface"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Bottom line: location earns you nothing. Every request proves who's asking and gets the least access that works.",
+      "data": {
+        "takeaway": "Zero trust drops the trusted inside: every request is verified, and gets only the access it needs.",
+        "next": null
+      },
+      "source_quotes": [
+        "every request to access the data needs to be authenticated dynamically"
+      ]
+    }
+  ]
+}

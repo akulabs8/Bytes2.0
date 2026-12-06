@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "title": "CSRF: requests you never meant to send",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cross-site_request_forgery"
+  },
+  "theme": {
+    "accent": "#F87171"
+  },
+  "series": {
+    "id": "web-attacks",
+    "title": "How Web Apps Get Attacked",
+    "total": 3,
+    "part": 3
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part three. XSS abuses your trust in a site. Request forgery flips it: it abuses the site's trust in your browser.",
+      "data": {
+        "part": 3,
+        "total": 3,
+        "series_title": "How Web Apps Get Attacked",
+        "heading": "Requests you never meant to send",
+        "recap": [
+          "Injected scripts run as the site",
+          "Escape output for its context"
+        ]
+      },
+      "source_quotes": [
+        "CSRF exploits the trust that a site has in a user's browser"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "You're logged in to a site. Then you open an email with a hidden image pointing there. Your browser fetches it, cookies attached. The server sees a real session and does the action.",
+      "data": {
+        "actors": [
+          {
+            "id": "e",
+            "label": "Evil email",
+            "icon": "alert"
+          },
+          {
+            "id": "b",
+            "label": "Your browser",
+            "icon": "browser"
+          },
+          {
+            "id": "s",
+            "label": "Target site",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "e",
+            "to": "b",
+            "label": "hidden image tag",
+            "cue": "image",
+            "dashed": false
+          },
+          {
+            "from": "b",
+            "to": "s",
+            "label": "request + cookies",
+            "cue": "cookies",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "b",
+            "label": "action done",
+            "cue": "action",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "embedded within an html image tag on an email sent to the victim",
+        "will automatically and invisibly include any cookies",
+        "The web server will not be able to identify the forgery"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "timeline",
+      "narration": "It's not new. Token flaws were known by 2001. In 2006, Netflix could be tricked into changing your shipping address. In 2008, YouTube let attackers do nearly anything users could.",
+      "data": {
+        "events": [
+          {
+            "time": "2001",
+            "label": "CSRF token flaws already known",
+            "cue": "2001"
+          },
+          {
+            "time": "2006",
+            "label": "Netflix: shipping address changed",
+            "cue": "2006"
+          },
+          {
+            "time": "2008",
+            "label": "YouTube: nearly any user action",
+            "cue": "2008"
+          }
+        ]
+      },
+      "source_quotes": [
+        "CSRF Token vulnerabilities have been known and in some cases exploited since 2001",
+        "changing the shipping address on the account",
+        "allowed any attacker to perform nearly all actions of any user"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "The classic defense: a synchronizer token. The server embeds a secret, unpredictable value in each form, then checks it on submit. An attacker can't know it, so the forgery fails.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "srv",
+            "label": "Server",
+            "kind": "server"
+          },
+          {
+            "id": "form",
+            "label": "Form + token",
+            "kind": "key"
+          },
+          {
+            "id": "sub",
+            "label": "Submit",
+            "kind": "client"
+          },
+          {
+            "id": "chk",
+            "label": "Token check",
+            "kind": "service"
+          }
+        ],
+        "edges": [
+          {
+            "from": "srv",
+            "to": "form",
+            "label": "embed"
+          },
+          {
+            "from": "form",
+            "to": "sub",
+            "label": null
+          },
+          {
+            "from": "sub",
+            "to": "chk",
+            "label": "verify"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "srv",
+              "form"
+            ],
+            "cue": "embeds",
+            "label": "token"
+          },
+          {
+            "path": [
+              "form",
+              "sub",
+              "chk"
+            ],
+            "cue": "checks",
+            "label": "token"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a secret and unique value for each request, is embedded by the web application in all HTML forms and verified on the server side",
+        "The attacker is thus unable to place a correct token in their requests"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "JavaScript apps can copy a cookie's token into a custom header instead. SameSite cookies skip cross-site requests entirely. But one XSS hole beats nearly all of this.",
+      "data": {
+        "layers": [
+          {
+            "label": "Cookie-to-header",
+            "note": "script copies token into header",
+            "cue": "header"
+          },
+          {
+            "label": "SameSite cookies",
+            "note": "not sent cross-site",
+            "cue": "SameSite"
+          },
+          {
+            "label": "XSS breaks it all",
+            "note": "bypasses almost every defense",
+            "cue": "XSS"
+          }
+        ]
+      },
+      "source_quotes": [
+        "copies it into a custom HTTP header sent with each transactional request",
+        "then the cookie will only be sent on same-site requests, making CSRF ineffective",
+        "allow attackers to bypass essentially all CSRF preventions"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Your browser sends cookies no matter who asked. So make every state-changing request prove it's yours.",
+      "data": {
+        "takeaway": "Cookies ride along automatically, so every state-changing request needs a secret token or SameSite cookies.",
+        "next": null
+      },
+      "source_quotes": [
+        "Most CSRF prevention techniques work by embedding additional authentication data into requests"
+      ]
+    }
+  ]
+}

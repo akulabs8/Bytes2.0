@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "title": "CORS: why the browser blocked your API call",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cross-origin_resource_sharing"
+  },
+  "theme": {
+    "accent": "#F87171"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Your page calls an API on another domain, and the browser refuses. Not a bug. So what's CORS negotiating?",
+      "data": {
+        "headline": "Why the browser blocked your API call",
+        "kicker": "CORS"
+      },
+      "source_quotes": [
+        "notably Ajax requests, are forbidden by default by the same-origin security policy"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "layer_stack",
+      "narration": "It starts with the same-origin policy. An origin is scheme, host and port. Change one, say https for http, or port 81, and it's a new origin. Scripts can't read responses across it.",
+      "data": {
+        "layers": [
+          {
+            "label": "Scheme",
+            "note": "http and https differ",
+            "cue": "scheme"
+          },
+          {
+            "label": "Host",
+            "note": "exact match required",
+            "cue": "host"
+          },
+          {
+            "label": "Port",
+            "note": "81 is not 80",
+            "cue": "port"
+          }
+        ]
+      },
+      "source_quotes": [
+        "An origin is defined as a combination of URI scheme, host name, and port number.",
+        "deny read access to responses from across origins"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "flow_diagram",
+      "narration": "CORS lets the server opt in. Your browser adds an Origin header naming the page's site. If the reply carries a matching Allow-Origin header, the script gets the data.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "page",
+            "label": "Web page",
+            "kind": "client"
+          },
+          {
+            "id": "br",
+            "label": "Browser",
+            "kind": "service"
+          },
+          {
+            "id": "api",
+            "label": "API server",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "page",
+            "to": "br",
+            "label": "fetch"
+          },
+          {
+            "from": "br",
+            "to": "api",
+            "label": "GET"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "page",
+              "br",
+              "api"
+            ],
+            "cue": "Origin",
+            "label": "Origin"
+          },
+          {
+            "path": [
+              "api",
+              "br",
+              "page"
+            ],
+            "cue": "matching",
+            "label": "Allow-Origin"
+          }
+        ]
+      },
+      "source_quotes": [
+        "indicating the requests from the origin are allowed",
+        "the Access-Control-Allow-Origin header is being set by the external web service"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "Riskier requests, like a PUT, get a preflight. The browser first sends OPTIONS, asking which methods are allowed. Only if the server approves does it send the real request.",
+      "data": {
+        "actors": [
+          {
+            "id": "b",
+            "label": "Browser",
+            "icon": "browser"
+          },
+          {
+            "id": "s",
+            "label": "API server",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "b",
+            "to": "s",
+            "label": "OPTIONS (PUT?)",
+            "cue": "OPTIONS",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "b",
+            "label": "Allow-Methods: PUT",
+            "cue": "approves",
+            "dashed": true
+          },
+          {
+            "from": "b",
+            "to": "s",
+            "label": "actual PUT",
+            "cue": "real",
+            "dashed": false
+          }
+        ]
+      },
+      "source_quotes": [
+        "soliciting supported methods from the server with an HTTP OPTIONS request method",
+        "the browser will not make the actual request"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "A star wildcard suits public things like web fonts, and sends no cookies. Allow credentials, and third parties may act as your users. And reads are blocked, not writes, so keep CSRF defenses.",
+      "data": {
+        "top": {
+          "title": "Wildcard *",
+          "badge": "neutral",
+          "points": [
+            "Fine for public fonts",
+            "No cookies sent"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Allow-Credentials",
+          "badge": "bottleneck",
+          "points": [
+            "Third parties act as users",
+            "Writes still go through"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "does not allow requests to supply credentials",
+        "third-party sites may be able to carry out privileged actions and retrieve sensitive information",
+        "The policy does not deny writes."
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "CORS isn't a wall, it's a permission slip. The server names who may read; the browser enforces it.",
+      "data": {
+        "takeaway": "The same-origin policy blocks cross-origin reads; CORS is how a server tells browsers which origins may read anyway.",
+        "next": null
+      },
+      "source_quotes": [
+        "It allows servers to use a header to explicitly list origins that may request a file"
+      ]
+    }
+  ]
+}

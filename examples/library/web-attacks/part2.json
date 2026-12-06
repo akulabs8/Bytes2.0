@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "title": "Cross-site scripting: escape what you echo",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Cross-site_scripting"
+  },
+  "theme": {
+    "accent": "#F87171"
+  },
+  "series": {
+    "id": "web-attacks",
+    "title": "How Web Apps Get Attacked",
+    "total": 3,
+    "part": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Last time, input became database commands. Cross-site scripting does that in the browser, and the victim's another user.",
+      "data": {
+        "part": 2,
+        "total": 3,
+        "series_title": "How Web Apps Get Attacked",
+        "heading": "When your page runs their script",
+        "recap": [
+          "Glued-in input becomes SQL",
+          "Bind values as parameters"
+        ]
+      },
+      "source_quotes": [
+        "XSS attacks enable attackers to inject client-side scripts into web pages viewed by other users."
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "sequence",
+      "narration": "Picture a dating site. Mallory hides a script in her profile, and the site saves it. When Bob visits, his browser runs it and sends his real name and email to Mallory.",
+      "data": {
+        "actors": [
+          {
+            "id": "m",
+            "label": "Mallory",
+            "icon": "user"
+          },
+          {
+            "id": "s",
+            "label": "Site",
+            "icon": "server"
+          },
+          {
+            "id": "b",
+            "label": "Bob",
+            "icon": "browser"
+          }
+        ],
+        "messages": [
+          {
+            "from": "m",
+            "to": "s",
+            "label": "profile + script",
+            "cue": "saves",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "b",
+            "label": "page with script",
+            "cue": "visits",
+            "dashed": false
+          },
+          {
+            "from": "b",
+            "to": "m",
+            "label": "name and email",
+            "cue": "sends",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "the text at the end of her answer is her script to steal names and emails",
+        "Her script is run automatically by the browser"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "That's stored XSS, the nastier kind: everyone who views the page gets hit. Reflected XSS bounces input from a link straight back. And DOM-based XSS never reaches the server.",
+      "data": {
+        "layers": [
+          {
+            "label": "Stored",
+            "note": "saved, then served to everyone",
+            "cue": "stored"
+          },
+          {
+            "label": "Reflected",
+            "note": "echoed back from a link",
+            "cue": "reflected"
+          },
+          {
+            "label": "DOM-based",
+            "note": "happens fully in the browser",
+            "cue": "DOM"
+          }
+        ]
+      },
+      "source_quotes": [
+        "without the need to individually target victims",
+        "is used immediately by server-side scripts to parse and display a page of results for that user",
+        "In a DOM-based XSS attack, the malicious data does not touch the web server."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "How common? In 2007, some researchers estimated up to 68 percent of websites were likely exposed. And on MITRE's 2025 list, it's still number one.",
+      "data": {
+        "value": "68%",
+        "label": "of websites likely open to XSS (2007 estimate)",
+        "bars": []
+      },
+      "source_quotes": [
+        "as many as 68% of websites are likely open to XSS attacks",
+        "cross-site scripting kept first place"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "pipeline",
+      "narration": "The core defense: escape output, matched to where the string lands, HTML, JavaScript, CSS or URL. Allowing rich HTML? Sanitize it. And HttpOnly cookies keep session cookies from scripts, which helps partly.",
+      "data": {
+        "stages": [
+          {
+            "label": "Escape output",
+            "detail": "encoding matched to context",
+            "icon": "code",
+            "cue": "escape"
+          },
+          {
+            "label": "Sanitize HTML",
+            "detail": "when users may post markup",
+            "icon": "shield",
+            "cue": "Sanitize"
+          },
+          {
+            "label": "HttpOnly cookies",
+            "detail": "scripts can't read them",
+            "icon": "lock",
+            "cue": "HttpOnly"
+          }
+        ]
+      },
+      "source_quotes": [
+        "HTML entity encoding, JavaScript escaping, CSS escaping, and URL (or percent) encoding",
+        "untrusted HTML input must be run through an HTML sanitization engine",
+        "allows a web server to set a cookie that is unavailable to client-side scripts"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Escape every untrusted string for its context. Next: forged requests riding your cookies.",
+      "data": {
+        "takeaway": "Treat user strings as text: escape them for where they land, and sanitize any HTML you allow.",
+        "next": "Part 3: forged requests riding your cookies"
+      },
+      "source_quotes": [
+        "Most web applications that do not need to accept rich data can use escaping to largely eliminate the risk of XSS attacks"
+      ]
+    }
+  ]
+}

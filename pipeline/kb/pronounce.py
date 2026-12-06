@@ -197,6 +197,12 @@ PRONUNCIATIONS: dict[str, str] = {
     "btrfs": "butter F S",
     "nvme": "N V M E",
     "sigbus": "sig bus",
+    "xss": "X S S",
+    "owasp": "oh wasp",
+    "cisa": "sis uh",
+    "httponly": "H T T P only",
+    "samesite": "same site",
+    "cors": "cores",
 }
 
 _BIG_O = re.compile(r"\bO\(([^)]+)\)")
