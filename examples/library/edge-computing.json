@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "title": "Edge computing: compute near the data",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Edge_computing"
+  },
+  "theme": {
+    "accent": "#60A5FA"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Send every request to a faraway data center, and distance costs you latency. What if the computing happened right next to you?",
+      "data": {
+        "headline": "Move the computer closer to you",
+        "kicker": "Edge computing"
+      },
+      "source_quotes": [
+        "brings computation and data storage closer to the sources of data"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "flow_diagram",
+      "narration": "Take voice recognition. Rather than shipping raw audio to a distant cloud, recognize the speech locally. Then only the text goes up, not the recording. Huge bandwidth savings.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "d",
+            "label": "Your device",
+            "kind": "client"
+          },
+          {
+            "id": "e",
+            "label": "Edge",
+            "kind": "server"
+          },
+          {
+            "id": "c",
+            "label": "Cloud",
+            "kind": "database"
+          }
+        ],
+        "edges": [
+          {
+            "from": "d",
+            "to": "e",
+            "label": "audio"
+          },
+          {
+            "from": "e",
+            "to": "c",
+            "label": "text only"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "d",
+              "e"
+            ],
+            "cue": "locally",
+            "label": "audio"
+          },
+          {
+            "path": [
+              "e",
+              "c"
+            ],
+            "cue": "text",
+            "label": "text"
+          }
+        ]
+      },
+      "source_quotes": [
+        "If the recognition is performed locally, it is possible to send the recognized text to the cloud rather than audio recordings"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "stat",
+      "narration": "And data is drifting outward. Gartner put enterprise data created and processed outside central data centers at about 10%, and predicted 75% by 2025.",
+      "data": {
+        "value": "75%",
+        "label": "of enterprise data processed outside, by 2025",
+        "bars": [
+          {
+            "label": "Before",
+            "value": 10,
+            "display": "10%"
+          },
+          {
+            "label": "2025 forecast",
+            "value": 75,
+            "display": "75%"
+          }
+        ]
+      },
+      "source_quotes": [
+        "around 10 percent of enterprise-generated data is created and processed outside a traditional centralized data center or cloud",
+        "By 2025, the firm predicts that this figure will reach 75 percent."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "timeline",
+      "narration": "In 1997, researchers offloaded speech recognition from a weak mobile device to a nearby server. By 2002, Akamai called its programmable network edge computing. Then cloud voice assistants hit latency from sheer distance.",
+      "data": {
+        "events": [
+          {
+            "time": "1997",
+            "label": "Speech offloaded to nearby server",
+            "cue": "offloaded"
+          },
+          {
+            "time": "2002",
+            "label": "Akamai adopts the term",
+            "cue": "Akamai"
+          },
+          {
+            "time": "Mid-2000s",
+            "label": "Cloud assistants hit latency",
+            "cue": "latency"
+          }
+        ]
+      },
+      "source_quotes": [
+        "speech recognition could be implemented with acceptable performance on a resource-limited mobile device by offloading computation to a nearby server",
+        "began using the term \"edge computing\" to describe its approach",
+        "introduced latency issues because of the considerable physical distance between mobile devices and cloud data centers"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "split_comparison",
+      "narration": "The wins? Lower latency, less traffic, and a voice assistant that still works when the internet drops. The costs? Security is harder on small, scattered devices. And offloading everything can backfire.",
+      "data": {
+        "top": {
+          "title": "Wins",
+          "badge": "optimized",
+          "points": [
+            "Lower latency",
+            "Less bandwidth",
+            "Works through outages"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Costs",
+          "badge": "bottleneck",
+          "points": [
+            "Constrained devices limit security",
+            "Transfers can slow offloading"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "may continue to provide service to local users even during cloud service or internet outages",
+        "Edge nodes may also be resource-constrained devices, limiting the choice in terms of security methods.",
+        "offloading every task may result in slower performance due to transfer times between devices and nodes"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So push work toward where data is born, but not all of it. Measure your workload, then decide what to offload.",
+      "data": {
+        "takeaway": "Edge computing runs work near the data to cut latency and bandwidth, but choose what to offload by workload.",
+        "next": null
+      },
+      "source_quotes": [
+        "an optimal configuration can be determined depending on the workload"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "title": "Autoscaling: just enough servers, all day",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Autoscaling"
+  },
+  "theme": {
+    "accent": "#60A5FA"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Traffic swings all day, and idle servers still cost money. So how many should you run right now? Let the load decide.",
+      "data": {
+        "headline": "How many servers do you need now?",
+        "kicker": "Autoscaling"
+      },
+      "source_quotes": [
+        "servers are a limited resource that cost money to run even while idle"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "In AWS terms, instances sit in a group with a minimum, maximum and desired capacity. When a metric crosses a threshold, a policy changes the desired count, and the group launches or removes instances.",
+      "data": {
+        "components": [
+          {
+            "id": "m",
+            "label": "CPU metric",
+            "icon": "chart",
+            "group": null
+          },
+          {
+            "id": "p",
+            "label": "Scaling policy",
+            "icon": "tool",
+            "group": null
+          },
+          {
+            "id": "i1",
+            "label": "Instance",
+            "icon": "server",
+            "group": "Autoscaling group"
+          },
+          {
+            "id": "i2",
+            "label": "Instance",
+            "icon": "server",
+            "group": "Autoscaling group"
+          }
+        ],
+        "links": [
+          {
+            "from": "m",
+            "to": "p",
+            "label": "threshold",
+            "dashed": false
+          },
+          {
+            "from": "p",
+            "to": "i1",
+            "label": "desired count",
+            "dashed": false
+          },
+          {
+            "from": "p",
+            "to": "i2",
+            "label": null,
+            "dashed": true
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "i1",
+              "i2"
+            ],
+            "cue": "group",
+            "caption": "Min, max, desired capacity"
+          },
+          {
+            "focus": [
+              "m"
+            ],
+            "cue": "metric",
+            "caption": "Metric crosses a threshold"
+          },
+          {
+            "focus": [
+              "p"
+            ],
+            "cue": "policy",
+            "caption": "Policy sets desired count"
+          },
+          {
+            "focus": [
+              "i1",
+              "i2"
+            ],
+            "cue": "launches",
+            "caption": "Launch or terminate"
+          }
+        ]
+      },
+      "source_quotes": [
+        "If the size is less than the desired size, the autoscaling group will try to launch (provision and attach) new instances.",
+        "in response to metrics crossing specific thresholds"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Why not a fixed schedule? Say servers sleep every midnight. Then a viral story breaks one night, and you're down. Autoscaling tracks actual usage, so surprise spikes hurt less.",
+      "data": {
+        "top": {
+          "title": "Fixed schedule",
+          "badge": "bottleneck",
+          "points": [
+            "Sleeps servers at midnight",
+            "Viral night means downtime"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Autoscaling",
+          "badge": "optimized",
+          "points": [
+            "Follows actual usage",
+            "Absorbs surprise spikes"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "this might result in downtime on a night where people happen to use the Internet more",
+        "Autoscaling, on the other hand, can handle unexpected traffic spikes better."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "stat",
+      "narration": "It saves energy too. In 2014, a Facebook engineer reported energy use down 27% in quiet midnight hours, and 10 to 15% over a full day.",
+      "data": {
+        "value": "27%",
+        "label": "less energy in Facebook's low-traffic hours",
+        "bars": [
+          {
+            "label": "Midnight",
+            "value": 27,
+            "display": "27%"
+          },
+          {
+            "label": "Whole day",
+            "value": 12.5,
+            "display": "10-15%"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a 27% decline in energy use for low traffic hours (around midnight)",
+        "a 10-15% decline in energy use over the typical 24-hour cycle"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Default scaling is reactive: it waits for metrics, which can be too slow. Scheduled scaling adjusts capacity at set times. Predictive scaling forecasts from history, readying capacity before big spikes.",
+      "data": {
+        "layers": [
+          {
+            "label": "Reactive",
+            "note": "responds to live metrics",
+            "cue": "reactive"
+          },
+          {
+            "label": "Scheduled",
+            "note": "changes capacity at set times",
+            "cue": "scheduled"
+          },
+          {
+            "label": "Predictive",
+            "note": "forecasts demand from history",
+            "cue": "predictive"
+          }
+        ]
+      },
+      "source_quotes": [
+        "scaling only happens in response to real-time changes in metrics",
+        "changes are made to the minimum size, maximum size, or desired capacity of the autoscaling group at specific times of day",
+        "Identifying huge spikes in demand in the near future and getting capacity ready a little in advance"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "Netflix's lesson? Scale up aggressively, and scale down late and carefully. Let the load, not a guess, set your server count.",
+      "data": {
+        "takeaway": "Autoscaling ties your server count to real load: scale up fast when traffic spikes, and scale down slowly.",
+        "next": null
+      },
+      "source_quotes": [
+        "aggressive scaling up and delayed and cautious scaling down served their goals of uptime and responsiveness best"
+      ]
+    }
+  ]
+}

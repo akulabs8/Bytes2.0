@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "title": "Containers: isolation without a guest OS",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/OS-level_virtualization"
+  },
+  "theme": {
+    "accent": "#60A5FA"
+  },
+  "series": {
+    "id": "virtualization",
+    "title": "Machines Inside Machines",
+    "part": 2,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "series_card",
+      "narration": "Part two. Last time, each guest got a whole virtual machine. But if your apps share a kernel, why boot an extra OS?",
+      "data": {
+        "part": 2,
+        "total": 2,
+        "series_title": "Machines Inside Machines",
+        "heading": "Containers share one kernel",
+        "recap": [
+          "A hypervisor runs whole guest machines",
+          "Type 1 bare metal, Type 2 hosted"
+        ]
+      },
+      "source_quotes": []
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "Here, one kernel hosts many isolated user spaces: containers, zones, jails. A program inside thinks it has a whole computer, but sees only its container's contents and assigned devices.",
+      "data": {
+        "components": [
+          {
+            "id": "c1",
+            "label": "Container A",
+            "icon": "container",
+            "group": "User spaces"
+          },
+          {
+            "id": "c2",
+            "label": "Container B",
+            "icon": "container",
+            "group": "User spaces"
+          },
+          {
+            "id": "k",
+            "label": "Shared kernel",
+            "icon": "cpu",
+            "group": null
+          },
+          {
+            "id": "hw",
+            "label": "Hardware",
+            "icon": "server",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "c1",
+            "to": "k",
+            "label": "syscalls",
+            "dashed": false
+          },
+          {
+            "from": "c2",
+            "to": "k",
+            "label": "syscalls",
+            "dashed": false
+          },
+          {
+            "from": "k",
+            "to": "hw",
+            "label": null,
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "k"
+            ],
+            "cue": "kernel",
+            "caption": "One kernel for everyone"
+          },
+          {
+            "focus": [
+              "c1",
+              "c2"
+            ],
+            "cue": "containers",
+            "caption": "Isolated user spaces"
+          },
+          {
+            "focus": [
+              "c1"
+            ],
+            "cue": "sees",
+            "caption": "Sees only its own contents"
+          }
+        ]
+      },
+      "source_quotes": [
+        "the kernel allows the existence of multiple isolated user space instances",
+        "Programs running inside a container can only see the container's contents and devices assigned to the container."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "What's it made of? chroot changes the root folder a process sees. On Linux, namespaces isolate, and cgroups manage resources, so one busy container can't drag down its neighbors.",
+      "data": {
+        "layers": [
+          {
+            "label": "chroot",
+            "note": "a different apparent root folder",
+            "cue": "chroot"
+          },
+          {
+            "label": "Namespaces",
+            "note": "isolate what each container sees",
+            "cue": "namespaces"
+          },
+          {
+            "label": "cgroups",
+            "note": "limit each container's resources",
+            "cue": "cgroups"
+          }
+        ]
+      },
+      "source_quotes": [
+        "changes the apparent root folder for the current running process and its children",
+        "notably Linux namespaces and cgroups",
+        "resource-management features to limit the impact of one container's activities on other containers"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "split_comparison",
+      "narration": "Versus a hypervisor, it's lighter: ordinary system calls, no emulation, no middle VM. The catch? Everyone shares the host's kernel. Different Linux distros, fine. Windows on Linux, no.",
+      "data": {
+        "top": {
+          "title": "Containers",
+          "badge": "optimized",
+          "points": [
+            "Normal system calls",
+            "No emulation layer",
+            "No special hardware needed"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "The catch",
+          "badge": "bottleneck",
+          "points": [
+            "Must share host kernel",
+            "No Windows on Linux"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "use the operating system's normal system call interface and do not need to be subjected to emulation",
+        "cannot host a guest operating system different from the host one, or a different guest kernel",
+        "with Linux, different distributions are fine, but other operating systems such as Windows cannot be hosted"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "flow_diagram",
+      "narration": "Some runtimes even live-migrate. When a node gets crowded, a container moves to a quieter one, and the cluster rebalances.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Busy node",
+            "kind": "server"
+          },
+          {
+            "id": "c",
+            "label": "Container",
+            "kind": "service"
+          },
+          {
+            "id": "b",
+            "label": "Quiet node",
+            "kind": "server"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "c",
+            "label": "checkpoint"
+          },
+          {
+            "from": "c",
+            "to": "b",
+            "label": "resume"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "a",
+              "c"
+            ],
+            "cue": "crowded",
+            "label": "migrate"
+          },
+          {
+            "path": [
+              "c",
+              "b"
+            ],
+            "cue": "quieter",
+            "label": "resume"
+          }
+        ]
+      },
+      "source_quotes": [
+        "capable of live migration can also be used for dynamic load balancing of containers between nodes in a cluster"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So VMs fake the hardware, while containers carve up one OS. Lighter, as long as one kernel suits everyone.",
+      "data": {
+        "takeaway": "Containers isolate apps inside one shared kernel: less overhead than a VM, but every guest runs the host's kernel.",
+        "next": null
+      },
+      "source_quotes": [
+        "usually imposes less overhead than full virtualization"
+      ]
+    }
+  ]
+}

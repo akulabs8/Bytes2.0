@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "title": "Hypervisors: many operating systems on one machine",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hypervisor"
+  },
+  "theme": {
+    "accent": "#60A5FA"
+  },
+  "series": {
+    "id": "virtualization",
+    "title": "Machines Inside Machines",
+    "part": 1,
+    "total": 2
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Linux, Windows and macOS, running at once on one x86 box. So who keeps them from stepping on each other?",
+      "data": {
+        "headline": "One server, many operating systems",
+        "kicker": "Hypervisors"
+      },
+      "source_quotes": [
+        "Linux, Windows, and macOS instances can all run on a single physical x86 machine"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "architecture",
+      "narration": "The physical box is the host. Each virtual machine is a guest with its own OS. The hypervisor sits between, handing each guest a virtual platform. Yet guests run most instructions right on the real hardware.",
+      "data": {
+        "components": [
+          {
+            "id": "g1",
+            "label": "Linux guest",
+            "icon": "server",
+            "group": "Guests"
+          },
+          {
+            "id": "g2",
+            "label": "Windows guest",
+            "icon": "server",
+            "group": "Guests"
+          },
+          {
+            "id": "hv",
+            "label": "Hypervisor",
+            "icon": "shield",
+            "group": null
+          },
+          {
+            "id": "hw",
+            "label": "Host hardware",
+            "icon": "cpu",
+            "group": null
+          }
+        ],
+        "links": [
+          {
+            "from": "g1",
+            "to": "hv",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "g2",
+            "to": "hv",
+            "label": null,
+            "dashed": false
+          },
+          {
+            "from": "hv",
+            "to": "hw",
+            "label": "native CPU",
+            "dashed": false
+          }
+        ],
+        "steps": [
+          {
+            "focus": [
+              "hw"
+            ],
+            "cue": "host",
+            "caption": "The host machine"
+          },
+          {
+            "focus": [
+              "g1",
+              "g2"
+            ],
+            "cue": "guest",
+            "caption": "Guests, each with an OS"
+          },
+          {
+            "focus": [
+              "hv"
+            ],
+            "cue": "hypervisor",
+            "caption": "Virtual platform per guest"
+          },
+          {
+            "focus": [
+              "g1",
+              "g2",
+              "hw"
+            ],
+            "cue": "hardware",
+            "caption": "Most instructions run native"
+          }
+        ]
+      },
+      "source_quotes": [
+        "presents the guest operating systems with a virtual operating platform",
+        "Unlike an emulator, the guest executes most instructions on the native hardware."
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "Goldberg sorted them into two types in 1973. Type one runs on bare metal, like Xen or ESXi. Type two is just a program on a normal OS, like VirtualBox.",
+      "data": {
+        "top": {
+          "title": "Type 1",
+          "badge": "optimized",
+          "points": [
+            "Runs directly on hardware",
+            "Hyper-V, Xen, ESXi"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Type 2",
+          "badge": "neutral",
+          "points": [
+            "Runs on a normal OS",
+            "VirtualBox, VMware Workstation"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "run directly on the host's hardware to control the hardware and to manage guest operating systems",
+        "These hypervisors run on a conventional operating system (OS) just as other computer programs do."
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "timeline",
+      "narration": "It's old news. IBM's CP-40 ran several operating systems side by side in 1967. VM/370 followed in 1972. And in 2005, Intel and AMD built virtualization into x86.",
+      "data": {
+        "events": [
+          {
+            "time": "1967",
+            "label": "CP-40 runs OSes side by side",
+            "cue": "1967"
+          },
+          {
+            "time": "1972",
+            "label": "VM/370 for the System/370",
+            "cue": "1972"
+          },
+          {
+            "time": "2005",
+            "label": "Intel VT-x and AMD-V",
+            "cue": "2005"
+          }
+        ]
+      },
+      "source_quotes": [
+        "began production use in January 1967",
+        "The 1972 announcement also included VM/370, a reimplementation of CP/CMS for the S/370.",
+        "Intel and AMD released their first x86 processors with hardware virtualisation in 2005"
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "layer_stack",
+      "narration": "Why use it? If one guest crashes, the others carry on. You can consolidate servers onto fewer boxes, and overprovision, packing more apps onto each host.",
+      "data": {
+        "layers": [
+          {
+            "label": "Crash isolation",
+            "note": "one OS fails, others continue",
+            "cue": "crashes"
+          },
+          {
+            "label": "Consolidation",
+            "note": "fewer physical servers to manage",
+            "cue": "consolidate"
+          },
+          {
+            "label": "Overprovisioning",
+            "note": "more applications per host",
+            "cue": "overprovision"
+          }
+        ]
+      },
+      "source_quotes": [
+        "Even if one operating system crashed, the others would continue working without interruption.",
+        "simplify management through consolidation of servers",
+        "The ability to overprovision resources, fitting more applications onto a host"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So a hypervisor fakes a whole machine per guest, and the real CPU does most of the work. Next: sharing one kernel.",
+      "data": {
+        "takeaway": "A hypervisor gives every guest OS its own virtual machine, yet most instructions still run on the real hardware.",
+        "next": "Part 2: containers share one kernel"
+      },
+      "source_quotes": [
+        "creates and runs virtual machines"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "version": 1,
+  "title": "Infrastructure as code: servers from a file",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Infrastructure_as_code"
+  },
+  "theme": {
+    "accent": "#60A5FA"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "What if setting up servers looked like a code review? No clicking through consoles, no hand-tuned boxes. The idea goes back to CFEngine in 1993.",
+      "data": {
+        "headline": "What if servers were a code review?",
+        "kicker": "Infrastructure as code"
+      },
+      "source_quotes": [
+        "CFEngine, created by Mark Burgess in 1993"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "pipeline",
+      "narration": "You describe servers, VMs and their settings in machine-readable files. Those files sit in version control, get reviewed like any change, and deploy automatically. You get fewer manual mistakes, and environments you can rebuild.",
+      "data": {
+        "stages": [
+          {
+            "label": "Definition files",
+            "detail": "servers, VMs, configuration",
+            "icon": "file",
+            "cue": "files"
+          },
+          {
+            "label": "Version control",
+            "detail": "every change tracked",
+            "icon": "code",
+            "cue": "control"
+          },
+          {
+            "label": "Review",
+            "detail": "like any code change",
+            "icon": "search",
+            "cue": "reviewed"
+          },
+          {
+            "label": "Automatic deploy",
+            "detail": "same result every time",
+            "icon": "cloud",
+            "cue": "automatically"
+          }
+        ]
+      },
+      "source_quotes": [
+        "managing and provisioning computer data center resources through machine-readable definition files",
+        "storing it in version control, reviewing it, and deploying it automatically allowed teams to reduce manual errors and reproduce environments reliably"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "split_comparison",
+      "narration": "There are two styles. Declarative says what: here's the state I want, you figure out the steps. Imperative says how: run these exact commands, in this order. Most IaC leans declarative.",
+      "data": {
+        "top": {
+          "title": "Declarative",
+          "badge": "optimized",
+          "points": [
+            "Describe the desired state",
+            "System works out steps"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Imperative",
+          "badge": "neutral",
+          "points": [
+            "List exact commands",
+            "Order matters"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "The declarative approach defines the desired state and the system executes what needs to happen to achieve that desired state.",
+        "Imperative defines specific commands that need to be executed in the appropriate order",
+        "IaC more often employs declarative approaches"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "sequence",
+      "narration": "How does config reach a server? With push, the controller sends instructions straight to it. With pull, the server checks in and fetches its own.",
+      "data": {
+        "actors": [
+          {
+            "id": "c",
+            "label": "Controller",
+            "icon": "service"
+          },
+          {
+            "id": "s",
+            "label": "Server",
+            "icon": "server"
+          }
+        ],
+        "messages": [
+          {
+            "from": "c",
+            "to": "s",
+            "label": "Push: instructions",
+            "cue": "push",
+            "dashed": false
+          },
+          {
+            "from": "s",
+            "to": "c",
+            "label": "Pull: any updates?",
+            "cue": "pull",
+            "dashed": false
+          },
+          {
+            "from": "c",
+            "to": "s",
+            "label": "Instructions",
+            "cue": "fetches",
+            "dashed": true
+          }
+        ]
+      },
+      "source_quotes": [
+        "In the 'push' method, the system controlling the configuration directly sends instructions to the server.",
+        "In the 'pull' method, the server retrieves its own instructions from the controlling system."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "stat",
+      "narration": "One warning, though. Templates are code, so they can carry flaws. A 2020 Unit 42 cloud report flagged around 200,000 potential vulnerabilities in them.",
+      "data": {
+        "value": "200,000",
+        "label": "potential vulnerabilities found in IaC templates",
+        "bars": []
+      },
+      "source_quotes": [
+        "identified around 200,000 potential vulnerabilities in infrastructure-as-code templates"
+      ]
+    },
+    {
+      "id": "s6",
+      "template": "takeaway_card",
+      "narration": "So treat infrastructure like software. Write it down, review it, version it, and let tools apply it. Then scan those templates too.",
+      "data": {
+        "takeaway": "Infrastructure as code turns servers into reviewed, versioned files, so every environment can be rebuilt the same way.",
+        "next": null
+      },
+      "source_quotes": [
+        "Automation removes the risk associated with human error, like manual misconfiguration"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "title": "Multitenancy: one instance, many customers",
+  "source": {
+    "label": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Multitenancy"
+  },
+  "theme": {
+    "accent": "#60A5FA"
+  },
+  "scenes": [
+    {
+      "id": "s1",
+      "template": "title_hook",
+      "narration": "Plenty of cloud apps don't run a separate copy for each customer. One instance serves everyone. So how does your data stay yours?",
+      "data": {
+        "headline": "One app instance, many customers",
+        "kicker": "Multitenancy"
+      },
+      "source_quotes": [
+        "a single instance of software runs on a server and serves multiple tenants"
+      ]
+    },
+    {
+      "id": "s2",
+      "template": "split_comparison",
+      "narration": "Compare multi-instance, where each tenant gets its own copy. Sharing one instance spreads the memory and processing overhead across customers, and you might buy just one license. Upgrades get easier too: install once.",
+      "data": {
+        "top": {
+          "title": "Multi-instance",
+          "badge": "bottleneck",
+          "points": [
+            "A copy per tenant",
+            "Overhead per customer",
+            "Install on every machine"
+          ],
+          "metrics": []
+        },
+        "bottom": {
+          "title": "Multitenant",
+          "badge": "optimized",
+          "points": [
+            "One shared instance",
+            "Overhead spread out",
+            "Install once"
+          ],
+          "metrics": []
+        }
+      },
+      "source_quotes": [
+        "Multitenancy reduces this overhead by spreading it over many customers.",
+        "if you can run everything on a single software instance, you only have to buy one software license",
+        "the package typically only needs to be installed on a single server"
+      ]
+    },
+    {
+      "id": "s3",
+      "template": "layer_stack",
+      "narration": "The big design call: where does tenant data live? Separate databases isolate best but cost the most. Separate schemas in one database sit in between. Shared tables keyed by a tenant column are densest, but your app must enforce isolation.",
+      "data": {
+        "layers": [
+          {
+            "label": "Separate databases",
+            "note": "strongest isolation, highest cost",
+            "cue": "databases"
+          },
+          {
+            "label": "Separate schemas",
+            "note": "moderate isolation, higher density",
+            "cue": "schemas"
+          },
+          {
+            "label": "Shared schema",
+            "note": "tenant ID column per row",
+            "cue": "tenant"
+          }
+        ]
+      },
+      "source_quotes": [
+        "This provides the strongest isolation and simplifies per-tenant backup and restore, but has the lowest density and highest cost per tenant.",
+        "with a tenant identifier column distinguishing rows",
+        "places the burden of isolation on the application layer"
+      ]
+    },
+    {
+      "id": "s4",
+      "template": "flow_diagram",
+      "narration": "Sharing has a classic failure: the noisy neighbor. One tenant floods shared resources, and everyone else slows down. The fixes: per-tenant rate limits, quotas, or moving heavy tenants onto dedicated hardware.",
+      "data": {
+        "layout": "vertical",
+        "nodes": [
+          {
+            "id": "a",
+            "label": "Heavy tenant",
+            "kind": "client"
+          },
+          {
+            "id": "b",
+            "label": "Other tenant",
+            "kind": "client"
+          },
+          {
+            "id": "l",
+            "label": "Rate limiter",
+            "kind": "service"
+          },
+          {
+            "id": "s",
+            "label": "Shared pool",
+            "kind": "database"
+          }
+        ],
+        "edges": [
+          {
+            "from": "a",
+            "to": "l",
+            "label": null
+          },
+          {
+            "from": "b",
+            "to": "l",
+            "label": null
+          },
+          {
+            "from": "l",
+            "to": "s",
+            "label": "fair share"
+          }
+        ],
+        "packets": [
+          {
+            "path": [
+              "a",
+              "l",
+              "s"
+            ],
+            "cue": "floods",
+            "label": "flood"
+          },
+          {
+            "path": [
+              "b",
+              "l",
+              "s"
+            ],
+            "cue": "limits",
+            "label": "request"
+          }
+        ]
+      },
+      "source_quotes": [
+        "a single tenant generating disproportionate load can degrade performance for others",
+        "Mitigations include per-tenant rate limiting, resource quotas, and isolating high-demand tenants onto dedicated resources."
+      ]
+    },
+    {
+      "id": "s5",
+      "template": "takeaway_card",
+      "narration": "So one instance saves on overhead, licenses and upgrades. Just remember: one bad release can hit every tenant, and isolating them is now your job.",
+      "data": {
+        "takeaway": "Multitenancy shares one instance across customers to cut costs, but isolating tenants becomes the application's job.",
+        "next": null
+      },
+      "source_quotes": [
+        "an update on this instance may cause downtime for all tenants even if the update is requested and useful for only one tenant"
+      ]
+    }
+  ]
+}
