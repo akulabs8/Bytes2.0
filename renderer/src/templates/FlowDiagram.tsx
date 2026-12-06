@@ -202,7 +202,10 @@ export const FlowDiagram: React.FC<TemplateProps<Extract<Scene, { template: "flo
           // Labels share one spot, so each one gives way when the next packet launches.
           const next = Math.min(...packetTimes.filter((x) => x > packetTimes[i]).map((x) => x - packetTimes[i]), Infinity);
           const end = Math.max(0.5, Math.min((pk.path.length - 1) * SEG_SEC + 1, next));
-          const o = interpolate(t - packetTimes[i], [0, 0.25, end - 0.3, end], [0, 1, 1, 0], {
+          // Cues can sit close together: keep the fade points strictly increasing.
+          const fadeIn = Math.min(0.25, end / 3);
+          const fadeOut = Math.max(fadeIn + 0.01, end - 0.3);
+          const o = interpolate(t - packetTimes[i], [0, fadeIn, fadeOut, Math.max(end, fadeOut + 0.01)], [0, 1, 1, 0], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           });
